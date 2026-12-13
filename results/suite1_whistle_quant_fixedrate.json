@@ -1,0 +1,244 @@
+{
+  "gaussian_fixed_rate": [
+    {
+      "method": "Uniform-INT4 (4.125 bpw)",
+      "fixed_bpw": 4.125,
+      "snr_db": 18.609
+    },
+    {
+      "method": "1D Lloyd-Max CQ4 (4.125 bpw)",
+      "fixed_bpw": 4.125,
+      "snr_db": 20.329
+    },
+    {
+      "method": "A2 Hexagonal (4.125 bpw)",
+      "fixed_bpw": 4.125,
+      "snr_db": 20.014
+    },
+    {
+      "method": "D4 Lattice (4.125 bpw)",
+      "fixed_bpw": 4.125,
+      "snr_db": 20.379
+    },
+    {
+      "method": "E8 Lattice (4.125 bpw)",
+      "fixed_bpw": 4.125,
+      "snr_db": 21.15
+    },
+    {
+      "method": "Uniform-INT3 (3.125 bpw)",
+      "fixed_bpw": 3.125,
+      "snr_db": 11.243
+    },
+    {
+      "method": "A2 Hexagonal (3.125 bpw)",
+      "fixed_bpw": 3.125,
+      "snr_db": 15.081
+    },
+    {
+      "method": "D4 Lattice (3.125 bpw)",
+      "fixed_bpw": 3.125,
+      "snr_db": 15.073
+    },
+    {
+      "method": "E8 Lattice (3.125 bpw)",
+      "fixed_bpw": 3.125,
+      "snr_db": 15.747
+    },
+    {
+      "method": "Uniform-INT2 (2.125 bpw)",
+      "fixed_bpw": 2.125,
+      "snr_db": 2.296
+    },
+    {
+      "method": "A2 Hexagonal (2.125 bpw)",
+      "fixed_bpw": 2.125,
+      "snr_db": 10.129
+    },
+    {
+      "method": "D4 Lattice (2.125 bpw)",
+      "fixed_bpw": 2.125,
+      "snr_db": 9.031
+    },
+    {
+      "method": "E8 Lattice (2.125 bpw)",
+      "fixed_bpw": 2.125,
+      "snr_db": 10.11
+    }
+  ],
+  "whistle_fixed_rate": [
+    {
+      "method": "FP32 Unquantized (Oracle)",
+      "fixed_bpw": 32.0,
+      "snr_db": null,
+      "fleurs_nll": 0.40658,
+      "delta_nll": 0.0,
+      "est_quant_weights_mib": 209.49
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 4.125,
+      "snr_db": 18.6744,
+      "rel_rmse_pct": 11.6488,
+      "est_quant_weights_mib": 27.0,
+      "eval_sec": 0.08,
+      "method": "Uniform-INT4 (4.125 bpw)",
+      "fleurs_nll": 0.43257,
+      "delta_nll": 0.02599
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 4.125,
+      "snr_db": 20.5506,
+      "rel_rmse_pct": 9.3857,
+      "est_quant_weights_mib": 27.0,
+      "eval_sec": 0.16,
+      "method": "Whistle-CQ4 (Plain H, 4.125)",
+      "fleurs_nll": 0.39943,
+      "delta_nll": -0.00715
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 4.125,
+      "snr_db": 20.207,
+      "rel_rmse_pct": 9.7645,
+      "est_quant_weights_mib": 27.0,
+      "eval_sec": 0.16,
+      "method": "Ultraflat-CQ4 (R2, 4.125)",
+      "fleurs_nll": 0.42949,
+      "delta_nll": 0.02291
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 4.125,
+      "snr_db": 19.9662,
+      "rel_rmse_pct": 10.039,
+      "est_quant_weights_mib": 27.0,
+      "eval_sec": 0.37,
+      "method": "Ultraflat-A2-Hex (4.125 bpw)",
+      "fleurs_nll": 0.43149,
+      "delta_nll": 0.02491
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 4.125,
+      "snr_db": 20.2143,
+      "rel_rmse_pct": 9.7563,
+      "est_quant_weights_mib": 27.0,
+      "eval_sec": 0.29,
+      "method": "Ultraflat-D4 (4.125 bpw)",
+      "fleurs_nll": 0.42628,
+      "delta_nll": 0.0197
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 4.125,
+      "snr_db": 21.1557,
+      "rel_rmse_pct": 8.7542,
+      "est_quant_weights_mib": 27.0,
+      "eval_sec": 0.47,
+      "method": "Ultraflat-E8 (4.125 bpw)",
+      "fleurs_nll": 0.41882,
+      "delta_nll": 0.01224
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 3.125,
+      "snr_db": 11.3658,
+      "rel_rmse_pct": 27.0215,
+      "est_quant_weights_mib": 20.46,
+      "eval_sec": 0.08,
+      "method": "Uniform-INT3 (3.125 bpw)",
+      "fleurs_nll": 0.7278,
+      "delta_nll": 0.32122
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 3.125,
+      "snr_db": 15.0547,
+      "rel_rmse_pct": 17.6711,
+      "est_quant_weights_mib": 20.46,
+      "eval_sec": 0.42,
+      "method": "Ultraflat-A2-Hex (3.125 bpw)",
+      "fleurs_nll": 0.48148,
+      "delta_nll": 0.0749
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 3.125,
+      "snr_db": 15.0454,
+      "rel_rmse_pct": 17.6901,
+      "est_quant_weights_mib": 20.46,
+      "eval_sec": 0.36,
+      "method": "Ultraflat-D4 (3.125 bpw)",
+      "fleurs_nll": 0.47988,
+      "delta_nll": 0.0733
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 3.125,
+      "snr_db": 15.7042,
+      "rel_rmse_pct": 16.3979,
+      "est_quant_weights_mib": 20.46,
+      "eval_sec": 0.7,
+      "method": "Ultraflat-E8 (3.125 bpw)",
+      "fleurs_nll": 0.47415,
+      "delta_nll": 0.06757
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 2.125,
+      "snr_db": 2.4542,
+      "rel_rmse_pct": 75.3855,
+      "est_quant_weights_mib": 13.91,
+      "eval_sec": 0.08,
+      "method": "Uniform-INT2 (2.125 bpw)",
+      "fleurs_nll": 12.32626,
+      "delta_nll": 11.91968
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 2.125,
+      "snr_db": 10.1189,
+      "rel_rmse_pct": 31.1927,
+      "est_quant_weights_mib": 13.91,
+      "eval_sec": 0.24,
+      "method": "Ultraflat-A2-Hex (2.125 bpw)",
+      "fleurs_nll": 0.98371,
+      "delta_nll": 0.57713
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 2.125,
+      "snr_db": 8.9895,
+      "rel_rmse_pct": 35.5244,
+      "est_quant_weights_mib": 13.91,
+      "eval_sec": 0.45,
+      "method": "Ultraflat-D4 (2.125 bpw)",
+      "fleurs_nll": 1.5808,
+      "delta_nll": 1.17422
+    },
+    {
+      "total_weights": 54917120,
+      "fixed_bpw": 2.125,
+      "snr_db": 10.1004,
+      "rel_rmse_pct": 31.2594,
+      "est_quant_weights_mib": 13.91,
+      "eval_sec": 0.79,
+      "method": "Ultraflat-E8 (2.125 bpw)",
+      "fleurs_nll": 1.3934,
+      "delta_nll": 0.98682
+    }
+  ],
+  "betas": {
+    "A2_2.0": 0.9457990083756379,
+    "A2_3.0": 1.6951655038403586,
+    "A2_4.0": 2.791103876109543,
+    "D4_2.0": 1.131370849898476,
+    "D4_3.0": 2.0804458290581445,
+    "D4_4.0": 3.828020325466986,
+    "E8_2.0": 0.9428566235169296,
+    "E8_3.0": 1.7914426980079512,
+    "E8_4.0": 3.314930377041778
+  }
+}

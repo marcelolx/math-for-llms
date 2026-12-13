@@ -1,0 +1,10 @@
+data/
+runs/
+refs/
+*.pt
+*.bin
+*.safetensors
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

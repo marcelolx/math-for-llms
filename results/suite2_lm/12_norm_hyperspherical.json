@@ -1,0 +1,115 @@
+{
+  "name": "12_norm_hyperspherical",
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "standard",
+    "mlp_mode": "swiglu",
+    "norm_mode": "hyperspherical",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "polar_express",
+  "lr": 0.0015,
+  "lr_muon": 0.025,
+  "wd": 0.05,
+  "params": 12601856,
+  "total_tokens": 9830400,
+  "train_sec": 695.2,
+  "train_tok_s": 14140.0,
+  "infer_gpu_tok_s": 57339.0,
+  "best_val_loss": 4.117,
+  "best_val_ppl": 61.37,
+  "quant_evals": {
+    "none": {
+      "val_loss": 4.117,
+      "val_ppl": 61.37
+    },
+    "cq4": {
+      "val_loss": 4.1382,
+      "val_ppl": 62.69
+    },
+    "ultraflat_cq4": {
+      "val_loss": 4.138,
+      "val_ppl": 62.68
+    },
+    "ultraflat_e8_4bit": {
+      "val_loss": 4.1334,
+      "val_ppl": 62.39
+    },
+    "ultraflat_e8_3bit": {
+      "val_loss": 4.1864,
+      "val_ppl": 65.79
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.6141,
+    "mean_weight_kurtosis": 3.884,
+    "mean_weight_crest": 6.403
+  },
+  "history": [
+    {
+      "step": 200,
+      "tokens": 1638400,
+      "train_loss": 6.5225,
+      "val_loss": 5.2095,
+      "val_ppl": 183.01,
+      "sec": 116.0,
+      "tok_s": 14128.0
+    },
+    {
+      "step": 400,
+      "tokens": 3276800,
+      "train_loss": 4.9981,
+      "val_loss": 4.767,
+      "val_ppl": 117.56,
+      "sec": 231.8,
+      "tok_s": 14138.0
+    },
+    {
+      "step": 600,
+      "tokens": 4915200,
+      "train_loss": 4.6692,
+      "val_loss": 4.5142,
+      "val_ppl": 91.3,
+      "sec": 347.7,
+      "tok_s": 14138.0
+    },
+    {
+      "step": 800,
+      "tokens": 6553600,
+      "train_loss": 4.4379,
+      "val_loss": 4.321,
+      "val_ppl": 75.26,
+      "sec": 463.5,
+      "tok_s": 14139.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_loss": 4.2901,
+      "val_loss": 4.1893,
+      "val_ppl": 65.98,
+      "sec": 579.3,
+      "tok_s": 14140.0
+    },
+    {
+      "step": 1200,
+      "tokens": 9830400,
+      "train_loss": 4.1808,
+      "val_loss": 4.117,
+      "val_ppl": 61.37,
+      "sec": 695.2,
+      "tok_s": 14140.0
+    }
+  ]
+}
