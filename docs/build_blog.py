@@ -16,7 +16,10 @@ def main() -> None:
     s1 = json.loads((RESULTS_DIR / "suite1_whistle_quant_fixedrate.json").read_text(encoding="utf-8"))
     s2 = json.loads((RESULTS_DIR / "suite2_v2" / "summary_v2.json").read_text(encoding="utf-8"))
     s3 = json.loads((RESULTS_DIR / "suite3_paired_bootstrap.json").read_text(encoding="utf-8"))
-    payload = json.dumps({"suite1": s1, "suite2": s2["families"], "suite3": s3})
+    s3_v7 = json.loads((RESULTS_DIR / "suite3_v7_paired_bootstrap.json").read_text(encoding="utf-8"))
+    s3_models = dict(s3["models"])
+    s3_models["v7_muon_full"] = s3_v7["models"]["v7_muon_full"]
+    payload = json.dumps({"suite1": s1, "suite2": s2["families"], "suite3": {"models": s3_models}})
 
     html = f"""<!doctype html>
 <html lang="en">
@@ -198,9 +201,9 @@ def main() -> None:
         <div class="sub">&minus;21.8% Val PPL (&plusmn;0.24 vs &plusmn;3.21 std, full 282k val)</div>
       </div>
       <div class="kpi">
-        <div class="label">Whistle PT-BR vs AdamW+EMA</div>
-        <div class="val" style="color:var(--green)">18.54% WER</div>
-        <div class="sub">&minus;0.49 pp vs matched control (CI [&minus;0.80, &minus;0.17], p=0.0018)</div>
+        <div class="label">Whistle PT-BR v7 (Full Muon)</div>
+        <div class="val" style="color:var(--green)">17.33% WER</div>
+        <div class="sub">&minus;1.68 pp vs v5 (p&lt;0.0001); v6 vs AdamW &minus;0.49 pp (p=0.0018)</div>
       </div>
       <div class="kpi">
         <div class="label">Single-Stage RS1 (D&middot;H) Fix</div>
@@ -356,21 +359,29 @@ R1 = rs_signs[:, None] * H_128   # Guaranteed max DC Walsh coeff = 0.125 &lt; 0.
             <td class="num">[&minus;0.98, &minus;0.25]</td>
             <td class="num">0.0020 *</td>
           </tr>
-          <tr>
-            <td><code>v6_muon_qat</code> vs <code>v6_adamw_ctrl</code></td>
-            <td>CV17 Clean (300 clips)</td>
-            <td class="num">22.70% &rarr; 22.33%</td>
-            <td class="num">&minus;0.36 pp</td>
-            <td class="num">[&minus;1.53, +0.83]</td>
-            <td class="num">0.5786 (ns)</td>
+          <tr class="hi">
+            <td><code>v7_muon_full</code> vs <code>v6_muon_qat</code> (full 622h epoch)</td>
+            <td>FLEURS Clean (346 clusters)</td>
+            <td class="num">18.54% &rarr; 17.33%</td>
+            <td class="num">&minus;1.21 pp</td>
+            <td class="num">[&minus;1.54, &minus;0.88]</td>
+            <td class="num">&lt;0.0001 *</td>
+          </tr>
+          <tr class="hi">
+            <td><code>v7_muon_full</code> vs <code>v5_soup</code> (total Muon gain)</td>
+            <td>FLEURS Clean / Speaker-Sim</td>
+            <td class="num">19.01% &rarr; 17.33%</td>
+            <td class="num">&minus;1.68 / &minus;1.89 pp</td>
+            <td class="num">[&minus;2.12, &minus;1.25]</td>
+            <td class="num">&lt;0.0001 *</td>
           </tr>
           <tr>
-            <td><code>v6_muon_qat</code> vs <code>v6_adamw_ctrl</code></td>
-            <td>CV17 Speaker-Sim (300 clips)</td>
-            <td class="num">29.15% &rarr; 28.79%</td>
-            <td class="num">&minus;0.36 pp</td>
-            <td class="num">[&minus;1.64, +0.95]</td>
-            <td class="num">0.6000 (ns)</td>
+            <td><code>v7_muon_full</code> vs <code>v5_soup</code></td>
+            <td>CV17 Clean (300 clips)</td>
+            <td class="num">22.49% &rarr; 22.02%</td>
+            <td class="num">&minus;0.47 pp</td>
+            <td class="num">[&minus;1.92, +1.05]</td>
+            <td class="num">0.5582 (ns)</td>
           </tr>
         </tbody>
       </table>
@@ -476,8 +487,9 @@ R1 = rs_signs[:, None] * H_128   # Guaranteed max DC Walsh coeff = 0.125 &lt; 0.
       const dsKeys = ['fleurs_clean', 'cv17_clean', 'fleurs_spk', 'cv17_spk'];
       const mSeries = [
         ['v5_soup (Baseline)', 'v5_soup', '#64748b'],
-        ['v6_adamw_ctrl (Matched AdamW+EMA)', 'v6_adamw_ctrl', '#f59e0b'],
-        ['v6_muon_qat (Hybrid Muon+EMA)', 'v6_muon_qat', '#22c55e'],
+        ['v6_adamw_ctrl (2.8k AdamW+EMA)', 'v6_adamw_ctrl', '#f59e0b'],
+        ['v6_muon_qat (2.8k Muon+EMA)', 'v6_muon_qat', '#38bdf8'],
+        ['v7_muon_full (Full 622h Muon)', 'v7_muon_full', '#22c55e'],
       ];
       Plotly.newPlot('chart-suite3', mSeries.map(s => ({{
         type: 'bar', name: s[0], x: dsLabels,
