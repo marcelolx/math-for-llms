@@ -130,7 +130,7 @@ In `WhistleHadamardMLP`, the small `16×16` and `24×24` Kronecker factors are *
 | `20_compact_had_adamw` (1 seed) | All quantized tensors | `71.45` | `80.33` (`+8.88`) | `72.86` (`+1.41`) | `72.83` | `72.87` | `72.56` |
 | `20_compact_had_adamw` (1 seed) | `tok_emb_only` | `71.45` | `79.91` (`+8.46`, **95.3%**) | `72.32` (`+0.87`) | `72.32` | `72.42` | — |
 
-**Why prefer Rudin-Shapiro `D·H` over random $\pm 1$ signs?** Both are 1-WHT, 0-extra-multiply randomized Hadamard transforms (QuIP#/QuaRot family), but for $n=128$, random $\pm 1$ sign draws produce a maximum DC Walsh coefficient exceeding Lloyd-Max's `0.2415` ceiling **58% of the time**, whereas Rudin-Shapiro's quadratic Boolean plateaued Walsh spectrum deterministically guarantees $\max_j |(D_{\mathrm{RS}} H_{128} \mathbf{1})_j| = 1/8 = 0.125 < 0.2415$ with zero RNG state!
+**Why prefer Rudin-Shapiro pre-WHT sign flips over random $\pm 1$ signs?** Both are 1-WHT, 0-extra-multiply randomized Hadamard transforms (QuIP#/QuaRot family), but for $n=128$, random $\pm 1$ sign draws produce a maximum DC Walsh coefficient exceeding Lloyd-Max's `0.2415` ceiling **more than half (~56–58%) of the time**, whereas Rudin-Shapiro's quadratic Boolean plateaued Walsh spectrum deterministically guarantees $\max_j |(\mathbf{1}^\top D_{\mathrm{RS}} H_{128})_j| = \max_j |(H_{128} D_{\mathrm{RS}} \mathbf{1})_j| = 1/8 = 0.125 < 0.2415$ (in row-vector convention `w @ (s[:, None] * H_128)`, flipping signs **before** the normalized WHT) with zero RNG state!
 
 ---
 

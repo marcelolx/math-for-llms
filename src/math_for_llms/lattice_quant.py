@@ -46,9 +46,10 @@ def rudin_shapiro_signs(n: int, device: torch.device | None = None) -> torch.Ten
     """Deterministic Rudin-Shapiro binary sequence in {-1, +1}^n.
 
     a_k = (-1)^{popcount(k & (k >> 1))}. Because it is a quadratic Boolean function
-    with a plateaued Walsh spectrum, for n=128 every Walsh coefficient of the DC
-    vector 1 under diag(a) @ H_128 is bounded by exactly 1/8 = 0.125 (< 0.2415
-    Lloyd-Max max tick), whereas random +-1 sign draws exceed 0.2415 ~58% of the time!
+    with a plateaued Walsh spectrum, for n=128 every Walsh coefficient of the unit DC
+    vector 1/sqrt(128) under pre-WHT sign flipping (1^T @ (diag(a) @ H_128) = (H_128 @ diag(a) @ 1)^T)
+    is bounded by exactly 1/8 = 0.125 (< 0.2415 Lloyd-Max max tick), whereas random +-1
+    sign draws exceed 0.2415 more than half (~56-58%) of the time!
     """
     signs = [1.0 if ((k & (k >> 1)).bit_count() % 2 == 0) else -1.0 for k in range(n)]
     return torch.tensor(signs, dtype=torch.float32, device=device)
