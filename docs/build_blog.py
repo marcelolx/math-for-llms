@@ -1,5 +1,10 @@
-"""Generate the interactive GitHub Pages technical blog post (docs/index.html)
-directly from verified post-peer-review v2 JSON logs in results/.
+"""Generate the editorial GitHub Pages publication (docs/index.html)
+directly from verified post-peer-review JSON logs in results/.
+
+Visual design system inspired by warm-paper mathematical catalogues:
+flat layout, thin 1px rules, Newsreader serif display/headings + Geist sans body,
+warm paper (#f8f8f3) + deep forest ink (#24352f), green (#285d49) for verified wins,
+muted violet (#665584) for nuanced findings, and neutral gray (#59615b) for negative results.
 """
 
 from __future__ import annotations
@@ -26,499 +31,1022 @@ def main() -> None:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Math for Small LLMs &amp; Edge ASR — Peer-Reviewed Empirical Study</title>
-  <meta name="description" content="Controlled benchmarks of Hybrid Muon, fixed-rate E8 lattice quantization, single-stage Rudin-Shapiro Hadamard rotations, fixed nGPT, and symmetry-broken 4-lane mHC across 43 Micro-LM runs and a 28.1 MiB Brazilian Portuguese ASR model." />
+  <title>Math for Small LLMs — Peer-Reviewed Empirical Catalogue</title>
+  <meta name="description" content="A peer-reviewed empirical catalogue of optimization, quantization geometry, residual-stream mixers, and hyperspherical normalization for small LLMs and on-device ASR." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {{
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182032;
-      --code-bg: #0d1320;
-      --border: #263147;
-      --text: #e6edf7;
-      --prose: #cbd5e1;
-      --muted: #93a4bf;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --purple: #a855f7;
-      --red: #ef4444;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --paper: #f8f8f3;
+      --surface: #fffefa;
+      --ink: #24352f;
+      --proof-ink: #2c3630;
+      --muted: #5e6862;
+      --rule: #d6ddd4;
+      --rule-strong: #b9c6bc;
+      --control-line: #87988b;
+      --green: #285d49;
+      --green-wash: #e7efe7;
+      --violet: #665584;
+      --violet-wash: #eee9f4;
+      --neutral-status: #59615b;
+      --neutral-wash: #eeeee8;
+      --focus: #60529a;
+      --selection: #d8e7d8;
+      --selection-ink: #173b2c;
+      --link-hover: #123f2d;
+      --link-rule: #a4baaa;
+      --code-ink: #385345;
+      --code-surface: #f0f2eb;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --gutter: clamp(20px, 5vw, 72px);
     }}
-    body.light {{
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --code-bg: #0f172a;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --prose: #334155;
-      --muted: #64748b;
-      --accent: #0284c7;
-      --green: #16a34a;
-      --amber: #d97706;
-      --purple: #9333ea;
-      --red: #dc2626;
-    }}
+
     * {{ box-sizing: border-box; }}
-    html, body {{
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
-      font-family: var(--sans); line-height: 1.72;
-      transition: background 0.2s, color 0.2s;
-    }}
-    a {{ color: var(--accent); text-decoration: none; }}
-    a:hover {{ text-decoration: underline; }}
+    ::selection {{ background: var(--selection); color: var(--selection-ink); }}
+    :focus-visible {{ outline: 2px solid var(--focus); outline-offset: 2px; }}
 
-    .topbar {{
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11,15,23,0.9);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }}
-    body.light .topbar {{ background: rgba(248,250,252,0.92); }}
-    .topbar-in {{
-      max-width: 1080px; margin: 0 auto; padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }}
-    .brand {{ font-weight: 800; font-size: 14.5px; color: var(--text); }}
-    .brand span {{ color: var(--green); }}
-    .nav-links {{ display: flex; align-items: center; gap: 16px; font-size: 13px; flex-wrap: wrap; }}
-    .theme-btn {{
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    html {{ scroll-behavior: smooth; }}
+    body {{
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
     }}
 
-    .article {{ max-width: 1040px; margin: 0 auto; padding: 36px 24px 80px; }}
-    .prose {{ max-width: 820px; }}
-    .meta-row {{
-      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-      font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 14px;
+    a {{
+      color: var(--green);
+      text-decoration: underline;
+      text-decoration-color: var(--link-rule);
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      transition: color 0.12s ease, text-decoration-color 0.12s ease;
     }}
-    .pill {{
-      padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 11px;
-      background: rgba(34,197,94,0.14); color: var(--green); border: 1px solid rgba(34,197,94,0.35);
+    a:hover {{
+      color: var(--link-hover);
+      text-decoration-color: var(--green);
     }}
-    .pill-amber {{
-      padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 11px;
-      background: rgba(245,158,11,0.14); color: var(--amber); border: 1px solid rgba(245,158,11,0.35);
+    @media (prefers-reduced-motion: reduce) {{
+      html {{ scroll-behavior: auto; }}
+      a {{ transition: none; }}
+    }}
+
+    .container {{
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 var(--gutter);
+    }}
+
+    /* Top editorial masthead */
+    header.masthead {{
+      border-bottom: 1px solid var(--rule);
+      padding: 20px 0 18px;
+    }}
+    .masthead-in {{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }}
+    .brand {{
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }}
+    .brand:hover {{ color: var(--green); }}
+    .top-nav {{
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--muted);
+    }}
+    .top-nav a {{
+      color: var(--muted);
+      text-decoration-color: transparent;
+    }}
+    .top-nav a:hover {{
+      color: var(--ink);
+      text-decoration-color: var(--rule-strong);
+    }}
+
+    /* Hero */
+    .hero {{
+      padding: clamp(36px, 5vw, 64px) 0 36px;
+      border-bottom: 1px solid var(--rule);
+    }}
+    .eyebrow {{
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      margin: 0 0 14px;
     }}
     h1 {{
-      margin: 0 0 14px; font-size: clamp(28px, 4.2vw, 42px); font-weight: 900;
-      line-height: 1.15; letter-spacing: -0.03em;
+      font-family: var(--serif);
+      font-size: clamp(38px, 4.8vw, 64px);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.032em;
+      margin: 0 0 22px;
+      max-width: 18ch;
+      color: var(--ink);
     }}
-    .lead {{ font-size: 17.5px; color: var(--prose); margin: 0 0 28px; line-height: 1.65; }}
+    .intro {{
+      font-size: 17px;
+      line-height: 1.66;
+      color: var(--proof-ink);
+      max-width: 66ch;
+      margin: 0 0 22px;
+    }}
+    .meta-line {{
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }}
+
+    /* Catalogue controls & ruled findings index */
+    .catalogue {{
+      padding: 28px 0 42px;
+      border-bottom: 1px solid var(--rule-strong);
+    }}
+    .controls {{
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }}
+    .search-input {{
+      flex: 1 1 260px;
+      height: 44px;
+      padding: 10px 13px;
+      font-family: var(--sans);
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--control-line);
+      border-radius: 4px;
+    }}
+    .search-input::placeholder {{ color: #626d64; }}
+    .filter-group {{
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }}
+    .filter-btn {{
+      height: 44px;
+      padding: 0 13px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      cursor: pointer;
+    }}
+    .filter-btn[aria-pressed="true"] {{
+      background: var(--green-wash);
+      color: var(--green);
+      border-color: var(--green);
+    }}
+
+    .index-list {{
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--rule);
+    }}
+    .index-row {{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 13.5rem;
+      gap: 24px;
+      align-items: start;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--rule);
+    }}
+    .index-row[hidden] {{ display: none; }}
+    .row-id {{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }}
+    .row-title {{
+      font-family: var(--serif);
+      font-size: clamp(22px, 2vw, 26px);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.017em;
+      margin: 0 0 8px;
+    }}
+    .row-title a {{
+      color: var(--ink);
+      text-decoration-color: transparent;
+    }}
+    .row-title a:hover {{
+      color: var(--green);
+      text-decoration-color: var(--link-rule);
+    }}
+    .row-summary {{
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--muted);
+      max-width: 66ch;
+    }}
+    .row-status {{
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding-top: 4px;
+    }}
+    .status-badge {{
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+      padding: 5px 9px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }}
+    .status-verified {{ background: var(--green-wash); color: var(--green); }}
+    .status-nuanced {{ background: var(--violet-wash); color: var(--violet); }}
+    .status-negative {{ background: var(--neutral-wash); color: var(--neutral-status); }}
+    .status-note {{ font-size: 13px; color: var(--muted); line-height: 1.45; }}
+
+    /* Reading body: sticky narrow TOC + 74ch article column */
+    .reading-grid {{
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: clamp(32px, 5vw, 72px);
+      padding: 44px 0 80px;
+      align-items: start;
+    }}
+    aside.toc {{
+      position: sticky;
+      top: 28px;
+      font-size: 13.5px;
+    }}
+    .toc-label {{
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 12px;
+      font-weight: 500;
+    }}
+    .toc ul {{
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }}
+    .toc li a {{
+      display: block;
+      padding: 6px 0 6px 14px;
+      margin-left: -1px;
+      border-left: 2px solid transparent;
+      color: var(--muted);
+      text-decoration: none;
+      line-height: 1.4;
+    }}
+    .toc li a:hover {{ color: var(--ink); }}
+    .toc li a.active {{
+      color: var(--green);
+      border-left-color: var(--green);
+      font-weight: 500;
+    }}
+
+    article.prose {{
+      min-width: 0;
+      max-width: 76ch;
+    }}
+    article section {{
+      padding-bottom: 44px;
+      margin-bottom: 44px;
+      border-bottom: 1px solid var(--rule);
+    }}
+    article section:last-of-type {{ border-bottom: none; margin-bottom: 0; }}
+
     h2 {{
-      margin: 48px 0 12px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em;
-      padding-top: 16px; border-top: 1px solid var(--border);
+      font-family: var(--serif);
+      font-size: clamp(27px, 2.8vw, 35px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.022em;
+      margin: 0 0 16px;
+      color: var(--ink);
     }}
-    h3 {{ margin: 24px 0 8px; font-size: 17px; font-weight: 800; }}
-    p, li {{ color: var(--prose); font-size: 15.5px; }}
-    p {{ margin: 0 0 16px; }}
-    ul, ol {{ margin: 0 0 18px; padding-left: 22px; }}
+    h3 {{
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 400;
+      line-height: 1.25;
+      margin: 28px 0 10px;
+      color: var(--ink);
+    }}
+    p {{
+      margin: 0 0 16px;
+      color: var(--proof-ink);
+    }}
+    ul, ol {{
+      margin: 0 0 18px;
+      padding-left: 22px;
+      color: var(--proof-ink);
+    }}
     li {{ margin-bottom: 8px; }}
+    .lead-serif {{
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.72;
+      color: var(--proof-ink);
+    }}
+
     code {{
-      font-family: var(--mono); font-size: 0.88em;
-      background: var(--surface-2); padding: 2px 6px; border-radius: 5px; color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--code-surface);
+      color: var(--code-ink);
+      padding: 1.5px 5px;
+      border-radius: 2px;
     }}
     pre {{
-      background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px;
-      line-height: 1.55; color: #e2e8f0; margin: 16px 0 22px;
+      background: var(--code-surface);
+      color: var(--code-ink);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 15px 18px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.58;
+      margin: 18px 0 24px;
     }}
-    .kpi-grid {{
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px; margin: 24px 0 32px;
+
+    /* Flat editorial note */
+    .note {{
+      border-left: 2px solid var(--violet);
+      background: var(--surface);
+      padding: 14px 18px;
+      margin: 20px 0 24px;
+      font-size: 15px;
     }}
-    .kpi {{
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    .note strong {{ color: var(--violet); font-weight: 600; }}
+
+    /* Flat figures */
+    figure.chart-fig {{
+      margin: 24px 0 30px;
+      padding: 18px 18px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
     }}
-    .kpi .label {{ font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }}
-    .kpi .val {{ font-size: 27px; font-weight: 900; margin: 6px 0 4px; letter-spacing: -0.02em; }}
-    .kpi .sub {{ font-size: 12.5px; color: var(--muted); }}
-    .callout {{
-      background: var(--surface); border-left: 4px solid var(--accent);
-      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      border-radius: 10px; padding: 16px 20px; margin: 22px 0;
+    figure.chart-fig figcaption {{
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.5;
     }}
-    .callout.warn {{ border-left-color: var(--amber); }}
-    .callout.good {{ border-left-color: var(--green); }}
-    .chart-box {{
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; margin: 22px 0 28px;
+    figure.chart-fig figcaption strong {{
+      color: var(--ink);
+      font-weight: 600;
     }}
-    .chart-title {{ font-weight: 800; font-size: 15px; margin-bottom: 4px; }}
-    .chart-sub {{ font-size: 13px; color: var(--muted); margin-bottom: 12px; }}
+
+    /* Open horizontal-rule tables */
+    .table-wrap {{
+      overflow-x: auto;
+      margin: 20px 0 26px;
+    }}
     table {{
-      width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 13.5px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
     }}
-    th, td {{ padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }}
-    th {{ background: var(--surface-2); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }}
-    td.num, th.num {{ text-align: right; font-family: var(--mono); }}
-    tr.hi {{ background: rgba(34,197,94,0.08); font-weight: 700; }}
-    .footer {{ margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted); }}
+    th, td {{
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--rule);
+      text-align: left;
+      vertical-align: top;
+    }}
+    thead th {{
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }}
+    th.num, td.num {{
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 13px;
+      white-space: nowrap;
+    }}
+    tr.hi td {{
+      background: var(--green-wash);
+      color: var(--ink);
+      font-weight: 500;
+    }}
+
+    footer.site-footer {{
+      border-top: 1px solid var(--rule-strong);
+      padding: 26px 0 48px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }}
+
+    @media (max-width: 860px) {{
+      .reading-grid {{
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }}
+      aside.toc {{
+        position: static;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--rule);
+      }}
+      .toc ul {{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        border-left: none;
+      }}
+      .toc li a {{
+        padding: 3px 0;
+        border-left: none;
+      }}
+    }}
+    @media (max-width: 720px) {{
+      .index-row {{
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }}
+    }}
   </style>
 </head>
 <body>
-  <nav class="topbar">
-    <div class="topbar-in">
-      <div class="brand">math-for-llms <span>// peer-reviewed v2</span></div>
-      <div class="nav-links">
-        <a href="#erratum">Peer-Review Audit</a>
-        <a href="#suite2">Micro-LM Controls</a>
-        <a href="#dc">Rudin-Shapiro D&middot;H</a>
-        <a href="#suite1">E8 Lattices</a>
-        <a href="#suite3">Whistle ASR (p=0.0018)</a>
+  <header class="masthead">
+    <div class="container masthead-in">
+      <a class="brand" href="#">Math for Small LLMs</a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="#index">Findings index</a>
+        <a href="#audit">Peer-review audit</a>
+        <a href="#suite3">Whistle ASR</a>
+        <a href="https://github.com/marcelolx/math-for-llms/blob/main/REPORT.md">Full report</a>
         <a href="https://github.com/marcelolx/math-for-llms">GitHub</a>
-        <button class="theme-btn" id="themeBtn">Light Mode</button>
-      </div>
+        <a href="https://huggingface.co/marcelolx/whistle-ptbr">Whistle PT-BR</a>
+      </nav>
     </div>
-  </nav>
+  </header>
 
-  <main class="article">
-    <div class="prose">
-      <div class="meta-row">
-        <span class="pill">REVISED AFTER INDEPENDENT PEER REVIEW</span>
-        <span class="pill-amber">GTX 1650 (4 GB VRAM)</span>
-        <span>43 Controlled Micro-LM Runs &bull; 385-Clip Suite 1 &bull; 2,418-Clip Paired Bootstrap ASR</span>
-      </div>
-      <h1>What Actually Works for Small LLMs &amp; On-Device ASR?</h1>
-      <p class="lead">
-        Inspired by recent formal-mathematics repositories and established ML theory (Muon, QuIP#/QuaRot, nGPT, mHC),
-        we ran three fully controlled experimental suites on a single 4 GB GTX 1650 &mdash; then subjected every line of code
-        and claim to an independent skeptical peer review, fixed three genuine bugs, and reran everything with multi-seed
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Peer-reviewed empirical study &middot; Single 4 GB GTX 1650 &middot; Open source</p>
+      <h1>What actually improves small LLMs &amp; on-device ASR</h1>
+      <p class="intro">
+        We benchmarked optimization geometry, fixed-rate lattice quantization, single-stage Rudin-Shapiro Hadamard
+        rotations, hyperspherical normalization, and 4-lane residual mixers across 43 controlled Micro-LM runs,
+        54.9M Whistle weights, and a 28.10 MiB Brazilian Portuguese speech model &mdash; then subjected every
+        result to an independent read-only CPU audit, fixed three real bugs, and re-ran everything with matched
         controls and paired cluster-bootstrap confidence intervals.
       </p>
-    </div>
+      <div class="meta-line">
+        <span><strong>Suite 1:</strong> 54.9M weights &middot; 385 FLEURS-val clips</span>
+        <span><strong>Suite 2:</strong> 43 Micro-LM runs &middot; 282k full val split</span>
+        <span><strong>Suite 3:</strong> 2,418 native Cactus CPU clips &middot; 10k cluster bootstrap</span>
+      </div>
+    </section>
 
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="label">Muon vs. Tuned AdamW (3 seeds)</div>
-        <div class="val" style="color:var(--green)">43.52 vs 55.64</div>
-        <div class="sub">&minus;21.8% Val PPL (&plusmn;0.24 vs &plusmn;3.21 std, full 282k val)</div>
+    <section id="index" class="catalogue" aria-label="Findings catalogue">
+      <div class="controls">
+        <input id="searchInput" class="search-input" type="search" placeholder="Filter findings (press / to focus, Esc to clear)..." aria-label="Filter findings" />
+        <div class="filter-group" role="group" aria-label="Filter by outcome">
+          <button class="filter-btn" data-filter="all" aria-pressed="true">All (6)</button>
+          <button class="filter-btn" data-filter="verified" aria-pressed="false">Verified</button>
+          <button class="filter-btn" data-filter="nuanced" aria-pressed="false">Nuanced</button>
+          <button class="filter-btn" data-filter="negative" aria-pressed="false">Negative</button>
+        </div>
       </div>
-      <div class="kpi">
-        <div class="label">Whistle PT-BR v7 (Full Muon)</div>
-        <div class="val" style="color:var(--green)">17.33% WER</div>
-        <div class="sub">&minus;1.68 pp vs v5 (p&lt;0.0001); v6 vs AdamW &minus;0.49 pp (p=0.0018)</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Single-Stage RS1 (D&middot;H) Fix</div>
-        <div class="val" style="color:var(--accent)">74.48 &rarr; 57.79</div>
-        <div class="sub">Eliminates 90% of plain-H DC clipping (87% from tok_emb)</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Fixed-Rate E8 (Zero Overflow)</div>
-        <div class="val" style="color:var(--purple)">10.17 / 15.71 dB</div>
-        <div class="sub">Top weight SNR at 2/3/4-bit &amp; best 2/3-bit Whistle NLL</div>
-      </div>
-    </div>
 
-    <section id="erratum" class="prose">
-      <h2>0. What Independent Peer Review Caught &amp; Changed</h2>
-      <div class="callout warn">
-        <strong>Transparency first:</strong> Before publishing this v2 report, an independent read-only audit caught three
-        real bugs and three missing controls in our v1 draft. Fixing them flipped two claims and made the remaining four
-        far stronger:
-        <ul style="margin-top:10px; margin-bottom:0;">
-          <li><strong>Retracted 4-lane Cayley gain:</strong> Our v1 4-lane Cayley mixer started with identical lane copies and zero skew/gate weights, keeping skew gradients identically <code>0.0</code> &mdash; bit-for-bit identical to a 1-lane <code>0.5&times;</code> branch scale. Once we broke symmetry properly, <strong>both Sinkhorn and Cayley 4-lane mixers hurt perplexity and throughput</strong> at 12.6M scale.</li>
-          <li><strong>Fixed A2 bit-budget overflow:</strong> Our v1 2-bit A2 codebook split a boundary shell and accepted 19 points (2.124 bpw) instead of 16. Using exact 16/64/256 nearest-codeword lookup, <strong>E8 achieves the highest weight SNR at every bit-width and best Whistle NLL at 2- and 3-bit</strong>.</li>
-          <li><strong>Corrected DC-clipping mechanism &amp; tested true single-stage <code>D&middot;H</code>:</strong> The plain-<code>H</code> CQ4 spike on <code>HadamardMLP</code> came from DC-component clipping in tied <code>tok_emb</code> (87.3% of the spike) and attention, not quantized Kronecker weights. We also verified <strong>single-stage <code>D&middot;H</code></strong> directly (1 WHT, 0 extra multiplies) alongside random-sign and 2-stage controls.</li>
-          <li><strong>Added fair controls:</strong> Tuned AdamW (<code>QK-Norm + 1/&radic;(2L)</code>) dropped AdamW from <code>74.98 &rarr; 55.64 &plusmn; 3.21</code>; fixing our <code>nGPT</code> temperature/weight-norm bugs flipped <code>nGPT+AdamW</code> to a win (<strong>52.44 PPL</strong>); and Suite 3 now includes the exact 2,800-step <strong>AdamW+EMA continuation control</strong> + 10k cluster-bootstrap CIs.</li>
+      <ol class="index-list" id="findingsList">
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 01 &middot; SUITE 3 &middot; ON-DEVICE ASR</div>
+            <h3 class="row-title"><a href="#suite3">Hybrid Muon CQ W4A8 QAT transfers to 28.10 MiB Whistle PT-BR</a></h3>
+            <p class="row-summary">
+              Outperforms a matched-protocol 2,800-step AdamW+EMA continuation control (<code>19.03% &rarr; 18.54%</code>,
+              <code>p = 0.0018</code> on 346 FLEURS sentence clusters), and reaches <strong>17.33% FLEURS WER</strong>
+              (<code>&minus;1.68 pp</code> vs <code>v5_soup</code>, <code>p &lt; 0.0001</code>) after one full 622-hour epoch
+              with zero extra bytes or CPU latency.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Verified &middot; p &lt; 0.0001</span>
+            <span class="status-note">19.01% &rarr; 17.33% FLEURS WER &middot; 22.63% 4-bench mean</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 02 &middot; SUITE 2 &middot; OPTIMIZATION</div>
+            <h3 class="row-title"><a href="#suite2">Hybrid Muon + QK-Norm beats the best swept AdamW by &minus;21.8%</a></h3>
+            <p class="row-summary">
+              On 12.59M dense SwiGLU Micro-LMs (3 seeds, full 282k val split), GPT-2 <code>1/&radic;(2L)</code> scaling +
+              QK-Norm drops AdamW from <code>74.98 &rarr; 55.64 &plusmn; 3.21 PPL</code>, yet Muon + QK-Norm still reaches
+              <strong>43.52 &plusmn; 0.24 PPL</strong> with 13&times; lower seed variance.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Verified &middot; &minus;21.8% PPL</span>
+            <span class="status-note">43.52 &plusmn; 0.24 vs 55.64 &plusmn; 3.21 (n=3 seeds)</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 03 &middot; SUITE 2C &middot; ROTATED QUANTIZATION</div>
+            <h3 class="row-title"><a href="#dc">Single-stage Rudin-Shapiro D&middot;H eliminates 90% of plain-H DC clipping</a></h3>
+            <p class="row-summary">
+              On 3-seed 5.57M <code>HadamardMLP</code> models, plain Sylvester <code>H_128</code> spikes zero-shot CQ4
+              by <code>+18.56 PPL</code> (<code>55.92 &rarr; 74.48</code>), with per-tensor ablation proving 87.3% comes from
+              tied <code>tok_emb</code>. One-stage <code>D_RS &middot; H_128</code> (1 WHT, 0 extra multiplies) cuts it to
+              <strong>57.79 PPL</strong> and deterministically bounds the DC Walsh entry at <code>0.125 &lt; 0.2415</code>.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Verified &middot; &minus;90% spike</span>
+            <span class="status-note">74.48 &rarr; 57.79 PPL &middot; exact DC bound 0.125</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 04 &middot; SUITE 1 &middot; LATTICE GEOMETRY</div>
+            <h3 class="row-title"><a href="#suite1">Strictly fixed-rate E8 leads weight SNR at 2/3/4-bit and Whistle NLL at 2/3-bit</a></h3>
+            <p class="row-summary">
+              With exact <code>16/64/256</code> nearest-codeword <code>A2</code> (zero overflow) and complete-shell theta
+              bounds for <code>D4</code>/<code>E8</code> across 54.9M Whistle weights and 385 FLEURS-val clips, <code>E8</code>
+              outperforms fair 1D Lloyd-Max by <code>+0.84 to +1.08 dB</code> at 2/3/4-bit and cuts 2/3-bit NLL penalty by ~25%.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Verified &middot; 2/3/4-bit SNR</span>
+            <span class="status-note">10.17 / 15.71 / 21.18 dB &middot; 4-bit indexing caveat</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="nuanced">
+          <div>
+            <div class="row-id">FINDING 05 &middot; SUITE 2 &middot; HYPERSPHERICAL NORMALIZATION</div>
+            <h3 class="row-title"><a href="#suite2">Core nGPT components improve AdamW to 52.44 PPL (single seed)</a></h3>
+            <p class="row-summary">
+              Fixing an earlier 8&times; attention temperature cancellation bug and adding per-step unit-sphere weight
+              projection (<code>wd = 0</code>) flipped our v1 negative result: <code>nGPT + AdamW</code> reached
+              <strong>52.44 PPL</strong> (single seed, within 1 std of tuned AdamW <code>55.64 &plusmn; 3.21</code>).
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-nuanced">Nuanced &middot; single seed</span>
+            <span class="status-note">52.44 PPL (AdamW) &middot; 45.84 PPL (Muon)</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="negative">
+          <div>
+            <div class="row-id">FINDING 06 &middot; SUITE 2B &middot; MULTI-LANE RESIDUALS</div>
+            <h3 class="row-title"><a href="#suite2">Non-degenerate 4-lane Sinkhorn &amp; Cayley mHC hurt at 12.6M scale</a></h3>
+            <p class="row-summary">
+              Once lane symmetry is properly broken (<code>lane_div = 0.39&ndash;0.83</code>, <code>M^T M = I</code> to
+              <code>2.4e-7</code>), both Sinkhorn and Cayley <code>SO(4)</code> underperform matched 1-lane controls under
+              both AdamW (<code>84.89 / 114.56</code> vs <code>64.21</code>) and Muon (<code>44.54 / 45.03</code> vs <code>43.52</code>)
+              at ~35% lower throughput.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-negative">Negative result</span>
+            <span class="status-note">Retracted v1 degenerate 4-lane claim (n=3 seeds)</span>
+          </div>
+        </li>
+      </ol>
+      <p id="noResults" style="display:none; color:var(--muted); margin-top:16px;">No findings match that filter. Press <code>Esc</code> or click <em>All</em> to reset.</p>
+    </section>
+
+    <div class="reading-grid">
+      <aside class="toc" aria-label="On this page">
+        <p class="toc-label">Contents</p>
+        <ul>
+          <li><a href="#audit" class="active">0. Peer-review audit</a></li>
+          <li><a href="#suite2">1. Micro-LM controls</a></li>
+          <li><a href="#dc">2. Rudin-Shapiro D&middot;H</a></li>
+          <li><a href="#suite1">3. Fixed-rate lattices</a></li>
+          <li><a href="#suite3">4. Whistle PT-BR ASR</a></li>
+          <li><a href="#prior-art">5. Prior art &amp; code</a></li>
         </ul>
-      </div>
-    </section>
+      </aside>
 
-    <section id="suite2">
-      <div class="prose">
-        <h2>1. Suite 2 v2: Tuned AdamW vs. Muon, Fixed nGPT &amp; Honest 4-Lane Negative Results</h2>
-        <p>
-          Across <strong>43 controlled FP32 runs</strong> on WikiText-103 (8k BPE, 12.29M tokens / 1,500 steps, evaluated on the
-          <strong>full 282,624-token validation split</strong>), tuning AdamW with standard GPT-2 <code>1/&radic;(2L)</code>
-          residual scaling and QK-RMSNorm recovers nearly 20 PPL (<code>74.98 &rarr; 55.64 &plusmn; 3.21</code>).
-          Yet <strong>Hybrid Muon + QK-Norm</strong> still reaches <strong>43.52 &plusmn; 0.24 PPL</strong> (&minus;21.8% vs the best AdamW in our 3-LR sweep, 13&times; tighter
-          seed variance), and <strong>nGPT (core components: <code>&radic;d_k</code> temperature, per-step weight normalization, <code>wd=0</code>)</strong> reaches <strong>52.44 PPL</strong> (single seed, within 1 std of tuned AdamW's <code>55.64 &plusmn; 3.21</code>).
-          Meanwhile, non-degenerate 4-lane Sinkhorn and Cayley mixers consistently underperform simple 1-lane residuals.
-        </p>
-      </div>
-      <div class="chart-box">
-        <div class="chart-title">Suite 2 v2 &mdash; 12.59M Dense SwiGLU Validation Perplexity (Lower is Better, Full 282k Val Split)</div>
-        <div class="chart-sub">Error bars show 3-seed standard deviation where n=3. Notice tuned AdamW (55.64), fixed nGPT (52.44), Muon+QK (43.52), and the true 4-lane regressions.</div>
-        <div id="chart-suite2" style="height:410px;"></div>
-      </div>
-    </section>
+      <article class="prose">
+        <section id="audit">
+          <h2>0. Peer-review audit &amp; what changed</h2>
+          <p class="lead-serif">
+            Before publishing this v2 study, we ran an independent skeptical read-only CPU audit over every decoder,
+            theta-series bound, training script, checkpoint, and claim. That audit confirmed our lattice decoders
+            (<code>0.0</code> max excess distance vs. brute force), <code>D4</code>/<code>E8</code> shell counts, and
+            zero Whistle train/test leakage, while catching three genuine bugs in v1 &mdash; all now fixed and rerun:
+          </p>
+          <div class="note">
+            <strong>Three bugs fixed from v1:</strong>
+            <ol style="margin:8px 0 0; padding-left:20px;">
+              <li><strong>Retracted 4-lane Cayley gain:</strong> v1 initialized identical lanes with zero skew/gates, keeping skew gradients identically <code>0.0</code> (bit-for-bit equivalent to a 1-lane <code>0.5&times;</code> branch scale). Breaking symmetry properly reveals that 4-lane Sinkhorn and Cayley both hurt at 12.6M scale.</li>
+              <li><strong>Fixed A2 bit-budget overflow:</strong> v1 split a boundary shell and emitted 19 codepoints (<code>2.124 bpw</code>) at 2-bit. Exact <code>16/64/256</code> nearest-codeword lookup eliminates overflow and restores the theoretical ordering (<code>E8</code> leads SNR at every rate and NLL at 2/3-bit).</li>
+              <li><strong>Corrected plain-H mechanism &amp; tested single-stage <code>D&middot;H</code>:</strong> The plain-<code>H</code> spike on <code>HadamardMLP</code> came from DC clipping in tied <code>tok_emb</code> (87.3%) and attention, not quantized Kronecker weights. We now directly evaluate single-stage <code>RS1 = D&middot;H</code> (matching the code snippet below) alongside random-sign and 2-stage controls.</li>
+            </ol>
+          </div>
+          <p>
+            A second independent verification pass over commit <code>da98d0a</code> confirmed all six fixes on CPU,
+            re-evaluated saved checkpoints to exact JSON parity, and caught remaining wording nuances (4-bit Whistle NLL
+            ordering, AdamW control <code>betas</code>/LR caveats, and single-seed <code>nGPT</code>), all incorporated below.
+          </p>
+        </section>
 
-    <section id="dc">
-      <div class="prose">
-        <h2>2. Single-Stage Rudin-Shapiro <code>D&middot;H</code> Fixes Plain-<code>H</code> CQ4 DC-Clipping</h2>
-        <p>
-          On our 3-seed 5.57M <code>WhistleHadamardMLP</code> + Muon models (where the small <code>16&times;16</code> and
-          <code>24&times;24</code> Kronecker factors stay unquantized), identity-initialized Kronecker factors + SiLU write
-          a strong DC mean into the residual stream. Tied <code>tok_emb</code> (3.15M params) and attention projections absorb
-          this DC direction. Plain Sylvester <code>H_128</code> maps the all-ones vector <code>1</code> onto a single coefficient
-          (magnitude <code>1.0</code>), which is clipped to <code>0.2415</code> by 16-level Gaussian Lloyd-Max &mdash; causing
-          a <strong>+18.56 PPL</strong> collapse (<code>55.92 &rarr; 74.48</code>).
-        </p>
-        <p>
-          Per-tensor quantization proves <strong>87.3%</strong> of the collapse comes from tied <code>tok_emb</code> alone
-          (<code>72.12 PPL</code>). Pre-multiplying by a deterministic Rudin-Shapiro sign diagonal (<strong>randomized-Hadamard
-          family</strong> of QuIP#/QuaRot, 1 WHT, zero extra multiplies) cuts the spike by <strong>90.0%</strong>
-          (<code>74.48 &rarr; 57.79</code>) while provably bounding the DC Walsh coefficient at <code>0.125 &lt; 0.2415</code>
-          (random &plusmn;1 signs exceed <code>0.2415</code> <strong>58%</strong> of the time):
-        </p>
-        <pre># Exact single-stage RS1 = diag(s_RS) @ H_128 evaluated in Suites 1 &amp; 2 (1 WHT, 0 extra multiplies)
+        <section id="suite2">
+          <h2>1. Suite 2 v2: Tuned AdamW, Hybrid Muon, nGPT &amp; 4-lane mixers</h2>
+          <p>
+            All 43 runs train on WikiText-103 (8k BPE, <code>12.29M</code> tokens / 1,500 steps, pure FP32 on GTX 1650)
+            and evaluate on the <strong>full 282,624-token <code>val.bin</code> split</strong>. Tuning AdamW with standard
+            GPT-2 <code>1/&radic;(2L)</code> branch scaling and QK-RMSNorm recovers nearly 20 PPL
+            (<code>74.98 &rarr; 55.64 &plusmn; 3.21</code>). Even against that strongest swept AdamW baseline,
+            <strong>Hybrid Muon + QK-Norm</strong> reaches <strong>43.52 &plusmn; 0.24 PPL</strong> (&minus;21.8%, 13&times;
+            tighter seed std; note <code>lr = 1.5e-3</code> + QK-Norm + <code>1/&radic;(2L)</code> was not separately swept).
+          </p>
+          <p>
+            Core <strong>nGPT</strong> components (<code>&radic;d_k</code> cosine attention scale, per-step unit-sphere
+            weight projection, <code>wd = 0</code>) reach <strong>52.44 PPL</strong> under AdamW (single seed, within 1 std
+            of tuned AdamW whose best seed hit <code>53.35</code>) and <code>45.84</code> under Muon. Conversely,
+            non-degenerate 4-lane Sinkhorn and Cayley <code>SO(4)</code> mixers consistently underperform their matched
+            1-lane controls at ~35% lower throughput.
+          </p>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 1.</strong> 12.59M dense SwiGLU validation perplexity on the full 282k validation split (lower is better; error bars show 3-seed std where <em>n</em> = 3).</figcaption>
+            <div id="chart-suite2" style="height:390px;"></div>
+          </figure>
+        </section>
+
+        <section id="dc">
+          <h2>2. Single-stage Rudin-Shapiro <code>D&middot;H</code> &amp; DC-clipping ablation</h2>
+          <p>
+            In our 5.57M <code>WhistleHadamardMLP</code> models, the small <code>16&times;16</code> and
+            <code>24&times;24</code> Kronecker factors stay unquantized; only tied <code>tok_emb</code> (3.15M params) and
+            <code>q/k/v/o_proj</code> (2.36M) are quantized. Because identity-initialized Kronecker layers + SiLU inject a
+            positive-mean DC direction into the residual stream, tied <code>tok_emb</code> develops per-row DC components.
+            Plain Sylvester <code>H_128</code> maps the all-ones vector <strong>1</strong> onto a single entry (<code>1.0</code>),
+            which clips at 16-level Lloyd-Max's <code>0.2415</code> ceiling and spikes zero-shot CQ4 perplexity by
+            <strong>+18.56 PPL</strong> (<code>55.92 &rarr; 74.48</code> across 3 seeds).
+          </p>
+          <p>
+            Per-tensor ablation confirms <strong>87.3%</strong> of the collapse comes from <code>tok_emb</code> alone
+            (<code>72.12 PPL</code>). Pre-multiplying by a deterministic Rudin-Shapiro sign diagonal (the randomized-Hadamard
+            family of QuIP#/QuaRot, 1 WHT, 0 extra multiplies) eliminates <strong>90.0%</strong> of the spike
+            (<code>74.48 &rarr; 57.79</code>) while provably bounding the DC Walsh coefficient at <code>0.125 &lt; 0.2415</code>
+            (random &plusmn;1 sign draws exceed <code>0.2415</code> <strong>58%</strong> of the time):
+          </p>
+          <pre># Exact single-stage RS1 = diag(s_RS) @ H_128 evaluated in Suites 1 &amp; 2 (1 WHT, 0 extra multiplies)
 rs_signs = torch.tensor([1.0 if ((k &amp; (k &gt;&gt; 1)).bit_count() % 2 == 0) else -1.0 for k in range(128)])
 R1 = rs_signs[:, None] * H_128   # Guaranteed max DC Walsh coeff = 0.125 &lt; 0.2415 Lloyd-Max ceiling</pre>
-      </div>
-      <div class="chart-box">
-        <div class="chart-title">Per-Tensor DC-Clipping Ablation on 3-Seed 5.57M HadamardMLP + Muon (FP32 = 55.92 &plusmn; 0.75)</div>
-        <div class="chart-sub">Single-stage RS1 (D&middot;H) matches/edges random signs and 2-stage R2 with 1 WHT; E8-4bit finishes lowest at 57.43 PPL.</div>
-        <div id="chart-dc" style="height:360px;"></div>
-      </div>
-    </section>
 
-    <section id="suite1">
-      <div class="prose">
-        <h2>3. Suite 1: Strictly Fixed-Rate Lattice Quantization (Zero Overflow)</h2>
-        <p>
-          With exact <code>16 / 64 / 256</code> nearest-codeword lookup for <code>A2</code> (zero shell overflow) and
-          complete-shell theta-series bounds for <code>D4</code> and <code>E8</code>, evaluated across all <strong>54.9M</strong>
-          Whistle PT-BR weights and the full <strong>385-clip FLEURS-val</strong> split (<code>val.jsonl</code>, weight-only FP32
-          activations), <strong>E8 achieves the highest weight SNR at every bit-width (2/3/4-bit) and the lowest NLL at 2- and 3-bit</strong>:
-          at 2-bit (<code>2.125 bpw</code>), E8 reaches <code>10.17 dB / 0.968 NLL</code> vs 1D Lloyd-Max <code>9.33 dB / 1.166</code>
-          and exact A2 <code>9.36 dB / 1.429</code>; at 3-bit (<code>3.125 bpw</code>), <code>15.71 dB / 0.441</code> vs 1D Lloyd-Max
-          <code>14.63 dB / 0.461</code>. (At 4-bit zero-shot Whistle NLL, D4 <code>0.39455</code> and asymmetric Uniform-INT4 <code>0.39699</code> slightly edge E8 <code>0.39718</code>, while E8 leads 4-bit weight SNR at <code>21.18 dB</code> and beats 1D Lloyd-Max on 100% of Micro-LMs.)
-        </p>
-        <p>
-          <em>Practical caveats:</em> On weights already trained with plain-<code>H</code> CQ4 QAT, matched plain-<code>H</code> CQ4
-          (<code>0.373 NLL</code>) still beats zero-shot E8 (<code>0.397 NLL</code>). Also, while Conway-Sloane nearest-point
-          decoding is <code>O(1)</code>, fixed-rate indexing into a 4.16B-point 4-bit E8 ball requires leader/Voronoi enumeration
-          (not implemented here; 2-bit LUT schemes like QuIP# E8P are far simpler in hardware).
-        </p>
-      </div>
-      <div class="chart-box">
-        <div class="chart-title">Suite 1 &mdash; Whistle PT-BR 54.9M Weights SNR (dB) Across Strictly Fixed Bitrates</div>
-        <div class="chart-sub">Single-stage RS1 (D&middot;H) rotation. E8 holds a +0.84 to +1.08 dB lead over fair 1D Lloyd-Max at 2-, 3-, and 4-bit.</div>
-        <div id="chart-suite1" style="height:360px;"></div>
-      </div>
-    </section>
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 2.</strong> Per-tensor zero-shot CQ4 perplexity on 3-seed 5.57M <code>HadamardMLP</code> + Muon (FP32 = <code>55.92 &plusmn; 0.75</code>). Single-stage <code>RS1</code> matches random signs and 2-stage <code>R2</code> with one Hadamard transform; <code>E8-4b</code> finishes lowest at <code>57.43</code>.</figcaption>
+            <div id="chart-dc" style="height:340px;"></div>
+          </figure>
+        </section>
 
-    <section id="suite3">
-      <div class="prose">
-        <h2>4. Suite 3: Whistle PT-BR Transfer &mdash; Hybrid Muon vs. Matched AdamW+EMA Control</h2>
-        <p>
-          Starting from our published 28.10 MiB <code>v5_soup</code> checkpoint (<code>val_loss = 0.3669</code>), we ran two
-          2,800-step CQ W4A8 QAT continuations with matched data, schedule, EMA, and selection on <code>train_v4.jsonl</code> (same <code>seed=1337</code>,
-          augmentations, cosine schedule, and <code>0.998/5</code> CPU EMA &mdash; both retaining <code>0.998^560 &approx; 32.6%</code>
-          <code>v5_soup</code> weight; note AdamW control used single untuned <code>lr=3.5e-5</code> and <code>betas=(0.9, 0.98)</code> vs <code>(0.9, 0.95)</code> in HybridMuon's AdamW subgroup), then benchmarked all three <code>.cact</code> binaries back-to-back in a single native
-          <code>cactus.transcribe()</code> CPU run (RTF <code>0.049</code>, p50 <code>576 ms</code>) with 10,000-resample
-          <strong>cluster-level paired bootstrap 95% CIs</strong> (clustering FLEURS by its 346 unique reference sentences).
-        </p>
-      </div>
-      <div class="chart-box">
-        <div class="chart-title">Suite 3 &mdash; Unified Native Cactus CPU WER (%) Across 2,418 Full-Test Clips</div>
-        <div class="chart-sub">Matched AdamW+EMA continuation shows zero gain (+0.01 pp, p=0.914). Hybrid Muon significantly improves FLEURS Clean (p=0.0018) and Speaker-Sim (p=0.0020).</div>
-        <div id="chart-suite3" style="height:370px;"></div>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Comparison (10k Cluster Bootstrap)</th>
-            <th>Dataset</th>
-            <th class="num">Baseline &rarr; Candidate</th>
-            <th class="num">&Delta; WER</th>
-            <th class="num">95% CI (pp)</th>
-            <th class="num">p-value</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>v6_adamw_ctrl</code> vs <code>v5_soup</code></td>
-            <td>FLEURS Clean (346 clusters)</td>
-            <td class="num">19.01% &rarr; 19.03%</td>
-            <td class="num">+0.01 pp</td>
-            <td class="num">[&minus;0.20, +0.23]</td>
-            <td class="num">0.9140 (ns)</td>
-          </tr>
-          <tr class="hi">
-            <td><code>v6_muon_qat</code> vs <code>v6_adamw_ctrl</code></td>
-            <td>FLEURS Clean (346 clusters)</td>
-            <td class="num">19.03% &rarr; 18.54%</td>
-            <td class="num">&minus;0.49 pp</td>
-            <td class="num">[&minus;0.80, &minus;0.17]</td>
-            <td class="num">0.0018 *</td>
-          </tr>
-          <tr class="hi">
-            <td><code>v6_muon_qat</code> vs <code>v6_adamw_ctrl</code></td>
-            <td>FLEURS Speaker-Sim (346 clusters)</td>
-            <td class="num">24.00% &rarr; 23.39%</td>
-            <td class="num">&minus;0.61 pp</td>
-            <td class="num">[&minus;0.98, &minus;0.25]</td>
-            <td class="num">0.0020 *</td>
-          </tr>
-          <tr class="hi">
-            <td><code>v7_muon_full</code> vs <code>v6_muon_qat</code> (full 622h epoch)</td>
-            <td>FLEURS Clean (346 clusters)</td>
-            <td class="num">18.54% &rarr; 17.33%</td>
-            <td class="num">&minus;1.21 pp</td>
-            <td class="num">[&minus;1.54, &minus;0.88]</td>
-            <td class="num">&lt;0.0001 *</td>
-          </tr>
-          <tr class="hi">
-            <td><code>v7_muon_full</code> vs <code>v5_soup</code> (total Muon gain)</td>
-            <td>FLEURS Clean / Speaker-Sim</td>
-            <td class="num">19.01% &rarr; 17.33%</td>
-            <td class="num">&minus;1.68 / &minus;1.89 pp</td>
-            <td class="num">[&minus;2.12, &minus;1.25]</td>
-            <td class="num">&lt;0.0001 *</td>
-          </tr>
-          <tr>
-            <td><code>v7_muon_full</code> vs <code>v5_soup</code></td>
-            <td>CV17 Clean (300 clips)</td>
-            <td class="num">22.49% &rarr; 22.02%</td>
-            <td class="num">&minus;0.47 pp</td>
-            <td class="num">[&minus;1.92, +1.05]</td>
-            <td class="num">0.5582 (ns)</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+        <section id="suite1">
+          <h2>3. Suite 1: Strictly fixed-rate lattice quantization</h2>
+          <p>
+            With exact <code>16 / 64 / 256</code> nearest-codeword lookup for <code>A2</code> (zero shell overflow) and
+            complete-shell theta-series bounds for <code>D4</code> and <code>E8</code>, evaluated across all <strong>54.9M</strong>
+            Whistle PT-BR weights and the full <strong>385-clip FLEURS-val</strong> split (<code>val.jsonl</code>, weight-only
+            FP32 activations), <strong><code>E8</code> achieves the highest weight SNR at every bit-width (2/3/4-bit) and the
+            lowest Whistle NLL at 2- and 3-bit</strong>: at 2-bit (<code>2.125 bpw</code>), <code>E8</code> reaches
+            <code>10.17 dB / 0.968 NLL</code> vs. 1D Lloyd-Max <code>9.33 dB / 1.166</code> and exact <code>A2</code>
+            <code>9.36 dB / 1.429</code>; at 3-bit (<code>3.125 bpw</code>), <code>15.71 dB / 0.441</code> vs. 1D Lloyd-Max
+            <code>14.63 dB / 0.461</code>.
+          </p>
+          <p>
+            <em>Caveats:</em> At 4-bit zero-shot Whistle NLL, <code>D4</code> (<code>0.39455</code>) and asymmetric
+            Uniform-INT4 (<code>0.39699</code>) slightly edge <code>E8</code> (<code>0.39718</code>), while <code>E8</code>
+            leads 4-bit weight SNR (<code>21.18 dB</code>) and beats 1D Lloyd-Max on 100% of evaluated Micro-LMs. On weights
+            already trained with plain-<code>H</code> CQ4 QAT, matched plain-<code>H</code> CQ4 (<code>0.37335</code>) still
+            beats zero-shot <code>E8</code>. Finally, Conway-Sloane nearest-point decoding is <code>O(1)</code>, but fixed-rate
+            integer indexing inside a <code>4.16 &times; 10^9</code>-point 4-bit <code>E8</code> ball is not implemented here;
+            2-bit LUT schemes (QuIP# E8P) are far simpler in hardware.
+          </p>
 
-    <section class="prose">
-      <h2>5. Prior Art &amp; References</h2>
-      <ul>
-        <li><strong>Muon / Moonlight / Polar Express:</strong> Jordan et al. (2024); Liu et al. (2025); Amsel et al. (2025).</li>
-        <li><strong>Randomized Hadamard &amp; E8 LLM Quantization:</strong> QuIP# (Tseng et al., ICML 2024); QuaRot (Ashkboos et al., 2024); SpinQuant (Liu et al., 2024).</li>
-        <li><strong>Lattice Decoders &amp; Theta Series:</strong> Conway &amp; Sloane, <em>Sphere Packings, Lattices and Groups</em>; Rault &amp; Guillemot (2001).</li>
-        <li><strong>nGPT, QK-Norm &amp; Multi-Lane Residuals:</strong> Loshchilov et al. (2024); Dehghani et al. (2023); Zhu et al. (Hyper-Connections, 2024); DeepSeek mHC (2025).</li>
-      </ul>
-    </section>
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 3.</strong> Aggregate reconstruction SNR (dB) across all 54.9M quantized Whistle PT-BR weights under single-stage <code>RS1 = D&middot;H</code> rotation.</figcaption>
+            <div id="chart-suite1" style="height:345px;"></div>
+          </figure>
+        </section>
 
-    <div class="footer">
-      All raw JSON logs, training scripts, and evaluation runners are open-sourced at
-      <a href="https://github.com/marcelolx/math-for-llms">github.com/marcelolx/math-for-llms</a>.
-      Whistle PT-BR v6 weights: <a href="https://huggingface.co/marcelolx/whistle-ptbr">huggingface.co/marcelolx/whistle-ptbr</a>.
+        <section id="suite3">
+          <h2>4. Suite 3: Whistle PT-BR on-device ASR transfer</h2>
+          <p>
+            Starting from our published 28.10 MiB <code>v5_soup</code> checkpoint (<code>val_loss = 0.3669</code>), we first
+            ran two 2,800-step CQ W4A8 QAT continuations with matched data, schedule, selection, and <code>0.998/5</code>
+            CPU EMA (both retaining <code>~32.6%</code> <code>v5_soup</code> weight; note the AdamW control used a single
+            untuned <code>lr = 3.5e-5</code> and <code>betas = (0.9, 0.98)</code> vs. <code>(0.9, 0.95)</code> in HybridMuon's
+            AdamW subgroup). Hybrid Muon cut validation loss 3.4&times; faster and significantly improved FLEURS WER while
+            AdamW+EMA showed zero gain.
+          </p>
+          <p>
+            We then continued <code>v6_muon_qat</code> for one full 622-hour epoch (<code>8,527</code> steps,
+            <code>lr_muon = 9e-4</code>, <code>ema = 0.9988/5</code> &rarr; <code>~87.1%</code> new full-epoch trajectory;
+            no 8.5k AdamW counterpart), dropping <code>val_loss</code> monotonically from <code>0.3534 &rarr; 0.3315</code>
+            and pushing native CPU <code>cactus.transcribe()</code> FLEURS Clean WER down to <strong>17.33%</strong>
+            (<code>&minus;1.68 pp</code> vs. <code>v5_soup</code>, <code>p &lt; 0.0001</code>; FLEURS Speaker-Sim
+            <strong>22.04%</strong>, <code>&minus;1.89 pp</code>, <code>p &lt; 0.0001</code>) at identical 28.10 MiB size and
+            <code>0.049</code> RTF.
+          </p>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 4.</strong> Unified native <code>cactus.transcribe()</code> CPU WER (%) across all 2,418 full-test clips (FLEURS Clean/Speaker-Sim + Common Voice 17 Clean/Speaker-Sim; lower is better).</figcaption>
+            <div id="chart-suite3" style="height:360px;"></div>
+          </figure>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Comparison (10k cluster bootstrap)</th>
+                  <th>Dataset</th>
+                  <th class="num">Baseline &rarr; Model</th>
+                  <th class="num">&Delta; WER</th>
+                  <th class="num">95% CI (pp)</th>
+                  <th class="num">p-value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>v6_adamw_ctrl</code> vs. <code>v5_soup</code></td>
+                  <td>FLEURS Clean (346 clusters)</td>
+                  <td class="num">19.01% &rarr; 19.03%</td>
+                  <td class="num">+0.01 pp</td>
+                  <td class="num">[&minus;0.20, +0.23]</td>
+                  <td class="num">0.9140</td>
+                </tr>
+                <tr class="hi">
+                  <td><code>v6_muon_qat</code> vs. <code>v6_adamw_ctrl</code></td>
+                  <td>FLEURS Clean (346 clusters)</td>
+                  <td class="num">19.03% &rarr; 18.54%</td>
+                  <td class="num">&minus;0.49 pp</td>
+                  <td class="num">[&minus;0.80, &minus;0.17]</td>
+                  <td class="num">0.0018 *</td>
+                </tr>
+                <tr class="hi">
+                  <td><code>v6_muon_qat</code> vs. <code>v6_adamw_ctrl</code></td>
+                  <td>FLEURS Speaker-Sim (346)</td>
+                  <td class="num">24.00% &rarr; 23.39%</td>
+                  <td class="num">&minus;0.61 pp</td>
+                  <td class="num">[&minus;0.98, &minus;0.25]</td>
+                  <td class="num">0.0020 *</td>
+                </tr>
+                <tr class="hi">
+                  <td><code>v7_muon_full</code> vs. <code>v6_muon_qat</code></td>
+                  <td>FLEURS Clean (346 clusters)</td>
+                  <td class="num">18.54% &rarr; 17.33%</td>
+                  <td class="num">&minus;1.21 pp</td>
+                  <td class="num">[&minus;1.54, &minus;0.88]</td>
+                  <td class="num">&lt;0.0001 *</td>
+                </tr>
+                <tr class="hi">
+                  <td><code>v7_muon_full</code> vs. <code>v5_soup</code></td>
+                  <td>FLEURS Clean / Speaker-Sim</td>
+                  <td class="num">19.01% &rarr; 17.33%</td>
+                  <td class="num">&minus;1.68 / &minus;1.89 pp</td>
+                  <td class="num">[&minus;2.12, &minus;1.25]</td>
+                  <td class="num">&lt;0.0001 *</td>
+                </tr>
+                <tr>
+                  <td><code>v7_muon_full</code> vs. <code>v5_soup</code></td>
+                  <td>CV17 Clean (300 clips)</td>
+                  <td class="num">22.49% &rarr; 22.02%</td>
+                  <td class="num">&minus;0.47 pp</td>
+                  <td class="num">[&minus;1.92, +1.05]</td>
+                  <td class="num">0.5582</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="prior-art">
+          <h2>5. Prior art &amp; reproducibility</h2>
+          <ul>
+            <li><strong>Muon / Moonlight / Polar Express:</strong> Jordan et al. (2024); Liu et al. (2025); Amsel et al. (2025).</li>
+            <li><strong>Randomized Hadamard &amp; E8 LLM Quantization:</strong> QuIP# (Tseng et al., ICML 2024); QuaRot (Ashkboos et al., 2024); SpinQuant (Liu et al., 2024).</li>
+            <li><strong>Lattice Decoders &amp; Theta Series:</strong> Conway &amp; Sloane, <em>Sphere Packings, Lattices and Groups</em>; Rault &amp; Guillemot (2001).</li>
+            <li><strong>nGPT, QK-Norm &amp; Multi-Lane Residuals:</strong> Loshchilov et al. (2024); Dehghani et al. (2023); Zhu et al. (Hyper-Connections, 2024); DeepSeek mHC (2025).</li>
+          </ul>
+          <pre>git clone https://github.com/marcelolx/math-for-llms.git &amp;&amp; cd math-for-llms
+pip install -e .
+python -m math_for_llms.eval_lattice_gaussian   # 2-second Suite 1 Gaussian + DC reproduction
+python -m math_for_llms.run_suite2_v2 --steps 1500</pre>
+        </section>
+      </article>
     </div>
   </main>
 
+  <footer class="container site-footer">
+    <span>Open-source research &middot; <a href="https://github.com/marcelolx/math-for-llms">github.com/marcelolx/math-for-llms</a></span>
+    <span>Whistle PT-BR v7 weights &middot; <a href="https://huggingface.co/marcelolx/whistle-ptbr">huggingface.co/marcelolx/whistle-ptbr</a></span>
+  </footer>
+
   <script>
     const DATA = {payload};
-    let isLight = false;
-    function layoutBase() {{
-      return {{
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        font: {{ color: isLight ? '#0f172a' : '#e2e8f0', family: 'Inter, system-ui, sans-serif', size: 12.5 }},
-        margin: {{ l: 55, r: 24, t: 18, b: 85 }},
-        xaxis: {{ gridcolor: isLight ? '#e2e8f0' : '#1e293b' }},
-        yaxis: {{ gridcolor: isLight ? '#e2e8f0' : '#1e293b' }},
-      }};
+
+    // Catalogue search & filter (matches solved-conjectures keyboard UX: / focuses, Esc clears)
+    const searchInput = document.getElementById('searchInput');
+    const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+    const rows = Array.from(document.querySelectorAll('.index-row'));
+    const noResults = document.getElementById('noResults');
+    let activeFilter = 'all';
+
+    function applyFilter() {{
+      const q = searchInput.value.trim().toLowerCase();
+      let shown = 0;
+      for (const r of rows) {{
+        const statusOk = activeFilter === 'all' || r.dataset.status === activeFilter;
+        const textOk = !q || r.textContent.toLowerCase().includes(q);
+        const vis = statusOk && textOk;
+        r.hidden = !vis;
+        if (vis) shown++;
+      }}
+      noResults.style.display = shown === 0 ? 'block' : 'none';
     }}
 
-    function renderAll() {{
-      const f = DATA.suite2;
-      const keys = [
-        ['10_mhc_adamw_cayley', '4-Lane Cayley<br>(AdamW, n=3)', '#ef4444'],
-        ['09_mhc_adamw_sinkhorn', '4-Lane Sinkhorn<br>(AdamW, n=3)', '#f97316'],
-        ['01_adamw_lr1.5e3_std', 'AdamW Naive<br>(1.5e-3)', '#64748b'],
-        ['04_adamw_lr3e3_half', 'AdamW 0.5x<br>(3e-3, n=3)', '#94a3b8'],
-        ['06c_adamw_lr3e3_qk_scaled', 'Tuned AdamW<br>(QK+1/√2L, n=3)', '#38bdf8'],
-        ['18_ngpt_fixed_adamw', 'Fixed nGPT<br>(AdamW, wd=0)', '#a855f7'],
-        ['19_ngpt_fixed_muon', 'Fixed nGPT<br>(Muon, wd=0)', '#c084fc'],
-        ['14_mhc_muon_cayley', '4-Lane Cayley<br>(Muon, n=3)', '#f59e0b'],
-        ['13_mhc_muon_sinkhorn', '4-Lane Sinkhorn<br>(Muon, n=3)', '#fbbf24'],
-        ['11_muon_qk_std', 'Muon + QK-Norm<br>(1-lane, n=3)', '#22c55e'],
-      ];
-      Plotly.newPlot('chart-suite2', [{{
-        type: 'bar',
-        x: keys.map(k => k[1]),
-        y: keys.map(k => f[k[0]].fp_ppl_mean),
-        error_y: {{ type: 'data', array: keys.map(k => f[k[0]].fp_ppl_std), visible: true, color: isLight ? '#0f172a' : '#f8fafc' }},
-        marker: {{ color: keys.map(k => k[2]), line: {{ width: 0 }} }},
-        text: keys.map(k => f[k[0]].fp_ppl_mean.toFixed(2)),
-        textposition: 'outside',
-      }}], {{ ...layoutBase(), yaxis: {{ ...layoutBase().yaxis, title: 'Val Perplexity (full 282k val)', range: [0, 170] }} }}, {{ responsive: true, displayModeBar: false }});
-
-      // Chart 2: DC-clipping per-tensor breakdown on 3-seed HadamardMLP + Muon
-      const had = f['21_compact_had_muon'];
-      const scopes = ['All Quantized', 'tok_emb Only (Tied)', 'Attention Only'];
-      const methods = [
-        ['Plain H (CQ4)', [had.quant_ppl_mean.cq4, had.dc_breakdown_mean.tok_emb_only.cq4, had.dc_breakdown_mean.attn_only.cq4], '#ef4444'],
-        ['Single-Stage RS1 (D·H)', [had.quant_ppl_mean.rs1_cq4, had.dc_breakdown_mean.tok_emb_only.rs1_cq4, had.dc_breakdown_mean.attn_only.rs1_cq4], '#22c55e'],
-        ['Random Sign (D_r·H)', [had.quant_ppl_mean.rand1_cq4, had.dc_breakdown_mean.tok_emb_only.rand1_cq4, had.dc_breakdown_mean.attn_only.rand1_cq4], '#38bdf8'],
-        ['2-Stage R2', [had.quant_ppl_mean.r2_cq4, had.dc_breakdown_mean.tok_emb_only.r2_cq4, had.dc_breakdown_mean.attn_only.r2_cq4], '#a855f7'],
-      ];
-      Plotly.newPlot('chart-dc', methods.map(m => ({{
-        type: 'bar', name: m[0], x: scopes, y: m[1], marker: {{ color: m[2] }},
-        text: m[1].map(v => v.toFixed(2)), textposition: 'outside',
-      }})), {{
-        ...layoutBase(), barmode: 'group',
-        yaxis: {{ ...layoutBase().yaxis, title: 'Zero-Shot Val PPL (FP32 = 55.92)', range: [50, 80] }},
-        legend: {{ orientation: 'h', y: 1.12 }},
-        margin: {{ l: 55, r: 24, t: 36, b: 50 }},
-      }}, {{ responsive: true, displayModeBar: false }});
-
-      // Chart 3: Suite 1 Whistle SNR by bitrate
-      const w = Object.fromEntries(DATA.suite1.whistle_fixed_rate.map(r => [r.method, r.snr_db]));
-      const rates = ['2-bit (2.125 bpw)', '3-bit (3.125 bpw)', '4-bit (4.125 bpw)'];
-      const s1Series = [
-        ['Uniform (asym)', [w['Uniform-INT2 (asym, 2.250 bpw)'], w['Uniform-INT3 (asym, 3.250 bpw)'], w['Uniform-INT4 (asym, 4.250 bpw)']], '#64748b'],
-        ['1D Lloyd-Max (RS1)', [w['1D Lloyd-Max 2b (RS1 D*H)'], w['1D Lloyd-Max 3b (RS1 D*H)'], w['1D Lloyd-Max 4b (RS1 D*H)']], '#38bdf8'],
-        ['A2 Hexagonal (exact)', [w['A2 Hexagonal 2b (RS1 D*H)'], w['A2 Hexagonal 3b (RS1 D*H)'], w['A2 Hexagonal 4b (RS1 D*H)']], '#f59e0b'],
-        ['D4 Lattice (RS1)', [w['D4 Lattice 2b (RS1 D*H)'], w['D4 Lattice 3b (RS1 D*H)'], w['D4 Lattice 4b (RS1 D*H)']], '#a855f7'],
-        ['E8 Lattice (RS1)', [w['E8 Lattice 2b (RS1 D*H)'], w['E8 Lattice 3b (RS1 D*H)'], w['E8 Lattice 4b (RS1 D*H)']], '#22c55e'],
-      ];
-      Plotly.newPlot('chart-suite1', s1Series.map(s => ({{
-        type: 'bar', name: s[0], x: rates, y: s[1], marker: {{ color: s[2] }},
-        text: s[1].map(v => v.toFixed(2)), textposition: 'outside',
-      }})), {{
-        ...layoutBase(), barmode: 'group',
-        yaxis: {{ ...layoutBase().yaxis, title: 'Whistle 54.9M Weight SNR (dB, higher=better)', range: [0, 24] }},
-        legend: {{ orientation: 'h', y: 1.12 }},
-        margin: {{ l: 55, r: 24, t: 36, b: 50 }},
-      }}, {{ responsive: true, displayModeBar: false }});
-
-      // Chart 4: Suite 3 Unified Cactus WER
-      const m3 = DATA.suite3.models;
-      const dsLabels = ['FLEURS Clean<br>(909 clips / 346 sents)', 'CV17 Clean<br>(300 clips)', 'FLEURS Speaker-Sim', 'CV17 Speaker-Sim'];
-      const dsKeys = ['fleurs_clean', 'cv17_clean', 'fleurs_spk', 'cv17_spk'];
-      const mSeries = [
-        ['v5_soup (Baseline)', 'v5_soup', '#64748b'],
-        ['v6_adamw_ctrl (2.8k AdamW+EMA)', 'v6_adamw_ctrl', '#f59e0b'],
-        ['v6_muon_qat (2.8k Muon+EMA)', 'v6_muon_qat', '#38bdf8'],
-        ['v7_muon_full (Full 622h Muon)', 'v7_muon_full', '#22c55e'],
-      ];
-      Plotly.newPlot('chart-suite3', mSeries.map(s => ({{
-        type: 'bar', name: s[0], x: dsLabels,
-        y: dsKeys.map(k => m3[s[1]][k].wer_pct),
-        marker: {{ color: s[2] }},
-        text: dsKeys.map(k => m3[s[1]][k].wer_pct.toFixed(2) + '%'),
-        textposition: 'outside',
-      }})), {{
-        ...layoutBase(), barmode: 'group',
-        yaxis: {{ ...layoutBase().yaxis, title: 'Word Error Rate (%, lower=better)', range: [14, 33] }},
-        legend: {{ orientation: 'h', y: 1.12 }},
-        margin: {{ l: 55, r: 24, t: 36, b: 60 }},
-      }}, {{ responsive: true, displayModeBar: false }});
-    }}
-
-    document.getElementById('themeBtn').addEventListener('click', () => {{
-      isLight = !isLight;
-      document.body.classList.toggle('light', isLight);
-      document.getElementById('themeBtn').textContent = isLight ? 'Dark Mode' : 'Light Mode';
-      renderAll();
+    filterBtns.forEach(btn => btn.addEventListener('click', () => {{
+      activeFilter = btn.dataset.filter;
+      filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      applyFilter();
+    }}));
+    searchInput.addEventListener('input', applyFilter);
+    document.addEventListener('keydown', (e) => {{
+      const tag = document.activeElement?.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {{
+        e.preventDefault();
+        searchInput.focus();
+      }} else if (e.key === 'Escape' && document.activeElement === searchInput) {{
+        searchInput.value = '';
+        activeFilter = 'all';
+        filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
+        applyFilter();
+        searchInput.blur();
+      }}
     }});
-    renderAll();
+
+    // Sticky TOC scrollspy
+    const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+    const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const obs = new IntersectionObserver((entries) => {{
+      for (const en of entries) {{
+        if (en.isIntersecting) {{
+          tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+        }}
+      }}
+    }}, {{ rootMargin: '-20% 0px -65% 0px' }});
+    sections.forEach(s => obs.observe(s));
+
+    // Editorial warm-paper Plotly palette (zero neon!)
+    const GREEN = '#285d49';
+    const GREEN_LIGHT = '#528770';
+    const VIOLET = '#665584';
+    const SAGE = '#87988b';
+    const SAGE_LIGHT = '#b4c2b7';
+    const CLAY = '#a85a48';
+    const OCHRE = '#a88246';
+
+    const baseLayout = {{
+      paper_bgcolor: '#fffefa',
+      plot_bgcolor: '#fffefa',
+      font: {{ color: '#24352f', family: 'Geist, -apple-system, sans-serif', size: 12 }},
+      margin: {{ l: 52, r: 16, t: 18, b: 84 }},
+      xaxis: {{ gridcolor: '#e8ece6', linecolor: '#b9c6bc', tickfont: {{ size: 11 }} }},
+      yaxis: {{ gridcolor: '#e8ece6', linecolor: '#b9c6bc', zerolinecolor: '#b9c6bc' }},
+    }};
+
+    // Fig 1: Suite 2 v2
+    const f = DATA.suite2;
+    const keys = [
+      ['10_mhc_adamw_cayley', '4-Lane Cayley<br>(AdamW, n=3)', CLAY],
+      ['09_mhc_adamw_sinkhorn', '4-Lane Sinkhorn<br>(AdamW, n=3)', CLAY],
+      ['01_adamw_lr1.5e3_std', 'AdamW Naive<br>(1.5e-3)', SAGE_LIGHT],
+      ['04_adamw_lr3e3_half', 'AdamW 0.5x<br>(3e-3, n=3)', SAGE],
+      ['06c_adamw_lr3e3_qk_scaled', 'Best AdamW<br>(QK+1/√2L, n=3)', SAGE],
+      ['18_ngpt_fixed_adamw', 'Core nGPT<br>(AdamW, wd=0)', VIOLET],
+      ['19_ngpt_fixed_muon', 'Core nGPT<br>(Muon, wd=0)', VIOLET],
+      ['14_mhc_muon_cayley', '4-Lane Cayley<br>(Muon, n=3)', OCHRE],
+      ['13_mhc_muon_sinkhorn', '4-Lane Sinkhorn<br>(Muon, n=3)', OCHRE],
+      ['11_muon_qk_std', 'Muon + QK-Norm<br>(1-lane, n=3)', GREEN],
+    ];
+    Plotly.newPlot('chart-suite2', [{{
+      type: 'bar',
+      x: keys.map(k => k[1]),
+      y: keys.map(k => f[k[0]].fp_ppl_mean),
+      error_y: {{ type: 'data', array: keys.map(k => f[k[0]].fp_ppl_std), visible: true, color: '#24352f', thickness: 1.4 }},
+      marker: {{ color: keys.map(k => k[2]) }},
+      text: keys.map(k => f[k[0]].fp_ppl_mean.toFixed(1)),
+      textposition: 'outside',
+    }}], {{ ...baseLayout, yaxis: {{ ...baseLayout.yaxis, title: 'Val Perplexity (full 282k val)', range: [0, 172] }} }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 2: DC-clipping per-tensor breakdown
+    const had = f['21_compact_had_muon'];
+    const scopes = ['All Quantized', 'tok_emb Only (Tied)', 'Attention Only'];
+    const dcSeries = [
+      ['Plain H (CQ4)', [had.quant_ppl_mean.cq4, had.dc_breakdown_mean.tok_emb_only.cq4, had.dc_breakdown_mean.attn_only.cq4], CLAY],
+      ['Single-Stage RS1 (D·H)', [had.quant_ppl_mean.rs1_cq4, had.dc_breakdown_mean.tok_emb_only.rs1_cq4, had.dc_breakdown_mean.attn_only.rs1_cq4], GREEN],
+      ['Random Sign (D_r·H)', [had.quant_ppl_mean.rand1_cq4, had.dc_breakdown_mean.tok_emb_only.rand1_cq4, had.dc_breakdown_mean.attn_only.rand1_cq4], SAGE],
+      ['2-Stage R2', [had.quant_ppl_mean.r2_cq4, had.dc_breakdown_mean.tok_emb_only.r2_cq4, had.dc_breakdown_mean.attn_only.r2_cq4], VIOLET],
+    ];
+    Plotly.newPlot('chart-dc', dcSeries.map(m => ({{
+      type: 'bar', name: m[0], x: scopes, y: m[1], marker: {{ color: m[2] }},
+      text: m[1].map(v => v.toFixed(2)), textposition: 'outside',
+    }})), {{
+      ...baseLayout, barmode: 'group',
+      yaxis: {{ ...baseLayout.yaxis, title: 'Zero-Shot Val PPL (FP32 = 55.92)', range: [50, 80] }},
+      legend: {{ orientation: 'h', y: 1.14 }},
+      margin: {{ l: 52, r: 16, t: 36, b: 48 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 3: Suite 1 Whistle SNR
+    const w = Object.fromEntries(DATA.suite1.whistle_fixed_rate.map(r => [r.method, r.snr_db]));
+    const rates = ['2-bit (2.125 bpw)', '3-bit (3.125 bpw)', '4-bit (4.125 bpw)'];
+    const s1Series = [
+      ['Uniform (asym)', [w['Uniform-INT2 (asym, 2.250 bpw)'], w['Uniform-INT3 (asym, 3.250 bpw)'], w['Uniform-INT4 (asym, 4.250 bpw)']], SAGE_LIGHT],
+      ['1D Lloyd-Max (RS1)', [w['1D Lloyd-Max 2b (RS1 D*H)'], w['1D Lloyd-Max 3b (RS1 D*H)'], w['1D Lloyd-Max 4b (RS1 D*H)']], SAGE],
+      ['A2 Hexagonal (exact)', [w['A2 Hexagonal 2b (RS1 D*H)'], w['A2 Hexagonal 3b (RS1 D*H)'], w['A2 Hexagonal 4b (RS1 D*H)']], OCHRE],
+      ['D4 Lattice (RS1)', [w['D4 Lattice 2b (RS1 D*H)'], w['D4 Lattice 3b (RS1 D*H)'], w['D4 Lattice 4b (RS1 D*H)']], VIOLET],
+      ['E8 Lattice (RS1)', [w['E8 Lattice 2b (RS1 D*H)'], w['E8 Lattice 3b (RS1 D*H)'], w['E8 Lattice 4b (RS1 D*H)']], GREEN],
+    ];
+    Plotly.newPlot('chart-suite1', s1Series.map(s => ({{
+      type: 'bar', name: s[0], x: rates, y: s[1], marker: {{ color: s[2] }},
+      text: s[1].map(v => v.toFixed(2)), textposition: 'outside',
+    }})), {{
+      ...baseLayout, barmode: 'group',
+      yaxis: {{ ...baseLayout.yaxis, title: 'Whistle 54.9M Weight SNR (dB)', range: [0, 24.5] }},
+      legend: {{ orientation: 'h', y: 1.14 }},
+      margin: {{ l: 52, r: 16, t: 36, b: 48 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 4: Suite 3 Unified Cactus WER
+    const m3 = DATA.suite3.models;
+    const dsLabels = ['FLEURS Clean<br>(909 / 346 sents)', 'CV17 Clean<br>(300 clips)', 'FLEURS Speaker-Sim', 'CV17 Speaker-Sim'];
+    const dsKeys = ['fleurs_clean', 'cv17_clean', 'fleurs_spk', 'cv17_spk'];
+    const mSeries = [
+      ['v5_soup (Baseline)', 'v5_soup', SAGE_LIGHT],
+      ['v6_adamw_ctrl (2.8k AdamW+EMA)', 'v6_adamw_ctrl', OCHRE],
+      ['v6_muon_qat (2.8k Muon+EMA)', 'v6_muon_qat', GREEN_LIGHT],
+      ['v7_muon_full (Full 622h Muon)', 'v7_muon_full', GREEN],
+    ];
+    Plotly.newPlot('chart-suite3', mSeries.map(s => ({{
+      type: 'bar', name: s[0], x: dsLabels,
+      y: dsKeys.map(k => m3[s[1]][k].wer_pct),
+      marker: {{ color: s[2] }},
+      text: dsKeys.map(k => m3[s[1]][k].wer_pct.toFixed(2) + '%'),
+      textposition: 'outside',
+    }})), {{
+      ...baseLayout, barmode: 'group',
+      yaxis: {{ ...baseLayout.yaxis, title: 'Word Error Rate (%, lower=better)', range: [14, 33] }},
+      legend: {{ orientation: 'h', y: 1.16 }},
+      margin: {{ l: 52, r: 16, t: 44, b: 58 }},
+    }}, {{ responsive: true, displayModeBar: false }});
   </script>
 </body>
 </html>
 """
     out = DOCS_DIR / "index.html"
     out.write_text(html, encoding="utf-8")
-    print(f"[Blog] Generated {out} ({out.stat().st_size:,} bytes)")
+    print(f"[Blog] Generated editorial {out} ({out.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":
