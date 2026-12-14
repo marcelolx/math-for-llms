@@ -1,0 +1,105 @@
+{
+  "name": "08_adamw_lr6e3_qk_half_s42",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "standard_half",
+    "mlp_mode": "swiglu",
+    "norm_mode": "qk_rmsnorm",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "adamw",
+  "lr": 0.006,
+  "lr_muon": 0.025,
+  "wd": 0.05,
+  "params": 12588672,
+  "total_tokens": 12288000,
+  "val_tokens_full": 282624,
+  "train_sec": 662.3,
+  "train_tok_s": 18553.0,
+  "final_val_loss": 4.2872,
+  "final_val_ppl": 72.76,
+  "best_val_loss": 4.2872,
+  "best_val_ppl": 72.76,
+  "quant_evals": {
+    "none": {
+      "val_loss": 4.2872,
+      "val_ppl": 72.76
+    },
+    "cq4": {
+      "val_loss": 4.3024,
+      "val_ppl": 73.88
+    },
+    "rs1_cq4": {
+      "val_loss": 4.3043,
+      "val_ppl": 74.02
+    },
+    "rand1_cq4": {
+      "val_loss": 4.3027,
+      "val_ppl": 73.9
+    },
+    "r2_cq4": {
+      "val_loss": 4.3047,
+      "val_ppl": 74.05
+    },
+    "e8_4bit": {
+      "val_loss": 4.2998,
+      "val_ppl": 73.68
+    },
+    "e8_3bit": {
+      "val_loss": 4.3366,
+      "val_ppl": 76.44
+    }
+  },
+  "dc_breakdown": {},
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.2321,
+    "mean_weight_kurtosis": 3.4493,
+    "mean_weight_crest": 5.95
+  },
+  "lane_diagnostics": {},
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\suite2_v2\\ckpts\\08_adamw_lr6e3_qk_half_s42.pt",
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "val_tokens": 131072,
+      "train_loss": 5.7211,
+      "val_loss": 4.9576,
+      "val_ppl": 142.26,
+      "sec": 220.0,
+      "tok_s": 18620.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "val_tokens": 131072,
+      "train_loss": 4.7228,
+      "val_loss": 4.4472,
+      "val_ppl": 85.39,
+      "sec": 439.9,
+      "tok_s": 18620.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "val_tokens": 282624,
+      "train_loss": 4.363,
+      "val_loss": 4.2872,
+      "val_ppl": 72.76,
+      "sec": 662.3,
+      "tok_s": 18553.0
+    }
+  ]
+}

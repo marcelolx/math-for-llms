@@ -1,13 +1,20 @@
-"""Controlled Micro-LM Trainer & Multi-Metric Evaluator (Suite 2).
+"""Controlled Micro-LM Trainer & Multi-Metric Evaluator (Suite 2, Revised).
 
 Runs 100% deterministic, apples-to-apples experiments on WikiText-103 (8k BPE):
-- Exact same seed, exact same token stream, exact same 283k-token val split
-- Supports AdamW, Muon (Newton-Schulz), and PolarExpressMuon (Crouzeix-optimal poly)
+- Exact same seed, exact same token stream, FULL 282,624-token val split (69 batches)
+- Supports AdamW, HybridMuon (Newton-Schulz), and custom 5-stage polynomial (`staged_poly`)
+- Properly supports nGPT (`hyperspherical`): per-step unit-sphere weight projection + wd=0
 - Evaluates:
-    * Val Loss & Val Perplexity (FP16/FP32)
-    * Zero-shot Quantized Val Perplexity (CQ4, Ultraflat-CQ4, E8-4bit, E8-3bit)
-    * Weight Spectral Effective Rank & Kurtosis (proving Muon outlier suppression!)
-    * Parameter count, wall-clock train speed, and CPU/GPU inference tok/s
+    * Full-split FP32 Val Loss & Perplexity (282,624 tokens)
+    * Zero-shot Quantized Val Perplexity across:
+        - `cq4` (plain Sylvester H_128)
+        - `rs1_cq4` (single-stage Rudin-Shapiro D*H_128: 1 WHT, 0 extra multiplies)
+        - `rand1_cq4` (single-stage random +-1 sign D_rand*H_128 control)
+        - `r2_cq4` (2-stage RHT D1*H*D2*H)
+        - `e8_4bit` / `e8_3bit` (R1 + fixed-rate E8 with exact Suite 1 betas)
+    * Optional per-tensor DC-clipping breakdown (`tok_emb_only` vs `attn_only`)
+    * Multi-lane symmetry & manifold diagnostics (`lane_divergence`, `max_manifold_err`)
+    * Weight Spectral Effective Rank, Kurtosis, & optional checkpoint saving (`--save-ckpt`)
 """
 
 from __future__ import annotations
@@ -27,8 +34,19 @@ from math_for_llms.models import LMConfig, MicroLM
 from math_for_llms.optimizers import HybridMuon
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "data" / "wikitext103_8k"
-RESULTS_DIR = ROOT / "results" / "suite2_lm"
+DEFAULT_DATA_DIR = ROOT / "data" / "wikitext103_8k"
+FALLBACK_DATA_DIR = Path(r"C:\Users\marce\projects\explorations\math-for-llms\data\wikitext103_8k")
+DEFAULT_RESULTS_DIR = ROOT / "results" / "suite2_v2"
+
+
+def resolve_data_dir(user_dir: str | None) -> Path:
+    if user_dir:
+        return Path(user_dir)
+    if (DEFAULT_DATA_DIR / "train.bin").exists():
+        return DEFAULT_DATA_DIR
+    if (FALLBACK_DATA_DIR / "train.bin").exists():
+        return FALLBACK_DATA_DIR
+    return DEFAULT_DATA_DIR
 
 
 def get_batch(arr: np.memmap, batch_size: int, seq_len: int, rng: np.random.Generator, device: torch.device):
@@ -47,11 +65,14 @@ def eval_val_loss(
     batch_size: int,
     device: torch.device,
     quant_override: str | None = None,
-    max_batches: int = 32,
-) -> float:
+    quant_scope: str = "all",
+    max_batches: int = 0,
+) -> tuple[float, int]:
+    """Evaluate validation cross-entropy. `max_batches=0` evaluates the entire val split."""
     model.eval()
     tot_loss = 0.0
-    n_batches = min(max_batches, (len(val_arr) - 1) // (batch_size * seq_len))
+    total_avail = (len(val_arr) - 1) // (batch_size * seq_len)
+    n_batches = total_avail if max_batches <= 0 else min(max_batches, total_avail)
     for b in range(n_batches):
         base = b * batch_size * seq_len
         xs, ys = [], []
@@ -61,30 +82,25 @@ def eval_val_loss(
             ys.append(val_arr[s + 1 : s + 1 + seq_len])
         x = torch.from_numpy(np.stack(xs).astype(np.int64)).to(device)
         y = torch.from_numpy(np.stack(ys).astype(np.int64)).to(device)
-        with torch.no_grad():
-            logits = model(x, quant_override=quant_override)
-            loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1))
+        logits = model(x, quant_override=quant_override, quant_scope=quant_scope)
+        loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1))
         tot_loss += float(loss.item())
     model.train()
-    return tot_loss / max(1, n_batches)
+    n_tokens = n_batches * batch_size * seq_len
+    return tot_loss / max(1, n_batches), n_tokens
 
 
 @torch.no_grad()
 def measure_weight_geometry(model: MicroLM) -> dict:
     """Measure average spectral effective rank & kurtosis of hidden 2D weight matrices."""
-    eranks = []
-    kurts = []
-    crests = []
+    eranks, kurts, crests = [], [], []
     for name, p in model.named_parameters():
         if p.ndim == 2 and "tok_emb" not in name and min(p.shape) >= 32:
             w = p.detach().float()
-            # Effective rank = exp(Shannon entropy of normalized singular values^2) / min(m,n)
             s = torch.linalg.svdvals(w)
             p_s = (s * s) / ((s * s).sum() + 1e-12)
             ent = -(p_s * torch.log(p_s + 1e-12)).sum().item()
-            erank_ratio = math.exp(ent) / min(w.shape)
-            eranks.append(erank_ratio)
-            # Kurtosis & crest
+            eranks.append(math.exp(ent) / min(w.shape))
             rms = torch.sqrt((w * w).mean() + 1e-12)
             u = w / rms
             kurts.append(float((u ** 4).mean().item()))
@@ -97,21 +113,25 @@ def measure_weight_geometry(model: MicroLM) -> dict:
 
 
 def make_optimizer(model: MicroLM, opt_name: str, lr: float, lr_muon: float, wd: float):
+    # nGPT disables weight decay per Loshchilov et al. (2024)
+    eff_wd = 0.0 if model.cfg.norm_mode == "hyperspherical" else wd
+
     if opt_name == "adamw":
         decay = [p for n, p in model.named_parameters() if p.requires_grad and p.ndim >= 2]
         nodecay = [p for n, p in model.named_parameters() if p.requires_grad and p.ndim < 2]
         return torch.optim.AdamW(
-            [{"params": decay, "weight_decay": wd}, {"params": nodecay, "weight_decay": 0.0}],
+            [{"params": decay, "weight_decay": eff_wd}, {"params": nodecay, "weight_decay": 0.0}],
             lr=lr,
             betas=(0.9, 0.95),
             eps=1e-8,
         )
-    elif opt_name in ("muon", "polar_express"):
+    elif opt_name in ("muon", "staged_poly", "polar_express"):
         muon_p, adamw_p = [], []
         for n, p in model.named_parameters():
             if not p.requires_grad:
                 continue
-            # Muon applies to 2D hidden linear matrices; embeddings/engram/1D/tiny 4x4 go to AdamW
+            # Muon applies to 2D hidden linear matrices; embeddings/1D/tiny 4x4/rank-8 cond go to AdamW
+            # Note: Kronecker factors (16x16, 24x24) have min>=16 so they enter Muon when mlp_mode=hadamard.
             if p.ndim == 2 and "tok_emb" not in n and "engram" not in n and min(p.shape) >= 16:
                 muon_p.append(p)
             else:
@@ -121,7 +141,7 @@ def make_optimizer(model: MicroLM, opt_name: str, lr: float, lr_muon: float, wd:
             adamw_params=adamw_p,
             lr_muon=lr_muon,
             lr_adamw=lr,
-            weight_decay=wd,
+            weight_decay=eff_wd,
             mode=opt_name,
         )
     raise ValueError(opt_name)
@@ -135,7 +155,9 @@ def cosine_lr_mult(step: int, warmup: int, total: int, min_ratio: float = 0.1) -
 
 
 def run_experiment(args: argparse.Namespace) -> dict:
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    results_dir = Path(args.results_dir)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    data_dir = resolve_data_dir(args.data_dir)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     torch.manual_seed(args.seed)
@@ -143,8 +165,8 @@ def run_experiment(args: argparse.Namespace) -> dict:
     if device.type == "cuda":
         torch.cuda.manual_seed_all(args.seed)
 
-    train_arr = np.memmap(str(DATA_DIR / "train.bin"), dtype=np.uint16, mode="r")
-    val_arr = np.memmap(str(DATA_DIR / "val.bin"), dtype=np.uint16, mode="r")
+    train_arr = np.memmap(str(data_dir / "train.bin"), dtype=np.uint16, mode="r")
+    val_arr = np.memmap(str(data_dir / "val.bin"), dtype=np.uint16, mode="r")
 
     cfg = LMConfig(
         dim=args.dim,
@@ -171,9 +193,11 @@ def run_experiment(args: argparse.Namespace) -> dict:
     history = []
     best_val = float("inf")
 
+    eff_wd = 0.0 if cfg.norm_mode == "hyperspherical" else args.wd
     print(
-        f"\n[Run: {args.name}] params={n_params:,} | opt={args.opt} | res={args.residual_mode} "
-        f"| mlp={args.mlp_mode} | norm={args.norm_mode} | engram={args.engram} | qat={args.qat_mode}",
+        f"\n[Run: {args.name}] seed={args.seed} | params={n_params:,} | opt={args.opt} "
+        f"(lr={args.lr}, lr_muon={args.lr_muon}, wd={eff_wd}) | res={args.residual_mode} "
+        f"| mlp={args.mlp_mode} | norm={args.norm_mode} | qat={args.qat_mode}",
         flush=True,
     )
 
@@ -196,83 +220,125 @@ def run_experiment(args: argparse.Namespace) -> dict:
 
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
+        if cfg.norm_mode == "hyperspherical":
+            model.renormalize_ngpt_weights_()
 
         if step % args.eval_every == 0 or step == args.steps:
-            val_loss = eval_val_loss(model, val_arr, args.seq_len, args.batch_size, device)
+            # Use 32 batches for intermediate evals, FULL split at final step
+            mb = 0 if step == args.steps else 32
+            val_loss, n_val_toks = eval_val_loss(model, val_arr, args.seq_len, args.batch_size, device, max_batches=mb)
             best_val = min(best_val, val_loss)
             dt = time.perf_counter() - t_start
             toks = step * args.batch_size * args.grad_accum * args.seq_len
             tps = toks / max(1e-6, dt)
             avg_tr = running_loss / args.eval_every
             running_loss = 0.0
-            rec = {"step": step, "tokens": toks, "train_loss": round(avg_tr, 4), "val_loss": round(val_loss, 4), "val_ppl": round(math.exp(min(20, val_loss)), 2), "sec": round(dt, 1), "tok_s": round(tps, 0)}
+            rec = {
+                "step": step,
+                "tokens": toks,
+                "val_tokens": n_val_toks,
+                "train_loss": round(avg_tr, 4),
+                "val_loss": round(val_loss, 4),
+                "val_ppl": round(math.exp(min(20, val_loss)), 2),
+                "sec": round(dt, 1),
+                "tok_s": round(tps, 0),
+            }
             history.append(rec)
             print(
-                f"  step {step:4d}/{args.steps} | tok={toks/1e6:5.2f}M | tr={avg_tr:.4f} | val={val_loss:.4f} (ppl={rec['val_ppl']:6.2f}) | {tps:,.0f} tok/s ({dt:.1f}s)",
+                f"  step {step:4d}/{args.steps} | tok={toks/1e6:5.2f}M | tr={avg_tr:.4f} "
+                f"| val={val_loss:.4f} (ppl={rec['val_ppl']:6.2f}, {n_val_toks//1000}k tok) "
+                f"| {tps:,.0f} tok/s ({dt:.1f}s)",
                 flush=True,
             )
 
     total_sec = time.perf_counter() - t_start
     total_toks = args.steps * args.batch_size * args.grad_accum * args.seq_len
 
-    # Final full validation under FP32 + multiple quantization modes (zero-shot & QAT-matched!)
+    # Save checkpoint if requested (fixes B4!)
+    ckpt_path = None
+    if args.save_ckpt:
+        ckpt_dir = results_dir / "ckpts"
+        ckpt_dir.mkdir(parents=True, exist_ok=True)
+        ckpt_path = ckpt_dir / f"{args.name}.pt"
+        torch.save({"config": asdict(cfg), "state_dict": model.state_dict()}, str(ckpt_path))
+
+    # Final FULL-SPLIT validation under FP32 + all quantization modes (282,624 tokens!)
+    q_modes = ("none", "cq4", "rs1_cq4", "rand1_cq4", "r2_cq4", "e8_4bit", "e8_3bit")
+    if args.skip_quant_eval:
+        q_modes = ("none",)
     q_evals = {}
-    for qm in ("none", "cq4", "ultraflat_cq4", "ultraflat_e8_4bit", "ultraflat_e8_3bit"):
-        vl = eval_val_loss(model, val_arr, args.seq_len, args.batch_size, device, quant_override=qm, max_batches=32)
+    val_tokens_full = 0
+    for qm in q_modes:
+        vl, n_toks = eval_val_loss(model, val_arr, args.seq_len, args.batch_size, device, quant_override=qm, max_batches=0)
+        val_tokens_full = n_toks
         q_evals[qm] = {"val_loss": round(vl, 4), "val_ppl": round(math.exp(min(20, vl)), 2)}
+
+    # Optional per-tensor DC-clipping breakdown (automatic for hadamard MLP or --dc-breakdown!)
+    dc_breakdown = {}
+    if (args.dc_breakdown or cfg.mlp_mode == "hadamard") and not args.skip_quant_eval:
+        for scope in ("tok_emb_only", "attn_only"):
+            dc_breakdown[scope] = {}
+            for qm in ("cq4", "rs1_cq4", "rand1_cq4", "r2_cq4"):
+                vl, _ = eval_val_loss(
+                    model, val_arr, args.seq_len, args.batch_size, device,
+                    quant_override=qm, quant_scope=scope, max_batches=0,
+                )
+                dc_breakdown[scope][qm] = {"val_loss": round(vl, 4), "val_ppl": round(math.exp(min(20, vl)), 2)}
 
     geom = measure_weight_geometry(model)
 
-    # Measure inference speed (100 batches of 16x256 on GPU)
-    model.eval()
-    dummy = torch.randint(0, cfg.vocab_size, (16, cfg.seq_len), device=device)
-    with torch.no_grad():
-        for _ in range(5):
-            _ = model(dummy, quant_override="none")
-        if device.type == "cuda":
-            torch.cuda.synchronize()
-        t0 = time.perf_counter()
-        for _ in range(40):
-            _ = model(dummy, quant_override="none")
-        if device.type == "cuda":
-            torch.cuda.synchronize()
-        infer_tps = (40 * 16 * cfg.seq_len) / max(1e-6, time.perf_counter() - t0)
+    # Lane diagnostics for multi-lane runs
+    lane_diag = {}
+    if model.lane_in_scale is not None:
+        sample_x = torch.from_numpy(
+            np.stack([val_arr[k * cfg.seq_len : (k + 1) * cfg.seq_len] for k in range(8)]).astype(np.int64)
+        ).to(device)
+        lane_diag = model.measure_lane_diagnostics(sample_x)
 
     result = {
         "name": args.name,
+        "seed": args.seed,
         "config": asdict(cfg),
         "opt": args.opt,
         "lr": args.lr,
         "lr_muon": args.lr_muon,
-        "wd": args.wd,
+        "wd": eff_wd,
         "params": n_params,
         "total_tokens": total_toks,
+        "val_tokens_full": val_tokens_full,
         "train_sec": round(total_sec, 1),
         "train_tok_s": round(total_toks / max(1e-6, total_sec), 0),
-        "infer_gpu_tok_s": round(infer_tps, 0),
+        "final_val_loss": q_evals["none"]["val_loss"],
+        "final_val_ppl": q_evals["none"]["val_ppl"],
         "best_val_loss": round(best_val, 4),
         "best_val_ppl": round(math.exp(min(20, best_val)), 2),
         "quant_evals": q_evals,
+        "dc_breakdown": dc_breakdown,
         "weight_geometry": geom,
+        "lane_diagnostics": lane_diag,
+        "ckpt_path": str(ckpt_path) if ckpt_path else None,
         "history": history,
     }
 
-    out_file = RESULTS_DIR / f"{args.name}.json"
+    out_file = results_dir / f"{args.name}.json"
     out_file.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(
-        f"  [Done {args.name}] best_ppl={result['best_val_ppl']} | FP={q_evals['none']['val_ppl']} "
-        f"| CQ4={q_evals['cq4']['val_ppl']} | U-CQ4={q_evals['ultraflat_cq4']['val_ppl']} "
-        f"| E8-4b={q_evals['ultraflat_e8_4bit']['val_ppl']} | E8-3b={q_evals['ultraflat_e8_3bit']['val_ppl']} "
-        f"| erank={geom['mean_eff_rank_ratio']:.3f} kurt={geom['mean_weight_kurtosis']:.2f}",
-        flush=True,
-    )
+    summary = f"  [Done {args.name}] FP={q_evals['none']['val_ppl']}"
+    if "cq4" in q_evals:
+        summary += (
+            f" | CQ4(H)={q_evals['cq4']['val_ppl']} | RS1(D*H)={q_evals['rs1_cq4']['val_ppl']}"
+            f" | Rand1={q_evals['rand1_cq4']['val_ppl']} | R2={q_evals['r2_cq4']['val_ppl']}"
+            f" | E8-4b={q_evals['e8_4bit']['val_ppl']} | E8-3b={q_evals['e8_3bit']['val_ppl']}"
+        )
+    if lane_diag:
+        summary += f" | lane_div={lane_diag['mean_lane_divergence']:.3f} err={lane_diag['max_manifold_err']}"
+    print(summary, flush=True)
     return result
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--name", type=str, required=True)
-    p.add_argument("--opt", type=str, default="adamw", choices=["adamw", "muon", "polar_express"])
+    p.add_argument("--opt", type=str, default="adamw", choices=["adamw", "muon", "staged_poly", "polar_express"])
     p.add_argument("--lr", type=float, default=1.5e-3)
     p.add_argument("--lr-muon", type=float, default=0.025)
     p.add_argument("--wd", type=float, default=0.05)
@@ -285,13 +351,18 @@ def main():
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--grad-accum", type=int, default=2)
     p.add_argument("--steps", type=int, default=1500)
-    p.add_argument("--eval-every", type=int, default=300)
+    p.add_argument("--eval-every", type=int, default=500)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--residual-mode", type=str, default="standard")
     p.add_argument("--mlp-mode", type=str, default="swiglu")
     p.add_argument("--norm-mode", type=str, default="rmsnorm")
     p.add_argument("--engram", action="store_true")
     p.add_argument("--qat-mode", type=str, default="none")
+    p.add_argument("--data-dir", type=str, default=None)
+    p.add_argument("--results-dir", type=str, default=str(DEFAULT_RESULTS_DIR))
+    p.add_argument("--save-ckpt", action="store_true")
+    p.add_argument("--dc-breakdown", action="store_true")
+    p.add_argument("--skip-quant-eval", action="store_true")
     args = p.parse_args()
     run_experiment(args)
 

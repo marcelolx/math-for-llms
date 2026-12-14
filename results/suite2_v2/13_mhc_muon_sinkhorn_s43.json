@@ -1,0 +1,86 @@
+{
+  "name": "13_mhc_muon_sinkhorn_s43",
+  "seed": 43,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "sinkhorn_mhc",
+    "mlp_mode": "swiglu",
+    "norm_mode": "qk_rmsnorm",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "muon",
+  "lr": 0.003,
+  "lr_muon": 0.025,
+  "wd": 0.05,
+  "params": 12627360,
+  "total_tokens": 12288000,
+  "val_tokens_full": 282624,
+  "train_sec": 1174.3,
+  "train_tok_s": 10464.0,
+  "final_val_loss": 3.8071,
+  "final_val_ppl": 45.02,
+  "best_val_loss": 3.8071,
+  "best_val_ppl": 45.02,
+  "quant_evals": {
+    "none": {
+      "val_loss": 3.8071,
+      "val_ppl": 45.02
+    }
+  },
+  "dc_breakdown": {},
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.7226,
+    "mean_weight_kurtosis": 3.3267,
+    "mean_weight_crest": 5.7785
+  },
+  "lane_diagnostics": {
+    "mean_lane_divergence": 0.4953,
+    "final_lane_divergence": 0.4891,
+    "max_manifold_err": 0.000171,
+    "max_skew_abs": null
+  },
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "val_tokens": 131072,
+      "train_loss": 5.242,
+      "val_loss": 4.4856,
+      "val_ppl": 88.73,
+      "sec": 391.2,
+      "tok_s": 10471.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "val_tokens": 131072,
+      "train_loss": 4.2149,
+      "val_loss": 3.9519,
+      "val_ppl": 52.03,
+      "sec": 783.8,
+      "tok_s": 10452.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "val_tokens": 282624,
+      "train_loss": 3.8528,
+      "val_loss": 3.8071,
+      "val_ppl": 45.02,
+      "sec": 1174.3,
+      "tok_s": 10464.0
+    }
+  ]
+}

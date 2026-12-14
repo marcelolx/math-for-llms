@@ -1,112 +1,190 @@
-# From Formal Mathematics to Faster, Smaller, Stronger LLMs & Edge ASR
+# Math for Small LLMs: Peer-Reviewed Experimental Report
 
-**An open, reproducible experimental study bridging recent formal-math repositories (`openai/math`, `google-deepmind/formal-papers`, `anthropics/formal-math`) to practical small-model training, quantization, and architecture design — validated on an NVIDIA GTX 1650 (4 GB VRAM).**
-
-> **Interactive Visual Dashboard:** Open [results_dashboard.html](results_dashboard.html) in Chrome or Edge to explore every chart, training curve, and benchmark table interactively.
-> **Repo Audit & Hypothesis Derivation:** See [00-formal-math-audit.md](00-formal-math-audit.md).
-
----
-
-## Executive Summary — 4 Validated Breakthroughs (and 3 Honest Negative Findings)
-
-We audited all three late-2026 formal-math releases (`openai/math` — 379 result families; `google-deepmind/formal-papers` — `PaperLib`; `anthropics/formal-math` — 6 Lean 4 projects). While most theorems in these repos are pure number theory or galactic asymptotic complexity bounds (like $\omega \le 9/4$ or $O(n(\log n)^{1-10^{-13}})$ FFT, whose constants don't help at $d=512$), **five specific mathematical structures** map directly onto modern Transformer optimization, quantization geometry, and residual mixing.
-
-We tested every single hypothesis apples-to-apples across **3 experimental suites** (54.9M real `whistle-ptbr` weights, **20 controlled Micro-LM training runs** on WikiText-103, and a full **2,418-clip native `cactus.transcribe()` transfer run** on Brazilian Portuguese ASR):
-
-| # | Technique | Math Origin | Headline Verified Result | Overhead |
-| :-: | :--- | :--- | :--- | :--- |
-| **1** | **Hybrid Muon + QK-Norm** (5-step Newton-Schulz Spectral Orthogonalization) | `openai/math #325` (Crouzeix matrix-polynomial spectral bounds) | **Micro-LM (12.6M):** Val PPL **`87.30 → 45.99` (-47.3%)** vs AdamW (`78.59` tuned AdamW → **-41.5%**), unlocking **+71.6% higher spectral effective rank** (`0.423 → 0.726`). **Whistle PT-BR Transfer (`v6_muon_qat`):** Beat our published `v5_soup` champion **4-for-4 across all 2,418 native Cactus CPU clips** (`FLEURS 19.01% → 18.54%`, `4-bench mean 23.65% → 23.26%`)! | **0 extra bytes, 0 extra inference FLOPs** (`28.10 MiB .cact` identical!) |
-| **2** | **Ultraflat Rudin-Shapiro Binary Sign Rotation (`D · H_128`)** | `openai/math #076` (Ultraflat Littlewood binary polynomials) | **Smoking-gun discovery for Kronecker / Whistle `HadamardMLP` models:** Plain Walsh-Hadamard `CQ4` suffered a **+12.3 to +21.3 PPL collapse** (`60.17 → 81.48`) due to basis coherence with Kronecker structure! Multiplying by a fixed deterministic Rudin-Shapiro sign vector (`+1/-1`) eliminated **91.4% of the quantization collapse** (`81.48 → 62.00`)! | **0 extra parameters, 0 multiplies** (pure sign flips!) |
-| **3** | **Fixed-Rate Spherical-Shell $E_8$ & $A_2$ Lattice Quantization** | `openai/math #090` ($A_2$ universal optimality), `#092` (covering density), `anthropics/formal-math/lattices` | **Strictly fixed-rate** (zero entropy coding, exact Eisenstein $E_4$ theta-series shell counts!): **8D $E_8$ 4-bit** beat Whistle's 1D Lloyd-Max `CQ4` at identical `4.125 bpw` on **19 out of 19** non-CQ4-QAT models (+0.82 to +0.95 dB SNR; **-46.6% less FLEURS NLL degradation** on Whistle weights; **93.2% collapse elimination** on `HadamardMLP`!). At **3.125 bpw (24% smaller)**, $E_8$ QAT holds the gap to **`+0.84` PPL**. At **2.125 bpw (48% smaller)**, **2D Hexagonal $A_2$** beat both Uniform INT2 (`12.33` NLL) and $E_8$ (`1.39` NLL) at `0.98` NLL! | **Same or 24–48% smaller file size** ($O(1)$ Conway-Sloane decoder, no giant LUT!) |
-| **4** | **Cayley-Orthogonal 4-Lane Residual (`SO(4)`)** | Manifold optimization / `deepmind/formal-papers` (`SkewSpectralGap`) | Replaces Whistle/DeepSeek's 12–20-iter Sinkhorn mHC loop with exact orthogonal $M = (I-A)(I+A)^{-1}$. Under AdamW, beat Sinkhorn on **every metric** (`61.39` vs `61.99` PPL, vs `87.30` 1-lane; **+3.2% faster**; better 3-bit E8 `64.10` vs `64.89`). Combined with **Whistle `HadamardMLP` + Muon + QK-Norm**, our **5.57M compact model (`60.17` PPL)** beat the **2.26× larger 12.6M tuned AdamW model (`78.59` PPL)** — even when compressed to **3-bit $E_8$ (`65.73` PPL, ~2.08 MiB = 24× smaller than FP32 12.6M!)**! | **Faster than Sinkhorn mHC** (zero Sinkhorn loop!) |
-
-### Honest Negative & Nuanced Findings (Just As Important!)
-1. **4-Lane mHC vs. Muon Interaction:** Under AdamW, 4-lane Cayley/Sinkhorn gave a massive **-25.9 PPL** gain (`87.30 → 61.39`). Under **Muon + QK-Norm** on dense SwiGLU, 1-lane standard residual (`45.99` PPL, `16,077 tok/s`) beat 4-lane Cayley (`48.61` PPL, `11,377 tok/s`) — showing that multi-lane mHC partly acts as an optimization preconditioner for AdamW that Muon already resolves spectrally! On compact `HadamardMLP` models, Cayley matched Sinkhorn (`60.17` vs `60.11`) while running faster.
-2. **Hyperspherical `nGPT` Residuals (`12_norm_hyperspherical`):** Scored `61.37` PPL vs `46.06` PPL for simple `QK-Norm + RMSNorm` under identical optimizer/budget — strict L2-sphere residual clamping underperformed standard RMSNorm + QK-Norm at 12.6M scale.
-3. **Forced Ramanujan Skew Bias (`06`) & Plain `Kronecker-SwiGLU` (`08`/`09`):** Unconstrained Cayley $SO(4)$ (`61.39`) beat a forced fixed Ramanujan skew bias (`65.96`), and Whistle's original `HadamardMLP` (`92.91` at 5.57M) beat our simpler `Kronecker-SwiGLU` (`116.66`) because Whistle's diagonal scalings `d1..d4` + rank-8 softmax input conditioning + dual random permutations are critical for Kronecker expressivity.
+> **Interactive Blog & Charts:** [marcelolx.github.io/math-for-llms](https://marcelolx.github.io/math-for-llms/)  
+> **All code & raw JSON results live in this repository:** [`src/math_for_llms/`](src/math_for_llms/) and [`results/`](results/).  
+> **Hardware:** Single NVIDIA GeForce GTX 1650 (4 GB VRAM, Turing TU117, pure FP32) + Intel i7-7700K CPU.
 
 ---
 
-## Suite 1 — Zero-Cheat Fixed-Rate Lattice Quantization on All 54.9M Real `whistle-ptbr` Weights
+## Executive Summary (After Independent Peer Review & Controlled Revisions)
 
-Code: [quant_lab/lattice_quant.py](quant_lab/lattice_quant.py) · [quant_lab/eval_whistle_quant.py](quant_lab/eval_whistle_quant.py) · Data: [suite1_whistle_quant_fixedrate.json](results/suite1_whistle_quant_fixedrate.json)
+We benchmarked quantization geometry, optimizer preconditioning, residual stream mixers, and hyperspherical normalization across three controlled suites:
+1. **Suite 1 — Fixed-Rate Quantization Geometry** on isotropic Gaussian, a `DC+1.0` stress test, and all **54.9M** quantized weights of `whistle-ptbr` (evaluated on the full **385-clip FLEURS-val** split `val.jsonl`, zero overlap with `fleurs_test.jsonl`, weight-only quantization with FP32 activations).
+2. **Suite 2 v2 — 43 Controlled Micro-LM Runs** (`12.59M` dense SwiGLU and `5.57M` `WhistleHadamardMLP`, WikiText-103 8k BPE, `12.29M` training tokens / 1,500 steps each, evaluated on the **full 282,624-token `val.bin` split**, 3 seeds on all primary comparisons).
+3. **Suite 3 — Controlled ASR Transfer on `whistle-ptbr`** (28.10 MiB on-device `.cact`), comparing 2,800 steps of **Hybrid Muon** against a **100% matched AdamW+EMA continuation control** from `v5_soup`, evaluated back-to-back in a single unified `cactus.transcribe()` CPU run with **10,000-resample cluster-level paired bootstrap 95% CIs**.
 
-Every lattice method uses **strictly fixed-rate spherical shells** (no entropy coding, no finite-sample bias): decoded lattice points are strictly bounded inside the exact ball $B(R_{\max})$ whose lattice-point count — computed via exact theta series (Eisenstein $E_4(\tau) = 1 + 240\sum \sigma_3(m)q^{2m}$ for $E_8$) — is $\le 2^{d \cdot b}$:
-- `2.0 bpw`: $E_8$ shell $r^2 \le 10$ (`56,881 ≤ 65,536`)
-- `3.0 bpw`: $E_8$ shell $r^2 \le 44$ (`16,702,321 ≤ 16,777,216`)
-- `4.0 bpw`: $E_8$ shell $r^2 \le 178$ (`4,158,269,521 ≤ 4,294,967,296`)
+### Five Verified Findings (Including Honest Negative Results)
 
-| Method (Strictly Fixed-Rate + 0.125 bpw FP16 Scale) | Bits/Wt | Est. Size | Gaussian SNR | Whistle SNR | FLEURS NLL (96 clips) | Δ vs FP32 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| FP32 Unquantized (Oracle) | 32.000 | 209.49 MiB | ∞ | ∞ | 0.40658 | +0.00000 |
-| Uniform-INT4 (Naive) | 4.125 | 27.00 MiB | 18.61 dB | 18.67 dB | 0.43257 | +0.02599 |
-| Whistle-CQ4 (Plain $H_{128}$, QAT-matched*) | 4.125 | 27.00 MiB | 20.33 dB | 20.55 dB | 0.39943* | -0.00715* |
-| Ultraflat-CQ4 ($R_2$ + 1D Lloyd-Max, zero-shot) | 4.125 | 27.00 MiB | 20.33 dB | 20.21 dB | 0.42949 | +0.02291 |
-| Ultraflat-$A_2$ Hexagonal (`#090`, zero-shot) | 4.125 | 27.00 MiB | 20.01 dB | 19.97 dB | 0.43149 | +0.02491 |
-| Ultraflat-$D_4$ Lattice (zero-shot) | 4.125 | 27.00 MiB | 20.38 dB | 20.21 dB | 0.42628 | +0.01970 |
-| **Ultraflat-$E_8$ Lattice (zero-shot!)** | **4.125** | **27.00 MiB** | **21.15 dB** | **21.16 dB** | **0.41882** | **+0.01224 (-46.6%!)** |
-| Uniform-INT3 | 3.125 | 20.46 MiB | 11.24 dB | 11.37 dB | 0.72780 | +0.32122 |
-| **Ultraflat-$E_8$ Lattice (3-bit, 24% smaller!)** | **3.125** | **20.46 MiB** | **15.75 dB** | **15.70 dB** | **0.47415** | **+0.06757** |
-| Uniform-INT2 | 2.125 | 13.91 MiB | 2.30 dB | 2.45 dB | 12.32626 | +11.91968 |
-| **Ultraflat-$A_2$ Hexagonal (`#090`, 2-bit, 48% smaller!)** | **2.125** | **13.91 MiB** | **10.13 dB** | **10.12 dB** | **0.98371** | **+0.57713** |
-
-*\*Note: `v5_soup` was explicitly QAT-trained on Plain $H_{128}$ `CQ4`, which is why `Whistle-CQ4` even beats FP32 on its own QAT grid (`0.39943`). All other rows are evaluated **zero-shot** under unseen rotation $R_2$ — making $E_8$'s `+0.95 dB` / `-46.6%` NLL-penalty win over `Ultraflat-CQ4` completely unbiased!*
+| # | Finding | Quantitative Result | Reproducible Artifact |
+|---|---|---|---|
+| **1** | **Hybrid Muon beats even a properly tuned AdamW by −21.8% on Micro-LMs** | `12.59M` SwiGLU (3 seeds): untuned AdamW `74.98` → tuned AdamW (`lr=3e-3` + `QK-Norm` + `1/√(2L)`) **`55.64 ± 3.21`** → **Muon + QK-Norm `43.52 ± 0.24 PPL`** (−21.8%, 13× lower seed std). | [`results/suite2_v2/summary_v2.json`](results/suite2_v2/summary_v2.json) |
+| **2** | **Hybrid Muon transfers to Whistle PT-BR with statistical significance ($p = 0.0018$) vs. matched AdamW+EMA** | Unified native Cactus eval: `v5_soup` `19.01%` → matched `v6_adamw_ctrl` `19.03%` (`+0.01 pp, p=0.914` ns) → **`v6_muon_qat` `18.54%`** (**−0.49 pp vs AdamW**, 95% CI `[−0.80, −0.17]`, **`p = 0.0018`** on 346 FLEURS sentence clusters; `−0.61 pp, p = 0.0020` on FLEURS Speaker-Sim; CV17 directionally positive within 300-clip noise). | [`results/suite3_paired_bootstrap.json`](results/suite3_paired_bootstrap.json) |
+| **3** | **Single-stage Rudin-Shapiro `D·H` eliminates 90% of plain-`H` CQ4 DC-clipping collapse at zero extra multiplies** | 3-seed `5.57M` `HadamardMLP` + Muon (`FP 55.92 ± 0.75`): plain `H` spikes to **`74.48 PPL`** (`+18.56`), of which **87.3%** comes from tied `tok_emb` alone (`72.12`). Single-stage `RS1 = diag(s_RS)·H` (1 WHT) drops it to **`57.79`** (matching/edging random signs `57.82` and 2-stage `R2` `57.82`), with a provable DC Walsh bound `0.125 < 0.2415` Lloyd-Max max (random signs exceed `0.2415` 58% of the time). | [`results/suite2_v2/summary_v2.json`](results/suite2_v2/summary_v2.json) |
+| **4** | **Strictly fixed-rate $E_8$ beats 1D Lloyd-Max & fixed $A_2$ at 2/3/4-bit on Gaussian, Whistle, and 100% of Micro-LMs** | Whistle 54.9M weights (`385` FLEURS-val clips, `RS1` rotation): at **2-bit** (`2.125 bpw`), $E_8$ achieves `10.17 dB` / `0.968 NLL` vs 1D Lloyd-Max `9.33 dB` / `1.166` and exact 16-pt $A_2$ `9.36 dB` / `1.429`; at **3-bit** (`3.125 bpw`), `15.71 dB` / `0.441` vs 1D Lloyd-Max `14.63 dB` / `0.461`; at **4-bit**, $E_8$ beats 1D Lloyd-Max on every evaluated Micro-LM (`+0.82 dB` Gaussian SNR). *Caveat: on already CQ4-QAT Whistle weights, matched plain-H CQ4 still beats zero-shot $E_8$; and $2^{32}$ ball indexing for 4-bit $E_8$ is non-trivial and not implemented here.* | [`results/suite1_whistle_quant_fixedrate.json`](results/suite1_whistle_quant_fixedrate.json) |
+| **5** | **Honest negative/nuanced results: True 4-lane mHC hurts at 12.6M scale; fixed `nGPT` beats tuned AdamW** | Once lane symmetry is broken (`div = 0.39–0.83`), **both** 4-lane Sinkhorn (`84.89 ± 3.73` AdamW; `44.54 ± 0.41` Muon) and Cayley $SO(4)$ (`114.56 ± 42.66` AdamW; `45.03 ± 1.22` Muon) underperform simple 1-lane residuals (`64.21 ± 1.95` / `43.52 ± 0.24`) at ~35% lower throughput. Conversely, fixing our earlier `nGPT` bugs (`√d` attention temp + per-step unit-sphere weight projection + `wd=0`) improved `nGPT+AdamW` to **`52.44 PPL`**, beating all AdamW baselines (`55.64 ± 3.21`). | [`results/suite2_v2/summary_v2.json`](results/suite2_v2/summary_v2.json) |
 
 ---
 
-## Suite 2 — 20 Controlled Micro-LM Experiments on WikiText-103 (`8k` BPE, `9.83M` tokens)
+## Peer-Review Audit Log (What Independent Review Caught & How We Fixed It)
 
-Code: [lm_lab/models.py](lm_lab/models.py) · [lm_lab/optimizers.py](lm_lab/optimizers.py) · [lm_lab/train_lm.py](lm_lab/train_lm.py) · Data: [results/suite2_lm/](results/suite2_lm/)
+Before finalizing this report, we commissioned an independent skeptical peer review (read-only CPU brute-force verification + code audit). It confirmed our lattice decoders ($A_2$, $D_4$, $E_8$ exact `0.0` excess distance vs. brute force), $D_4$/$E_8$ theta-series counts, and zero Whistle train/test leakage (`train ∩ fleurs_test = 0`), while catching **three critical bugs and three methodological gaps** — all now fixed and rerun:
 
-All 20 runs share identical seed (`42`), identical data order (`1,200` steps × `8,192` tok/step = `9.83M` tokens), pure FP32 on GTX 1650 (profiled **4.3× faster** than FP16 AMP on Turing TU117 without Tensor Cores!).
-
-| Run | Params | Best FP32 PPL | CQ4 | U-CQ4 (`#076`) | E8-4b | E8-3b | Weight eRank | Tok/s |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `01_baseline_adamw` (Llama-style) | 12.59M | 87.30 | 88.58 | 88.65 | **88.14** | 90.49 | 0.423 | 19,623 |
-| `16_fair_adamw_tuned` (`lr=3e-3`, QK-Norm) | 12.59M | 78.59 | 79.74 | 79.62 | **79.35** | 81.38 | 0.262 | 18,545 |
-| `02_opt_muon` (5-step Newton-Schulz) | 12.59M | 49.98 | 51.29 | 51.23 | **51.06** | 53.93 | **0.726** | 16,860 |
-| `03_opt_polar_express` (Minimax poly) | 12.59M | 51.74 | 52.86 | 53.00 | **52.81** | 55.73 | 0.724 | 16,854 |
-| `11_norm_qk_polar` (`PolarExpress` + QK-Norm) | 12.59M | 46.06 | 47.24 | 47.24 | **46.91** | 49.72 | 0.720 | 16,068 |
-| **`20_mathlm_dense_muon_qk` 🏆 (Dense Champ)** | **12.59M** | **45.99** | 47.10 | 47.21 | **46.95** | **49.75** | **0.719** | **16,077** |
-| `04_res_sinkhorn_mhc` (Whistle 4-lane, AdamW) | 12.59M | 61.99 | 62.91 | 63.10 | **62.68** | 64.89 | 0.500 | 12,651 |
-| **`05_res_cayley_mhc` (Our Cayley $SO(4)$, AdamW)** | **12.59M** | **61.39** | 62.44 | 62.46 | **62.20** | **64.10** | 0.500 | **13,051** |
-| `06_res_ramanujan_mhc` (Forced skew bias) | 12.59M | 65.96 | 66.93 | 67.01 | **66.71** | 68.85 | 0.493 | 12,849 |
-| `07_mlp_whistle_hadamard` (5.6M, AdamW) | 5.57M | 92.91 | **105.18** ❌ | **94.57** ✅ | **94.14** 🏆 | 97.75 | 0.487 | 18,836 |
-| `08_mlp_kron_swiglu` (5.5M, AdamW) | 5.53M | 116.66 | 125.81 | 118.61 | **117.95** | 122.10 | 0.438 | 19,203 |
-| `09_mlp_kron_lowrank` (6.0M, AdamW) | 5.97M | 110.41 | 115.08 | 112.22 | **111.61** | 114.94 | 0.513 | 18,394 |
-| `10_mlp_kron_lowrank_engram` (+Engram) | 12.56M | 103.76 | 107.00 | 105.46 | **105.08** | 108.48 | 0.512 | 17,703 |
-| `12_norm_hyperspherical` (`nGPT` style) | 12.60M | 61.37 | 62.69 | 62.68 | **62.39** | 65.79 | 0.614 | 14,140 |
-| `13_qat_adamw_cq4` (AdamW + CQ4 QAT) | 12.59M | 87.35 | 87.49 | 88.52 | 88.23 | 90.31 | 0.411 | 17,354 |
-| `14_qat_polar_e8_4bit` (Polar + E8-4b QAT) | 12.59M | 53.04 | 54.43 | 54.22 | **53.51** | 56.46 | 0.722 | 10,414 |
-| `15_qat_polar_e8_3bit` (Polar + E8-3b QAT) | 12.59M | 56.75 | 57.86 | 57.63 | 57.42 | **57.59** | 0.720 | 8,965 |
-| `17_mathlm_dense_champ` (12.6M Muon+QK+Cayley) | 12.59M | 48.61 | 49.82 | 49.91 | **49.53** | 52.65 | 0.722 | 11,377 |
-| **`18_mathlm_compact_champ` 🏆 (5.57M Edge Champ!)** | **5.57M** | **60.17** | **81.48** ❌ | **62.00** ✅ | **61.61** 🏆 | **65.73** | **0.684** | **11,224** |
-| `19_whistle_compact_muon` (5.57M Sinkhorn) | 5.57M | 60.11 | **80.89** ❌ | **62.04** ✅ | **61.60** 🏆 | 65.75 | 0.684 | 10,947 |
+1. **Retracted Cayley 4-Lane Gain (Degeneracy Bug):** In v1, identical lane copies + zero `skew`/`pre_w`/`post_w` initialization kept Cayley's skew gradient identically `0.0`, making our v1 4-lane Cayley run bit-for-bit identical to a 1-lane residual scaled by `0.5×`. In v2 ([`models.py`](src/math_for_llms/models.py)), we broke symmetry via dynamic input-dependent gating + non-zero `0.15·randn` skew init + distinct lane views, logged `lane_diagnostics`, and added explicit `standard_half` (`0.5×`) and `standard_scaled` (`1/√(2L)`) controls. Result: **both Sinkhorn and Cayley mHC underperform 1-lane residuals at 12.6M scale.**
+2. **Corrected Plain-`H` Spike Mechanism & Single-Stage `D·H` Verification:** In v1, we misattributed the plain-`H` CQ4 spike on `WhistleHadamardMLP` to "Kronecker weight coherence" and tested 2-stage `R2` while showing single-stage `D·H` in our snippet. In reality, `WhistleHadamardMLP` factors are **not quantized**; instead, identity-initialized Kronecker factors + SiLU induce a residual DC component that tied `tok_emb` and attention projections absorb, which Sylvester $H_{128}$ concentrates into a single coefficient clipped at Lloyd-Max's `0.2415` ceiling. In v2, we tested **single-stage `RS1 = D·H`**, random-sign `Rand1`, and `R2` directly, plus per-tensor quantization (`tok_emb_only` vs `attn_only`), proving **87.3%** of the spike comes from `tok_emb` and single-stage `D·H` removes **90.0%** of it.
+3. **Fixed $A_2$ Bit-Budget Overflow:** In v1, `exact_a2_codebook` split a boundary shell so `quantize_spherical_lattice` accepted 19 codepoints (`2.124 bpw`) at 2-bit instead of 16, unfairly inflating $A_2$ above $E_8$. In v2 ([`lattice_quant.py`](src/math_for_llms/lattice_quant.py)), $A_2$ uses exact nearest-codeword lookup over the exact `16 / 64 / 256` codebook (verified zero overflow) alongside fair asymmetric `Uniform` and 1D Lloyd-Max 2/3/4-bit baselines. Result: **$E_8$ now wins cleanly at every bit-width (`2/3/4-bit`).**
+4. **Added Suite 3 AdamW+EMA Continuation Control & Paired Bootstrap CIs:** v1 lacked an AdamW continuation control from `v5_soup` and statistical CIs, and left the EMA's `0.998^560 ≈ 32.6%` `v5_soup` weight unstated. Suite 3 now runs the exact 2,800-step `v6_adamw_ctrl` control and evaluates all three models back-to-back with 10,000-resample cluster-level paired bootstrap 95% CIs.
+5. **Fixed Untuned AdamW, `nGPT` Bugs, Full Val Split & Prior-Art Citations:** Suite 2 v2 runs a full AdamW LR × branch-scale sweep (`55.64 ± 3.21` tuned AdamW vs `74.98` naive), fixes `nGPT`'s 8× SDPA temperature cancellation and adds per-step weight normalization (`wd=0`), evaluates the **full 282,624-token `val.bin`**, saves champion checkpoints, renames our custom 5-stage polynomial from `polar_express` to `staged_poly`, and cites all prior art below.
 
 ---
 
-## Suite 3 — Direct Transfer to `whistle-ptbr` (`v6_muon_qat` — Native `28.10 MiB` `.cact`)
+## Suite 1: Strictly Fixed-Rate Quantization Geometry
 
-Code: [whistle_v6/train_whistle_muon.py](whistle_v6/train_whistle_muon.py) · [whistle_v6/eval_v6_cactus.py](whistle_v6/eval_v6_cactus.py) · Data: [results/suite3_whistle_v6_cactus.json](results/suite3_whistle_v6_cactus.json)
+Reproduce Gaussian + DC stress test in ~2s: `python -m math_for_llms.eval_lattice_gaussian`  
+Full Whistle PT-BR script: [`src/math_for_llms/eval_whistle_quant.py`](src/math_for_llms/eval_whistle_quant.py) → [`results/suite1_whistle_quant_fixedrate.json`](results/suite1_whistle_quant_fixedrate.json)
 
-Starting directly from our already-published `v5_soup` champion (`0.35 × v4 + 0.65 × v5`, `val_loss = 0.3669`), we ran **2,800 steps** of **Hybrid Muon CQ W4A8 QAT** (`30.4M` hidden 2D/3D Whistle kernels on 5-step Newton-Schulz Muon, `25.0M` embeddings/engram/1D params on AdamW, CPU EMA `0.998`) on our 622h PT-BR corpus:
+### Exact Fixed-Rate Codebook Capacities (Zero Entropy Coding, Zero Overflow)
 
-- **Validation loss dropped monotonically at every single checkpoint:** `0.3669` (Step 0) → `0.3644` (Step 700) → `0.3604` (Step 1400) → `0.3564` (Step 2100) → **`0.3534` (Step 2800, Δ = `-0.0136`!)**.
-- **Full 2,418-clip native `cactus.transcribe()` CPU benchmark (100% apples-to-apples):**
+| Rate | $A_2$ Exact Codebook ($\le 2^{2b}$) | $D_4$ Complete Shell ($\le 2^{4b}$) | $E_8$ Complete Shell via $E_4$ Theta Series ($\le 2^{8b}$) |
+|---:|---|---|---|
+| **2-bit** | `16 / 16` | $r^2 \le 8$: `169 / 256` | $r^2 \le 10$: `56,881 / 65,536` |
+| **3-bit** | `64 / 64` | $r^2 \le 40$: `3,961 / 4,096` | $r^2 \le 44$: `16,702,321 / 16,777,216` |
+| **4-bit** | `256 / 256` | $r^2 \le 160$: `63,121 / 65,536` | $r^2 \le 178$: `4,158,269,521 / 4,294,967,296` |
 
-| Model (All `28.10 MiB` W4A8 Native `.cact`) | FLEURS Clean (909) | CV17 Clean (300) | FLEURS Spk-Sim (909) | CV17 Spk-Sim (300) | **4-Bench Mean** |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `v5_soup` (Published AdamW Champion) | 19.01% | 22.49% | 23.93% | 29.15% | 23.65% |
-| `v6_muon_soup` (50/50 `v5_soup + v6_muon`) | 18.74% | 22.59% | 23.70% | 29.26% | 23.57% |
-| **`v6_muon_qat` (100% Hybrid Muon QAT) 🏆** | **18.54% (-0.47 pp)** | **22.33% (-0.16 pp)** | **23.39% (-0.54 pp)** | **28.79% (-0.36 pp)** | **23.26% (-0.39 pp)** |
+### Results: Isotropic Gaussian (`524k` weights), DC+1.0 Stress Test, and Whistle PT-BR (`54.9M` weights, Full 385-Clip FLEURS-val, Weight-Only FP32 Activations)
 
-**4-for-4 unanimous sweep** over our published `v5_soup` champion — breaking into **`18.54%` FLEURS `pt_br` WER** (nearly **3 full points** better than official Cactus Whistle's `21.4%` 7-language average!) with **zero extra bytes** and **zero extra inference latency**!
+| Method (Group-128 Scale) | Exact bpw | Est. Weight MiB | Gaussian Iso SNR | Gaussian DC+1.0 SNR | Whistle Weight SNR | FLEURS-val NLL (385 clips) | $\Delta$ NLL vs FP32 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| FP32 Unquantized (Oracle) | 32.000 | 209.49 | $\infty$ | $\infty$ | $\infty$ | `0.38144` | `0.00000` |
+| **Whistle-CQ4 (Plain $H$, QAT-matched\*)** | 4.125 | 27.00 | 20.33 dB | **6.48 dB** | 20.55 dB | `0.37335` | `-0.00809`\* |
+| Uniform-INT4 (asymmetric, min+scale) | 4.250 | 27.82 | 20.02 dB | 23.01 dB | 20.09 dB | `0.39699` | `+0.01555` |
+| 1D Lloyd-Max 4-bit (`RS1 = D·H`) | 4.125 | 27.00 | 20.33 dB | **20.60 dB** | 20.32 dB | `0.39931` | `+0.01787` |
+| 1D Lloyd-Max 4-bit (`Rand1 = D_r·H`) | 4.125 | 27.00 | 20.31 dB | 20.23 dB | 20.31 dB | `0.39964` | `+0.01820` |
+| 1D Lloyd-Max 4-bit (`R2 = D1·H·D2·H`) | 4.125 | 27.00 | 20.33 dB | 20.28 dB | 20.21 dB | `0.40036` | `+0.01892` |
+| $A_2$ Hexagonal 4-bit (`RS1`, exact 256 pts) | 4.125 | 27.00 | 20.02 dB | 20.66 dB | 20.04 dB | `0.40494` | `+0.02350` |
+| $D_4$ Lattice 4-bit (`RS1`) | 4.125 | 27.00 | 20.43 dB | 20.76 dB | 20.42 dB | `0.39455` | `+0.01311` |
+| **$E_8$ Lattice 4-bit (`RS1`)** | **4.125** | **27.00** | **21.15 dB** | **21.36 dB** | **21.18 dB** | `0.39718` | `+0.01574` |
+| Uniform-INT3 (asymmetric) | 3.250 | 21.28 | 13.42 dB | 16.39 dB | 13.46 dB | `0.49516` | `+0.11372` |
+| 1D Lloyd-Max 3-bit (`RS1`) | 3.125 | 20.46 | 14.71 dB | 15.01 dB | 14.63 dB | `0.46087` | `+0.07943` |
+| $A_2$ Hexagonal 3-bit (`RS1`, exact 64 pts) | 3.125 | 20.46 | 14.71 dB | 15.29 dB | 14.69 dB | `0.46714` | `+0.08570` |
+| $D_4$ Lattice 3-bit (`RS1`) | 3.125 | 20.46 | 15.05 dB | 15.38 dB | 15.05 dB | `0.45161` | `+0.07017` |
+| **$E_8$ Lattice 3-bit (`RS1`)** | **3.125** | **20.46** | **15.71 dB** | **15.93 dB** | **15.71 dB** | **`0.44052`** | **`+0.05909`** |
+| Uniform-INT2 (asymmetric) | 2.250 | 14.73 | 6.03 dB | 9.01 dB | 6.06 dB | `5.36342` | `+4.98198` |
+| 1D Lloyd-Max 2-bit (`RS1`) | 2.125 | 13.91 | 9.37 dB | 9.69 dB | 9.33 dB | `1.16573` | `+0.78430` |
+| $A_2$ Hexagonal 2-bit (`RS1`, exact 16 pts) | 2.125 | 13.91 | 9.37 dB | 9.91 dB | 9.36 dB | `1.42917` | `+1.04773` |
+| $D_4$ Lattice 2-bit (`RS1`) | 2.125 | 13.91 | 9.05 dB | 9.42 dB | 9.09 dB | `1.42620` | `+1.04476` |
+| **$E_8$ Lattice 2-bit (`RS1`)** | **2.125** | **13.91** | **10.14 dB** | **10.39 dB** | **10.17 dB** | **`0.96808`** | **`+0.58665`** |
+
+*\*Note:* `v5_soup` was trained with plain-$H$ CQ4 QAT, so matched plain-$H$ CQ4 sits slightly below FP32 (`0.37335` vs `0.38144`), whereas all rotated quantizers (`RS1`/`Rand1`/`R2`/$A_2$/$D_4$/$E_8$) are evaluated **zero-shot** on weights never trained with those bases.  
+**Hardware practicality caveat:** Conway-Sloane nearest-point decoding for $D_4$/$E_8$ is $O(1)$ per vector (with a small radial contraction fallback for rare vectors outside the spherical boundary), but fixed-rate integer indexing/unranking inside a $4.16 \times 10^9$-point 4-bit $E_8$ ball is **not** $O(1)$ and is **not** implemented in this repo; practical hardware codecs use leader/Voronoi enumeration (Conway & Sloane; Rault & Guillemot) or small LUT shells such as **QuIP# E8P** at 2-bit. Estimated MiB values above reflect theoretical fixed-rate bit budgets for the 54.9M quantized weights (excluding unquantized norms/biases).
 
 ---
 
-## Practical Playbook — What Anyone Can Apply to Their Own LLMs / Edge Models Today
+## Suite 2 v2: 43 Controlled Micro-LM Runs (WikiText-103 8k BPE)
 
-1. **Swap AdamW → Hybrid Muon + QK-Norm (Drop-In, Zero Inference Cost):** Immediately unlocks ~70% higher weight spectral rank, cuts LM perplexity by >40% at equal compute, and squeezed another **-0.47 pp FLEURS / -0.39 pp 4-bench WER** even out of an already-converged 4-bit QAT ASR champion!
-2. **Always Add an Ultraflat Binary Sign Diagonal (`diag(s) · H`) Before Walsh-Hadamard Quantization:** Especially critical for **Kronecker / `HadamardMLP` / structured networks** (like Cactus Whistle!), where plain $H_{128}$ suffers massive coherence spikes (`+21.3 PPL`) that a zero-cost Rudin-Shapiro sign vector eliminates by **>91%**.
-3. **Adopt Fixed-Rate Spherical $E_8$ (for 3–4 bit) & $A_2$ Hexagonal (for 2 bit) Lattice Quantization:** Exact $O(1)$ Conway-Sloane decoding (15 lines of code, no massive LUT) strictly beats 1D scalar Lloyd-Max on **19/19** models at 4-bit and makes **3-bit models (24% smaller)** practical with `<1 PPL` QAT gap!
-4. **Use Cayley-Orthogonal $SO(4)$ Instead of 20-Iter Sinkhorn for Multi-Lane Residuals:** Same or better accuracy, exact L2 norm conservation, and faster training/inference with zero iterative Sinkhorn loops.
+Reproduce all 43 runs: `python -m math_for_llms.run_suite2_v2 --steps 1500`  
+Protocol: `dim=384`, `layers=6`, `heads=6`, `kv_heads=2`, `seq_len=256`, `batch=16 × accum=2` (`8,192 tok/step`), `1,500 steps = 12.29M tokens`, pure FP32, evaluated on the **full `282,624`-token `val.bin` split** (69 batches).
+
+### 2A. Fair Tuned AdamW Sweep vs. Muon & Fixed `nGPT` (`12.59M` Dense SwiGLU)
+
+| Family | Seeds | Opt / Recipe | Residual | Norm | Val PPL (FP32) | `CQ4 (H)` | `RS1 (D·H)` | `E8-4b` | `E8-3b` | Train tok/s\* |
+|---|---:|---|---|---|---:|---:|---:|---:|---:|---:|
+| `01_adamw_lr1.5e3_std` | 1 | AdamW `1.5e-3` | `1.0×` | RMSNorm | `74.98` | `76.19` | `76.17` | `76.10` | `78.59` | 18,961 |
+| `02_adamw_lr3e3_std` | 1 | AdamW `3.0e-3` | `1.0×` | RMSNorm | `80.60` | — | — | — | — | 18,531 |
+| `03_adamw_lr6e3_std` | 1 | AdamW `6.0e-3` | `1.0×` | RMSNorm | `124.72` | — | — | — | — | 19,424 |
+| `04_adamw_lr3e3_half` | 3 | AdamW `3.0e-3` | `0.5×` | RMSNorm | `64.21 ± 1.95` | — | — | — | — | 19,459 |
+| `06_adamw_lr3e3_scaled` | 3 | AdamW `3.0e-3` | `1/√(2L)` | RMSNorm | `61.19 ± 1.70` | — | — | — | — | 19,581 |
+| `06b_adamw_lr1.5e3_scaled` | 1 | AdamW `1.5e-3` | `1/√(2L)` | RMSNorm | `57.11` | — | — | — | — | 19,581 |
+| `06c_adamw_lr3e3_qk_scaled` | 3 | **Tuned AdamW** `3.0e-3` | `1/√(2L)` | QK-Norm | **`55.64 ± 3.21`** | `56.52` | `56.52` | `56.36` | `58.31` | 18,276 |
+| `18_ngpt_fixed_adamw` | 1 | **Fixed nGPT** + AdamW `3e-3, wd=0` | Spherical | nGPT | **`52.44`** | `53.18` | `53.18` | `53.07` | `54.82` | 15,883 |
+| `19_ngpt_fixed_muon` | 1 | Fixed nGPT + Muon `0.025, wd=0` | Spherical | nGPT | `45.84` | `46.83` | `46.84` | `46.63` | `49.12` | 14,042 |
+| `15_muon_lr0.015_qk` | 1 | Muon `0.015` | `1.0×` | QK-Norm | `43.42` | — | — | — | — | 16,104 |
+| `17_staged_poly_qk` | 1 | Custom `staged_poly` `0.025` | `1.0×` | QK-Norm | `43.51` | — | — | — | — | 16,100 |
+| **`11_muon_qk_std`** | **3** | **Muon `0.025` + QK-Norm** | **`1.0×`** | **QK-Norm** | **`43.52 ± 0.24`** | `44.69` | `44.74` | **`44.51`** | `47.13` | 16,099 |
+| `16_muon_lr0.040_qk` | 1 | Muon `0.040` | `1.0×` | QK-Norm | `44.12` | — | — | — | — | 16,096 |
+
+*\*Throughput numbers are indicative single-GPU measurements on GTX 1650 (FP32).* Note on optimizer parameterization: `HybridMuon` uses Keller Jordan's `max(1, m/n)**0.5` update scaling with decoupled `wd=0.05` on `lr_muon=0.025` (stronger per-step decay than AdamW's `0.05 * 3e-3`). Note on naive QAT: in preliminary v1 tests, naive straight-through $E_8$ QAT degraded FP and quantized perplexity (`57.59` vs `55.73` zero-shot at 3-bit; `53.51` vs `52.81` at 4-bit), so zero-shot PTQ with calibrated Suite 1 betas (`3.1708` / `1.7198`) is strictly preferred here.
+
+### 2B. True Symmetry-Broken 4-Lane Manifold Mixers (Negative Finding at 12.6M Scale, 3 Seeds Each)
+
+| Family | Seeds | Optimizer | Residual Mixer | Lane Div | Max Manifold Err | Val PPL (FP32) | Train tok/s |
+|---|---:|---|---|---:|---:|---:|---:|
+| `04_adamw_lr3e3_half` | 3 | AdamW `3e-3` | 1-lane `0.5×` control | — | — | **`64.21 ± 1.95`** | 19,459 |
+| `09_mhc_adamw_sinkhorn` | 3 | AdamW `3e-3` | 4-lane Sinkhorn mHC | `0.392` | `2.1e-5` | `84.89 ± 3.73` (+20.7) | 12,102 |
+| `10_mhc_adamw_cayley` | 3 | AdamW `3e-3` | 4-lane Cayley $SO(4)$ | `0.732` | `2.4e-7` | `114.56 ± 42.66` (+50.4) | 12,466 |
+| `11_muon_qk_std` | 3 | Muon + QK | 1-lane `1.0×` control | — | — | **`43.52 ± 0.24`** | 16,099 |
+| `12_muon_qk_half` | 3 | Muon + QK | 1-lane `0.5×` control | — | — | `43.70 ± 0.23` | 16,007 |
+| `13_mhc_muon_sinkhorn` | 3 | Muon + QK | 4-lane Sinkhorn mHC | `0.501` | `7.5e-4` | `44.54 ± 0.41` (+1.02) | 10,582 |
+| `14_mhc_muon_cayley` | 3 | Muon + QK | 4-lane Cayley $SO(4)$ | `0.833` | `2.4e-7` | `45.03 ± 1.22` (+1.51) | 10,920 |
+
+**Takeaway:** Once lane symmetry is genuinely broken, 4-lane mixing degrades perplexity and costs ~35% throughput under both AdamW and Muon at 12.6M scale / 12.3M tokens.
+
+### 2C. Compact `5.57M` `WhistleHadamardMLP` & Per-Tensor DC-Clipping Breakdown
+
+In `WhistleHadamardMLP`, the small `16×16` and `24×24` Kronecker factors are **not quantized** (only `tok_emb` [3.15M, tied with LM head] and `q/k/v/o_proj` [2.36M] are quantized; note also that the `16×16`/`24×24` factors enter Muon because `min(shape) >= 16`). Identity-initialized Kronecker factors + positive-mean SiLU inject a strong DC component into the residual stream, which tied `tok_emb` and attention projections learn to match. Plain Sylvester $H_{128}$ concentrates the all-ones vector $\mathbf{1}$ into a single entry (`1.0`), clipping at Lloyd-Max's `0.2415` max tick:
+
+| Model (`5.57M`, `HadamardMLP`) | Scope Quantized | FP32 | Plain `CQ4 (H)` | **Single-Stage `RS1 (D·H)`** | `Rand1 (D_r·H)` | `R2 (2-stage)` | `E8-4b (RS1)` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`21_compact_had_muon` (3 seeds)** | **All quantized tensors** | `55.92 ± 0.75` | **`74.48`** (`+18.56`) | **`57.79`** (`+1.87`) | `57.82` | `57.82` | **`57.43`** |
+| `21_compact_had_muon` (3 seeds) | `tok_emb_only` (tied head) | `55.92 ± 0.75` | **`72.12`** (`+16.20`, **87.3%**) | **`56.72`** (`+0.80`) | `56.79` | `56.73` | — |
+| `21_compact_had_muon` (3 seeds) | `attn_only` (`q/k/v/o_proj`) | `55.92 ± 0.75` | `57.36` (`+1.44`) | `56.96` (`+1.04`) | `56.93` | `57.00` | — |
+| `20_compact_had_adamw` (1 seed) | All quantized tensors | `71.45` | `80.33` (`+8.88`) | `72.86` (`+1.41`) | `72.83` | `72.87` | `72.56` |
+| `20_compact_had_adamw` (1 seed) | `tok_emb_only` | `71.45` | `79.91` (`+8.46`, **95.3%**) | `72.32` (`+0.87`) | `72.32` | `72.42` | — |
+
+**Why prefer Rudin-Shapiro `D·H` over random $\pm 1$ signs?** Both are 1-WHT, 0-extra-multiply randomized Hadamard transforms (QuIP#/QuaRot family), but for $n=128$, random $\pm 1$ sign draws produce a maximum DC Walsh coefficient exceeding Lloyd-Max's `0.2415` ceiling **58% of the time**, whereas Rudin-Shapiro's quadratic Boolean plateaued Walsh spectrum deterministically guarantees $\max_j |(D_{\mathrm{RS}} H_{128} \mathbf{1})_j| = 1/8 = 0.125 < 0.2415$ with zero RNG state!
+
+---
+
+## Suite 3: Controlled ASR Transfer to `whistle-ptbr` (Unified Cactus CPU Eval + Paired Bootstrap CIs)
+
+Scripts: [`src/math_for_llms/whistle_control_train.py`](src/math_for_llms/whistle_control_train.py) and [`src/math_for_llms/eval_whistle_paired.py`](src/math_for_llms/eval_whistle_paired.py) → [`results/suite3_paired_bootstrap.json`](results/suite3_paired_bootstrap.json).
+
+Starting from the exact same `v5_soup` checkpoint (`val_loss = 0.36693`), we ran **2,800 steps** of full CQ W4A8 QAT on `train_v4.jsonl` (272,839 clips, `seed=1337`, `batch=8 × accum=4`, `parakeet_cool` + SpecAugment, cosine LR annealing to `0.05×` at step 2,800, CPU EMA `decay=0.998` updated every 5 steps) under two optimizers:
+- **`v6_adamw_ctrl`** (exact matched AdamW+EMA continuation control, `lr=3.5e-5`)
+- **`v6_muon_qat`** (Hybrid Muon `lr_muon=1.2e-3` on 30.4M 2D/3D hidden kernels + AdamW `3.5e-5` on embeddings/engram/1D)
+
+*EMA composition transparency:* Because EMA starts at `v5_soup` with `0.998` decay every 5 steps (560 updates), **both** `v6_adamw_ctrl` and `v6_muon_qat` retain $0.998^{560} \approx 32.6\%$ `v5_soup` weight plus $67.4\%$ of their respective training trajectories.
+
+### Validation-Loss Trajectory (`val.jsonl`, 385 FLEURS-val clips)
+
+| Step | `v5_soup` EMA Wt | `v6_adamw_ctrl` EMA `val_loss` | `v6_muon_qat` EMA `val_loss` | Muon / AdamW Drop Ratio |
+|---:|---:|---:|---:|---:|
+| 0 | 100.0% | `0.36693` | `0.36693` | — |
+| 700 | 75.6% | `0.36570` (`-0.00124`) | `0.36443` (`-0.00251`) | 2.0× |
+| 1,400 | 57.1% | `0.36422` (`-0.00271`) | `0.36041` (`-0.00652`) | 2.4× |
+| 2,100 | 43.1% | `0.36388` (`-0.00305`) | `0.35637` (`-0.01056`) | 3.5× |
+| **2,800** | **32.6%** | `0.36292` (`-0.00401`, live `0.36108`) | **`0.35336`** (**`-0.01357`**) | **3.4×** |
+
+### Unified Native `cactus.transcribe()` CPU Evaluation (2,418 Total Clips, Identical Build & Seed)
+
+| Model (`28.10 MiB` `.cact`, RTF `0.049`, p50 `576 ms`) | FLEURS Clean (909 clips / 346 sents) | CV17 Clean (300 clips) | FLEURS Speaker-Sim (transform of FLEURS) | CV17 Speaker-Sim (transform of CV17) | 4-Bench Mean |
+|---|---:|---:|---:|---:|---:|
+| `v5_soup` (baseline) | `19.01%` | `22.49%` | `23.93%` | `29.15%` | `23.65%` |
+| `v6_adamw_ctrl` (+2,800 steps AdamW+EMA) | `19.03%` | `22.70%` | `24.00%` | `29.15%` | `23.72%` |
+| **`v6_muon_qat` (+2,800 steps Hybrid Muon+EMA)** | **`18.54%`** | **`22.33%`** | **`23.39%`** | **`28.79%`** | **`23.26%`** |
+
+### Cluster-Level Paired Bootstrap 95% CIs (10,000 Resamples; FLEURS Clustered by 346 Unique Sentences)
+
+| Comparison | Dataset | $\Delta$ WER | 95% Paired Bootstrap CI | Two-Sided $p$ | Significant ($p < 0.05$)? |
+|---|---|---:|---:|---:|---|
+| `v6_adamw_ctrl` vs `v5_soup` | FLEURS Clean | `+0.01 pp` | `[-0.20, +0.23]` | `0.9140` | No (null effect) |
+| `v6_adamw_ctrl` vs `v5_soup` | FLEURS Speaker-Sim | `+0.07 pp` | `[-0.17, +0.29]` | `0.5794` | No (null effect) |
+| `v6_adamw_ctrl` vs `v5_soup` | CV17 Clean | `+0.21 pp` | `[-0.60, +1.04]` | `0.6556` | No (null effect) |
+| **`v6_muon_qat` vs `v6_adamw_ctrl`** | **FLEURS Clean** | **`-0.49 pp`** | **`[-0.80, -0.17]`** | **`0.0018`** | **Yes ($p < 0.002$)** |
+| **`v6_muon_qat` vs `v6_adamw_ctrl`** | **FLEURS Speaker-Sim** | **`-0.61 pp`** | **`[-0.98, -0.25]`** | **`0.0020`** | **Yes ($p = 0.002$)** |
+| `v6_muon_qat` vs `v6_adamw_ctrl` | CV17 Clean | `-0.36 pp` | `[-1.53, +0.83]` | `0.5786` | No (within 300-clip noise) |
+| `v6_muon_qat` vs `v6_adamw_ctrl` | CV17 Speaker-Sim | `-0.36 pp` | `[-1.64, +0.95]` | `0.6000` | No (within 300-clip noise) |
+
+*Note on independent test sets:* The Speaker-Sim sets are acoustic transforms of the same FLEURS and CV17 clips, so there are **2 independent test datasets** (4 evaluation conditions). On the larger FLEURS benchmark (346 unique sentence clusters), Hybrid Muon significantly outperforms both `v5_soup` ($p = 0.0044$) and the matched AdamW+EMA continuation control ($p = 0.0018$), while AdamW+EMA shows zero gain (`+0.01 pp, p = 0.914`). On CV17 (300 clips), Hybrid Muon is directionally better (`-0.36 pp`) within the wider 300-clip confidence interval.
+
+---
+
+## Prior Art & References
+
+- **Muon:** K. Jordan et al., *Muon: An optimizer for hidden layers in neural networks* (2024).
+- **Moonlight:** J. Liu et al., *Muon is Scalable for LLM Training* (2025).
+- **Polar Express:** N. Amsel et al., *The Polar Express: Optimal Matrix Sign Methods and Their Application to the Muon Algorithm* (2025).
+- **Randomized Hadamard & $E_8$ LLM Quantization:** A. Tseng et al., *QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks* (ICML 2024); S. Ashkboos et al., *QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs* (2024); Z. Liu et al., *SpinQuant: LLM Quantization with Learned Rotations* (2024).
+- **Lattice Decoders & Theta Series:** J. H. Conway & N. J. A. Sloane, *Sphere Packings, Lattices and Groups* (Springer); P. Rault & C. Guillemot, *Indexing algorithms for $Z_n$, $A_n$, $D_n$, and $D_n^{++}$ lattice vector quantizers* (IEEE TMM 2001).
+- **nGPT:** I. Loshchilov et al., *nGPT: Normalized Transformer with Representation Learning on the Hypersphere* (2024).
+- **Multi-Lane Residuals:** D. Zhu et al., *Hyper-Connections* (2024); DeepSeek-AI, *Manifold-Constrained Hyper-Connections (mHC)* (2025).
+- **QK-Norm:** M. Dehghani et al., *Scaling Vision Transformers to 22 Billion Parameters* (2023).

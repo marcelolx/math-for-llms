@@ -1,0 +1,105 @@
+{
+  "name": "19_ngpt_fixed_muon_s42",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "standard",
+    "mlp_mode": "swiglu",
+    "norm_mode": "hyperspherical",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "muon",
+  "lr": 0.003,
+  "lr_muon": 0.025,
+  "wd": 0.0,
+  "params": 12613376,
+  "total_tokens": 12288000,
+  "val_tokens_full": 282624,
+  "train_sec": 875.1,
+  "train_tok_s": 14042.0,
+  "final_val_loss": 3.825,
+  "final_val_ppl": 45.84,
+  "best_val_loss": 3.825,
+  "best_val_ppl": 45.84,
+  "quant_evals": {
+    "none": {
+      "val_loss": 3.825,
+      "val_ppl": 45.84
+    },
+    "cq4": {
+      "val_loss": 3.8466,
+      "val_ppl": 46.83
+    },
+    "rs1_cq4": {
+      "val_loss": 3.8468,
+      "val_ppl": 46.84
+    },
+    "rand1_cq4": {
+      "val_loss": 3.8477,
+      "val_ppl": 46.89
+    },
+    "r2_cq4": {
+      "val_loss": 3.8465,
+      "val_ppl": 46.83
+    },
+    "e8_4bit": {
+      "val_loss": 3.8423,
+      "val_ppl": 46.63
+    },
+    "e8_3bit": {
+      "val_loss": 3.8942,
+      "val_ppl": 49.12
+    }
+  },
+  "dc_breakdown": {},
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.7436,
+    "mean_weight_kurtosis": 3.0313,
+    "mean_weight_crest": 5.0918
+  },
+  "lane_diagnostics": {},
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\suite2_v2\\ckpts\\19_ngpt_fixed_muon_s42.pt",
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "val_tokens": 131072,
+      "train_loss": 5.6237,
+      "val_loss": 4.563,
+      "val_ppl": 95.87,
+      "sec": 290.8,
+      "tok_s": 14084.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "val_tokens": 131072,
+      "train_loss": 4.2898,
+      "val_loss": 4.0102,
+      "val_ppl": 55.16,
+      "sec": 581.6,
+      "tok_s": 14086.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "val_tokens": 282624,
+      "train_loss": 3.897,
+      "val_loss": 3.825,
+      "val_ppl": 45.84,
+      "sec": 875.1,
+      "tok_s": 14042.0
+    }
+  ]
+}

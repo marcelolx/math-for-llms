@@ -1,0 +1,86 @@
+{
+  "name": "10_mhc_adamw_cayley_s44",
+  "seed": 44,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "cayley_mhc",
+    "mlp_mode": "swiglu",
+    "norm_mode": "rmsnorm",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "adamw",
+  "lr": 0.003,
+  "lr_muon": 0.025,
+  "wd": 0.05,
+  "params": 12626592,
+  "total_tokens": 12288000,
+  "val_tokens_full": 282624,
+  "train_sec": 985.7,
+  "train_tok_s": 12466.0,
+  "final_val_loss": 5.0606,
+  "final_val_ppl": 157.69,
+  "best_val_loss": 5.0606,
+  "best_val_ppl": 157.69,
+  "quant_evals": {
+    "none": {
+      "val_loss": 5.0606,
+      "val_ppl": 157.69
+    }
+  },
+  "dc_breakdown": {},
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.2088,
+    "mean_weight_kurtosis": 3.2368,
+    "mean_weight_crest": 5.3537
+  },
+  "lane_diagnostics": {
+    "mean_lane_divergence": 0.8387,
+    "final_lane_divergence": 0.8922,
+    "max_manifold_err": 2.38e-07,
+    "max_skew_abs": 0.3836
+  },
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "val_tokens": 131072,
+      "train_loss": 5.9666,
+      "val_loss": 5.5974,
+      "val_ppl": 269.73,
+      "sec": 327.5,
+      "tok_s": 12506.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "val_tokens": 131072,
+      "train_loss": 5.4572,
+      "val_loss": 5.2426,
+      "val_ppl": 189.17,
+      "sec": 654.9,
+      "tok_s": 12509.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "val_tokens": 282624,
+      "train_loss": 5.1589,
+      "val_loss": 5.0606,
+      "val_ppl": 157.69,
+      "sec": 985.7,
+      "tok_s": 12466.0
+    }
+  ]
+}

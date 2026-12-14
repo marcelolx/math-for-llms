@@ -1,21 +1,22 @@
-"""Spectral-orthogonalized optimizers inspired by Matrix Polynomial Bounds
-(openai/math #325 Complete Crouzeix Conjecture) + standard AdamW baseline.
+"""Spectral-orthogonalized optimizers (Muon + custom 5-stage polynomial schedule)
+and standard AdamW baseline.
 
-Implements:
-1. Muon (Keller Jordan 5-step Newton-Schulz quintic orthogonalization)
-2. PolarExpressMuon (Per-step minimax/Chebyshev odd degree-5 polynomials tuned
-   to equalize singular values on [0.05, 1.0] faster & tighter in 5 steps!)
+Prior art:
+- Muon (MomentUm Orthogonalized by Newton-Schulz): Keller Jordan et al. (2024).
+- Moonlight Muon scaling at LLM scale: Liu et al. (2025).
+- Polar Express minimax polynomial orthogonalization: Amsel et al. (2025).
+  (Note: `staged_poly` below is a custom experimental 5-stage quintic schedule,
+  NOT the published Polar Express coefficients.)
 """
 
 from __future__ import annotations
 
-import math
 import torch
 from torch.optim import Optimizer
 
 
 def zeropower_via_newtonschulz5(G: torch.Tensor, steps: int = 5, eps: float = 1e-7) -> torch.Tensor:
-    """Standard Muon 5-step Newton-Schulz quintic polynomial orthogonalization."""
+    """Standard Muon 5-step Newton-Schulz quintic orthogonalization (Jordan et al. 2024)."""
     assert G.ndim >= 2
     a, b, c = (3.4445, -4.7750, 2.0315)
     X = G.float()
@@ -32,10 +33,8 @@ def zeropower_via_newtonschulz5(G: torch.Tensor, steps: int = 5, eps: float = 1e
     return X.to(G.dtype)
 
 
-# Minimax-style per-step odd quintic polynomial coefficients (Polar Express schedule):
-# Early steps aggressively lift tiny singular values (large linear coeff a_k);
-# final steps polish singular values tightly around 1.0 (avoiding overshoot).
-_POLAR_EXPRESS_COEFFS = (
+# Custom experimental 5-stage odd quintic schedule (distinct from Amsel et al. Polar Express)
+_CUSTOM_STAGED_POLY_COEFFS = (
     (4.0848, -6.8946, 2.9270),
     (3.9505, -6.3029, 2.6377),
     (3.7418, -5.5913, 2.3037),
@@ -44,22 +43,15 @@ _POLAR_EXPRESS_COEFFS = (
 )
 
 
-def zeropower_via_polar_express(G: torch.Tensor, eps: float = 1e-7) -> torch.Tensor:
-    """5-step Polar Express (stage-optimal minimax odd quintic matrix polynomials).
-
-    Directly connects to Crouzeix-type spectral bounds (openai/math #325):
-    instead of repeating the same fixed cubic/quintic polynomial, each stage uses
-    an optimized odd polynomial P_k(A) that contracts [sigma_min, 1] -> [1-eps, 1+eps]
-    strictly tighter in the exact same 5 matrix multiplies (0 extra FLOPs!).
-    """
+def zeropower_via_staged_poly(G: torch.Tensor, eps: float = 1e-7) -> torch.Tensor:
+    """Custom 5-stage odd quintic orthogonalization schedule (experimental comparison to Muon)."""
     assert G.ndim >= 2
     X = G.float()
     transposed = X.size(-2) > X.size(-1)
     if transposed:
         X = X.mT
-    # Spectral upper-bound via Frobenius norm (safe, fast, guarantees sigma_max <= 1)
     X = X / (X.norm(dim=(-2, -1), keepdim=True) * 1.02 + eps)
-    for a, b, c in _POLAR_EXPRESS_COEFFS:
+    for a, b, c in _CUSTOM_STAGED_POLY_COEFFS:
         A = X @ X.mT
         B = b * A + c * (A @ A)
         X = a * X + B @ X
@@ -69,12 +61,11 @@ def zeropower_via_polar_express(G: torch.Tensor, eps: float = 1e-7) -> torch.Ten
 
 
 class HybridMuon(Optimizer):
-    """Hybrid Muon / PolarExpressMuon (2D hidden matrices) + AdamW (1D, embeddings, head).
+    """Hybrid Muon (2D/3D hidden matrices) + decoupled AdamW (1D, embeddings, head).
 
-    Applies spectral orthogonalization to 2D linear operator weights (scaled by
-    0.2 * sqrt(max(m, n)) following Moonshot/Muon-AdamW RMS-matching so the same
-    weight decay and smooth LR transfer cleanly!), while updating embeddings,
-    output head, norms, and biases with standard decoupled AdamW.
+    Uses Keller Jordan's aspect-ratio scaling `rms_scale = max(1.0, m / n) ** 0.5`.
+    Note: decoupled weight decay applies `p *= (1 - lr_muon * wd)` on Muon groups
+    and `p *= (1 - lr_adamw * wd)` on AdamW groups.
     """
 
     def __init__(
@@ -88,7 +79,7 @@ class HybridMuon(Optimizer):
         weight_decay: float = 0.01,
         betas: tuple[float, float] = (0.9, 0.95),
         eps: float = 1e-8,
-        mode: str = "muon",  # "muon" or "polar_express"
+        mode: str = "muon",  # "muon" or "staged_poly"
     ) -> None:
         self.mode = mode
         groups = [
@@ -121,13 +112,8 @@ class HybridMuon(Optimizer):
                     buf.mul_(beta).add_(g)
                     u = g.add(buf, alpha=beta) if nesterov else buf
 
-                    # Flatten >2D kernels (e.g. stacked layer tensors (L, out, in)) batch-wise!
-                    if u.ndim == 2:
-                        orth = zeropower_via_polar_express(u) if self.mode == "polar_express" else zeropower_via_newtonschulz5(u)
-                        rms_scale = max(1.0, u.shape[-2] / u.shape[-1]) ** 0.5
-                    elif u.ndim == 3:
-                        # Batched 2D matrices (e.g. Whistle's (8, out, in) layer tensors!)
-                        orth = zeropower_via_polar_express(u) if self.mode == "polar_express" else zeropower_via_newtonschulz5(u)
+                    if u.ndim in (2, 3):
+                        orth = zeropower_via_staged_poly(u) if self.mode in ("staged_poly", "polar_express") else zeropower_via_newtonschulz5(u)
                         rms_scale = max(1.0, u.shape[-2] / u.shape[-1]) ** 0.5
                     else:
                         orth = u / (u.norm() + 1e-7)

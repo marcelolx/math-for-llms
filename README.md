@@ -1,89 +1,79 @@
-# Math for LLMs — Turning Formal Mathematics Into Faster, Smaller, Stronger Models
+# Math for Small LLMs
 
-[![Interactive Blog Post](https://img.shields.io/badge/Blog%20Post-GitHub%20Pages-22c55e?style=flat-square)](https://marcelolx.github.io/math-for-llms/)
-[![Whistle PT-BR v6](https://img.shields.io/badge/Hugging%20Face-whistle--ptbr%20v6-yellow?style=flat-square)](https://huggingface.co/marcelolx/whistle-ptbr)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square)](LICENSE)
+**Peer-reviewed, fully reproducible empirical study of optimization, quantization geometry, residual-stream mixers, and hyperspherical normalization for small LLMs and on-device ASR (`whistle-ptbr`).**
 
-> **Read the interactive blog post with live charts & code snippets:** **[marcelolx.github.io/math-for-llms](https://marcelolx.github.io/math-for-llms/)**
-> **Full Technical Report:** [REPORT.md](REPORT.md) · **Formal Math Repo Audit:** [00-formal-math-audit.md](00-formal-math-audit.md)
-
-We audited the late-2026 formal-math releases from OpenAI ([`openai/math`](https://github.com/openai/math)), Google DeepMind ([`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers)), and Anthropic ([`anthropics/formal-math`](https://github.com/anthropics/formal-math)) to ask one practical engineering question:
-
-**Which mathematical structures actually make small LLMs and edge ASR models measurably better, smaller, or faster — when tested honestly on a single 4 GB consumer GPU (NVIDIA GTX 1650)?**
+- **Interactive Blog & Charts:** [marcelolx.github.io/math-for-llms](https://marcelolx.github.io/math-for-llms/)
+- **Full Technical Report:** [REPORT.md](REPORT.md)
+- **Thematic Audit & Prior Art:** [00-formal-math-audit.md](00-formal-math-audit.md)
+- **On-Device ASR Model (`whistle-ptbr` v6):** [marcelolx/whistle-ptbr](https://huggingface.co/marcelolx/whistle-ptbr)
 
 ---
 
-## Headline Results (4 Validated Breakthroughs)
+## Headline Verified Findings (Post-Peer-Review v2)
 
-| # | Technique | Math Origin | Verified Result | Inference Overhead |
-| :-: | :--- | :--- | :--- | :--- |
-| **1** | **Hybrid Muon + QK-Norm** (5-step Newton-Schulz Spectral Orthogonalization) | `openai/math #325` (Crouzeix matrix-polynomial bounds) | **12.6M Micro-LM (WikiText-103):** Val PPL **`87.30 → 45.99` (-47.3%)** vs AdamW (`78.59` tuned AdamW → **-41.5%**), +71.6% spectral effective rank.<br>**Whistle PT-BR Transfer (`v6_muon_qat`):** Swept our published `v5_soup` **4-for-4 across all 2,418 native Cactus CPU clips** (`FLEURS 19.01% → 18.54%`, `4-bench mean 23.65% → 23.26%`)! | **0 extra bytes, 0 extra FLOPs** |
-| **2** | **Ultraflat Rudin-Shapiro Binary Sign Rotation (`D · H_128`)** | `openai/math #076` (Ultraflat Littlewood binary polynomials) | **Kronecker / `HadamardMLP` Quantization Rescue:** Plain Walsh-Hadamard `CQ4` suffered a **+21.31 PPL collapse** (`60.17 → 81.48`) due to basis coherence with Kronecker layers. Adding a deterministic Rudin-Shapiro sign vector (`+1/-1`) eliminated **91.4% of the collapse** (`81.48 → 62.00`)! | **0 extra params, 0 multiplies** (pure sign flips!) |
-| **3** | **Fixed-Rate Spherical $E_8$ & $A_2$ Lattice Quantization** | `openai/math #090` ($A_2$ optimality), `#092`, `anthropics/formal-math/lattices`, Eisenstein $E_4$ | **Zero entropy coding, exact $O(1)$ Conway-Sloane decoding:** Fixed-rate **8D $E_8$ 4-bit** beat 1D Lloyd-Max `CQ4` at identical `4.125 bpw` on **19/19** non-CQ4-QAT models (+0.82 dB SNR; **-46.6% less FLEURS NLL penalty** on Whistle weights; **93.2%** collapse cut on `HadamardMLP`). **3-bit $E_8$ QAT** (`24%` smaller) held the gap to `+0.84` PPL. **2-bit Hexagonal $A_2$** (`48%` smaller) beat both INT2 (`12.33` NLL) and $E_8$ (`1.39` NLL) at `0.98` NLL! | **Same or 24–48% smaller model** |
-| **4** | **Cayley-Orthogonal $SO(4)$ 4-Lane Residual** | `deepmind/formal-papers` (`SkewSpectralGap`) / orthogonal manifolds | Replaces iterative Sinkhorn mHC (`12–20` loops) with exact orthogonal $M = (I-A)(I+A)^{-1}$. Under AdamW, beat Sinkhorn on every metric (`61.39` vs `61.99` PPL, faster, better 3-bit E8). Combined with `HadamardMLP` + Muon + QK-Norm, our **5.57M compact model (`60.17` PPL)** crushed the **2.26× larger 12.6M tuned AdamW model (`78.59` PPL)** — even at **3-bit $E_8$ (`65.73` PPL, ~2.08 MiB = 24× smaller!)**. | **Faster than Sinkhorn mHC** |
+All experiments run deterministically on a single **NVIDIA GTX 1650 (4 GB VRAM)** with full validation splits, 3-seed error bars on primary comparisons, and a matched continuation control + cluster-level paired bootstrap 95% CIs on ASR:
 
----
-
-## Reproducing Everything From Scratch
-
-```bash
-git clone https://github.com/marcelolx/math-for-llms.git
-cd math-for-llms
-uv sync   # or: pip install -e .
-```
-
-### 1. Prepare WikiText-103 (`40M` train / `283k` val tokens, `8,192`-vocab BPE)
-```bash
-PYTHONPATH=src python -m math_for_llms.prepare_wikitext
-```
-
-### 2. Run the Controlled 20-Experiment Micro-LM Benchmark Suite
-```bash
-# Runs all 15 core ablations (Optimizers, Residuals, MLPs, Norms, E8 QAT)
-PYTHONPATH=src python -m math_for_llms.run_suite2
-
-# Runs Tuned AdamW Fairness Control + Dense & Compact MathLM Champions
-PYTHONPATH=src python -m math_for_llms.run_champions
-```
-
-### 3. Run Standalone Fixed-Rate Lattice Quantization Benchmark (`A2`, `D4`, `E8` vs 1D Lloyd-Max)
-```bash
-PYTHONPATH=src python -m math_for_llms.eval_lattice_gaussian
-```
-
-### 4. Rebuild the Interactive GitHub Pages Blog Post From JSON Results
-```bash
-python docs/build_blog.py
-```
+1. **Hybrid Muon beats even a properly tuned AdamW by −21.8% on 12.6M Micro-LMs:**
+   - Untuned AdamW (`lr=1.5e-3`): `74.98 PPL`
+   - Tuned AdamW (`lr=3e-3` + `QK-Norm` + GPT-2 `1/√(2L)` residual scaling, 3 seeds): **`55.64 ± 3.21 PPL`**
+   - **Muon + QK-Norm (3 seeds):** **`43.52 ± 0.24 PPL`** (**−21.8%**, 13× lower seed std).
+2. **Hybrid Muon transfers to 28.10 MiB `whistle-ptbr` ASR with $p = 0.0018$ vs. a matched AdamW+EMA continuation control:**
+   - Starting from `v5_soup` (`19.01%` FLEURS Clean, `val_loss 0.3669`) and running 2,800 identical CQ W4A8 QAT steps (`seed=1337`, same `0.998/5` CPU EMA retaining ~32.6% `v5_soup` weight):
+   - Matched **`v6_adamw_ctrl`**: `val_loss 0.3629`, FLEURS **`19.03%`** (`+0.01 pp, p = 0.914` ns — null effect).
+   - **`v6_muon_qat`**: `val_loss 0.3534` (**3.4× larger drop**), FLEURS **`18.54%`** (**−0.49 pp vs AdamW**, 95% cluster-bootstrap CI `[−0.80, −0.17]`, **`p = 0.0018`** across 346 unique sentences; `−0.61 pp, p = 0.0020` on FLEURS Speaker-Sim; CV17 `-0.36 pp`, within 300-clip noise).
+3. **Single-stage Rudin-Shapiro `D·H` eliminates 90% of plain-`H` CQ4 DC-clipping collapse at 0 extra multiplies:**
+   - On 3-seed `5.57M` `WhistleHadamardMLP` + Muon (`FP 55.92 ± 0.75`), plain Sylvester $H_{128}$ spikes to **`74.48 PPL`** (`+18.56`), with per-tensor ablation proving **87.3%** comes from tied `tok_emb` alone (`72.12`).
+   - Single-stage `RS1 = diag(s_RS) @ H_128` (1 WHT, randomized-Hadamard family of QuIP#/QuaRot) drops it to **`57.79 PPL`**, deterministically guaranteeing a max DC Walsh coefficient of `0.125 < 0.2415` (whereas random $\pm 1$ signs exceed Lloyd-Max's `0.2415` ceiling **58%** of the time).
+4. **Strictly fixed-rate $E_8$ beats fair 1D Lloyd-Max & exact fixed-rate $A_2$ at every bit-width (`2/3/4-bit`):**
+   - Verified zero bit-budget overflow (`A2`: `16/64/256`; `D4`: `169/3,961/63,121`; `E8`: `56,881 / 16.70M / 4.16B`).
+   - On all 54.9M Whistle weights + 385 FLEURS-val clips (`RS1` rotation, weight-only): $E_8$ wins at **2-bit** (`10.17 dB` / `0.968 NLL` vs 1D Lloyd-Max `9.33 dB` / `1.166` and $A_2$ `9.36 dB` / `1.429`), **3-bit** (`15.71 dB` / `0.441` vs `14.63 dB` / `0.461`), and **4-bit** (`21.18 dB` vs `20.32 dB`, winning on 100% of evaluated Micro-LMs).
+5. **Honest negative & revised findings:**
+   - **True symmetry-broken 4-lane mHC (Sinkhorn & Cayley $SO(4)$) hurts at 12.6M scale** (`84.89 ± 3.73` and `114.56 ± 42.66` under AdamW vs `64.21 ± 1.95` 1-lane `0.5×`; `44.54` and `45.03` under Muon vs `43.52` 1-lane, ~35% slower).
+   - **Fixed `nGPT` beats tuned AdamW** (`52.44 PPL` vs `55.64 ± 3.21`) once attention $\sqrt{d_k}$ temperature, MLP scaling, and per-step unit-sphere weight projection (`wd=0`) are properly implemented.
 
 ---
+
+## Quick Reproduction
+
+```bash
+pip install -e .
+
+# 1. Suite 1 (2-second standalone Gaussian + DC+1.0 fixed-rate lattice benchmark, CPU or GPU)
+python -m math_for_llms.eval_lattice_gaussian
+
+#    Full Whistle PT-BR 54.9M weights + 385-clip FLEURS-val benchmark (requires whistle-ptbr data/ckpts)
+python -m math_for_llms.eval_whistle_quant --whistle-root /path/to/whistle-ptbr
+
+# 2. Suite 2 v2 (Prepare WikiText-103 8k BPE + run all 43 controlled Micro-LM experiments)
+python -m math_for_llms.prepare_wikitext
+python -m math_for_llms.run_suite2_v2 --steps 1500
+
+# 3. Suite 3 (Whistle PT-BR AdamW+EMA control vs Hybrid Muon + unified Cactus paired bootstrap CIs)
+python -m math_for_llms.whistle_control_train --tag v6_adamw_ctrl --opt adamw --max-steps 2800
+python -m math_for_llms.eval_whistle_paired
+```
 
 ## Repository Structure
 
 ```text
 math-for-llms/
+├── 00-formal-math-audit.md           # Survey & prior-art attribution mapping
+├── REPORT.md                         # Full peer-reviewed technical report + audit log
 ├── docs/
-│   ├── index.html                   # Live GitHub Pages interactive blog post
-│   ├── build_blog.py                # Generates docs/index.html directly from results/*.json
-│   └── .nojekyll
-├── src/math_for_llms/
-│   ├── lattice_quant.py             # Rudin-Shapiro RHT + exact O(1) A2/D4/E8 Conway-Sloane quantizers
-│   ├── optimizers.py                # HybridMuon (Newton-Schulz) & PolarExpressMuon
-│   ├── models.py                    # Modular Micro-LM (Cayley SO(4), Sinkhorn, HadamardMLP, QK-Norm, E8-QAT)
-│   ├── prepare_wikitext.py          # WikiText-103 8k BPE dataset builder
-│   ├── train_lm.py                  # Deterministic trainer + multi-quantization & spectral rank evaluator
-│   ├── run_suite2.py                # 15 core controlled ablations
-│   ├── run_champions.py             # Tuned AdamW control + Dense & Compact MathLM champions
-│   └── eval_lattice_gaussian.py     # Fast standalone Gaussian packing-gain verifier (A2 / D4 / E8)
+│   ├── build_blog.py                 # Generator for the interactive Plotly blog
+│   └── index.html                    # GitHub Pages interactive research blog
 ├── results/
 │   ├── suite1_whistle_quant_fixedrate.json
-│   ├── suite2_lm/                   # All 20 controlled Micro-LM experiment JSON logs
-│   └── suite3_whistle_v6_cactus.json
-├── 00-formal-math-audit.md          # Honest audit of openai/math, deepmind/formal-papers, anthropic/formal-math
-├── REPORT.md                        # Full technical report
-└── pyproject.toml
+│   ├── suite2_v2/                    # All 43 v2 run JSONs + summary_v2.json
+│   └── suite3_paired_bootstrap.json  # Unified Cactus eval + 10k cluster bootstrap CIs
+└── src/math_for_llms/
+    ├── lattice_quant.py              # Exact A2/D4/E8, Lloyd-Max 2/3/4b, RS1/Rand1/R2
+    ├── optimizers.py                 # HybridMuon (5-step Newton-Schulz) & staged_poly
+    ├── models.py                     # MicroLM (symmetry-broken mHC, fixed nGPT, HadamardMLP)
+    ├── train_lm.py                   # Full-split val evaluator, per-tensor DC breakdown, ckpts
+    ├── eval_lattice_gaussian.py      # Standalone 2s Suite 1 benchmark
+    ├── eval_whistle_quant.py         # Full Suite 1 Whistle PT-BR benchmark
+    ├── run_suite2_v2.py              # 43-run Suite 2 v2 orchestrator
+    ├── whistle_control_train.py      # Suite 3 matched AdamW/Muon QAT continuation trainer
+    └── eval_whistle_paired.py        # Suite 3 unified Cactus CPU eval + paired bootstrap
 ```
-
-## License
-
-Apache-2.0 — see [LICENSE](LICENSE).

@@ -1,0 +1,142 @@
+{
+  "name": "21_compact_had_muon_s42",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "standard",
+    "mlp_mode": "hadamard",
+    "norm_mode": "qk_rmsnorm",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "muon",
+  "lr": 0.003,
+  "lr_muon": 0.025,
+  "wd": 0.05,
+  "params": 5574144,
+  "total_tokens": 12288000,
+  "val_tokens_full": 282624,
+  "train_sec": 789.1,
+  "train_tok_s": 15571.0,
+  "final_val_loss": 4.0098,
+  "final_val_ppl": 55.13,
+  "best_val_loss": 4.0098,
+  "best_val_ppl": 55.13,
+  "quant_evals": {
+    "none": {
+      "val_loss": 4.0098,
+      "val_ppl": 55.13
+    },
+    "cq4": {
+      "val_loss": 4.3259,
+      "val_ppl": 75.64
+    },
+    "rs1_cq4": {
+      "val_loss": 4.0415,
+      "val_ppl": 56.91
+    },
+    "rand1_cq4": {
+      "val_loss": 4.045,
+      "val_ppl": 57.11
+    },
+    "r2_cq4": {
+      "val_loss": 4.0435,
+      "val_ppl": 57.03
+    },
+    "e8_4bit": {
+      "val_loss": 4.0356,
+      "val_ppl": 56.57
+    },
+    "e8_3bit": {
+      "val_loss": 4.1126,
+      "val_ppl": 61.11
+    }
+  },
+  "dc_breakdown": {
+    "tok_emb_only": {
+      "cq4": {
+        "val_loss": 4.2895,
+        "val_ppl": 72.93
+      },
+      "rs1_cq4": {
+        "val_loss": 4.0226,
+        "val_ppl": 55.84
+      },
+      "rand1_cq4": {
+        "val_loss": 4.0249,
+        "val_ppl": 55.98
+      },
+      "r2_cq4": {
+        "val_loss": 4.0248,
+        "val_ppl": 55.97
+      }
+    },
+    "attn_only": {
+      "cq4": {
+        "val_loss": 4.0345,
+        "val_ppl": 56.51
+      },
+      "rs1_cq4": {
+        "val_loss": 4.0285,
+        "val_ppl": 56.18
+      },
+      "rand1_cq4": {
+        "val_loss": 4.0296,
+        "val_ppl": 56.24
+      },
+      "r2_cq4": {
+        "val_loss": 4.0292,
+        "val_ppl": 56.21
+      }
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.6808,
+    "mean_weight_kurtosis": 3.1718,
+    "mean_weight_crest": 5.3226
+  },
+  "lane_diagnostics": {},
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\suite2_v2\\ckpts\\21_compact_had_muon_s42.pt",
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "val_tokens": 131072,
+      "train_loss": 5.423,
+      "val_loss": 4.6419,
+      "val_ppl": 103.74,
+      "sec": 262.5,
+      "tok_s": 15602.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "val_tokens": 131072,
+      "train_loss": 4.3648,
+      "val_loss": 4.1212,
+      "val_ppl": 61.63,
+      "sec": 524.7,
+      "tok_s": 15612.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "val_tokens": 282624,
+      "train_loss": 4.0559,
+      "val_loss": 4.0098,
+      "val_ppl": 55.13,
+      "sec": 789.1,
+      "tok_s": 15571.0
+    }
+  ]
+}

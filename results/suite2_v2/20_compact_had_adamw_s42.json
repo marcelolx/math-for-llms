@@ -1,0 +1,142 @@
+{
+  "name": "20_compact_had_adamw_s42",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "standard",
+    "mlp_mode": "hadamard",
+    "norm_mode": "qk_rmsnorm",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "adamw",
+  "lr": 0.003,
+  "lr_muon": 0.025,
+  "wd": 0.05,
+  "params": 5574144,
+  "total_tokens": 12288000,
+  "val_tokens_full": 282624,
+  "train_sec": 697.6,
+  "train_tok_s": 17614.0,
+  "final_val_loss": 4.269,
+  "final_val_ppl": 71.45,
+  "best_val_loss": 4.269,
+  "best_val_ppl": 71.45,
+  "quant_evals": {
+    "none": {
+      "val_loss": 4.269,
+      "val_ppl": 71.45
+    },
+    "cq4": {
+      "val_loss": 4.3862,
+      "val_ppl": 80.33
+    },
+    "rs1_cq4": {
+      "val_loss": 4.2885,
+      "val_ppl": 72.86
+    },
+    "rand1_cq4": {
+      "val_loss": 4.2881,
+      "val_ppl": 72.83
+    },
+    "r2_cq4": {
+      "val_loss": 4.2887,
+      "val_ppl": 72.87
+    },
+    "e8_4bit": {
+      "val_loss": 4.2843,
+      "val_ppl": 72.56
+    },
+    "e8_3bit": {
+      "val_loss": 4.3256,
+      "val_ppl": 75.61
+    }
+  },
+  "dc_breakdown": {
+    "tok_emb_only": {
+      "cq4": {
+        "val_loss": 4.3809,
+        "val_ppl": 79.91
+      },
+      "rs1_cq4": {
+        "val_loss": 4.281,
+        "val_ppl": 72.32
+      },
+      "rand1_cq4": {
+        "val_loss": 4.2811,
+        "val_ppl": 72.32
+      },
+      "r2_cq4": {
+        "val_loss": 4.2824,
+        "val_ppl": 72.42
+      }
+    },
+    "attn_only": {
+      "cq4": {
+        "val_loss": 4.2817,
+        "val_ppl": 72.37
+      },
+      "rs1_cq4": {
+        "val_loss": 4.2764,
+        "val_ppl": 71.98
+      },
+      "rand1_cq4": {
+        "val_loss": 4.2759,
+        "val_ppl": 71.94
+      },
+      "r2_cq4": {
+        "val_loss": 4.2756,
+        "val_ppl": 71.92
+      }
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.3762,
+    "mean_weight_kurtosis": 3.2721,
+    "mean_weight_crest": 5.3026
+  },
+  "lane_diagnostics": {},
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\suite2_v2\\ckpts\\20_compact_had_adamw_s42.pt",
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "val_tokens": 131072,
+      "train_loss": 5.6224,
+      "val_loss": 4.8634,
+      "val_ppl": 129.46,
+      "sec": 228.9,
+      "tok_s": 17897.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "val_tokens": 131072,
+      "train_loss": 4.665,
+      "val_loss": 4.4359,
+      "val_ppl": 84.43,
+      "sec": 461.1,
+      "tok_s": 17767.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "val_tokens": 282624,
+      "train_loss": 4.3388,
+      "val_loss": 4.269,
+      "val_ppl": 71.45,
+      "sec": 697.6,
+      "tok_s": 17614.0
+    }
+  ]
+}

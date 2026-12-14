@@ -1,0 +1,142 @@
+{
+  "name": "21_compact_had_muon_s44",
+  "seed": 44,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "standard",
+    "mlp_mode": "hadamard",
+    "norm_mode": "qk_rmsnorm",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "muon",
+  "lr": 0.003,
+  "lr_muon": 0.025,
+  "wd": 0.05,
+  "params": 5574144,
+  "total_tokens": 12288000,
+  "val_tokens_full": 282624,
+  "train_sec": 788.0,
+  "train_tok_s": 15593.0,
+  "final_val_loss": 4.0362,
+  "final_val_ppl": 56.61,
+  "best_val_loss": 4.0362,
+  "best_val_ppl": 56.61,
+  "quant_evals": {
+    "none": {
+      "val_loss": 4.0362,
+      "val_ppl": 56.61
+    },
+    "cq4": {
+      "val_loss": 4.3017,
+      "val_ppl": 73.82
+    },
+    "rs1_cq4": {
+      "val_loss": 4.0715,
+      "val_ppl": 58.65
+    },
+    "rand1_cq4": {
+      "val_loss": 4.0685,
+      "val_ppl": 58.47
+    },
+    "r2_cq4": {
+      "val_loss": 4.0696,
+      "val_ppl": 58.53
+    },
+    "e8_4bit": {
+      "val_loss": 4.0632,
+      "val_ppl": 58.16
+    },
+    "e8_3bit": {
+      "val_loss": 4.1385,
+      "val_ppl": 62.71
+    }
+  },
+  "dc_breakdown": {
+    "tok_emb_only": {
+      "cq4": {
+        "val_loss": 4.2709,
+        "val_ppl": 71.59
+      },
+      "rs1_cq4": {
+        "val_loss": 4.0518,
+        "val_ppl": 57.5
+      },
+      "rand1_cq4": {
+        "val_loss": 4.0525,
+        "val_ppl": 57.54
+      },
+      "r2_cq4": {
+        "val_loss": 4.0503,
+        "val_ppl": 57.42
+      }
+    },
+    "attn_only": {
+      "cq4": {
+        "val_loss": 4.0616,
+        "val_ppl": 58.07
+      },
+      "rs1_cq4": {
+        "val_loss": 4.0554,
+        "val_ppl": 57.71
+      },
+      "rand1_cq4": {
+        "val_loss": 4.0527,
+        "val_ppl": 57.55
+      },
+      "r2_cq4": {
+        "val_loss": 4.0551,
+        "val_ppl": 57.69
+      }
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.6817,
+    "mean_weight_kurtosis": 3.1793,
+    "mean_weight_crest": 5.1052
+  },
+  "lane_diagnostics": {},
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "val_tokens": 131072,
+      "train_loss": 5.431,
+      "val_loss": 4.6439,
+      "val_ppl": 103.95,
+      "sec": 262.2,
+      "tok_s": 15624.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "val_tokens": 131072,
+      "train_loss": 4.4378,
+      "val_loss": 4.1663,
+      "val_ppl": 64.47,
+      "sec": 524.1,
+      "tok_s": 15631.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "val_tokens": 282624,
+      "train_loss": 4.0865,
+      "val_loss": 4.0362,
+      "val_ppl": 56.61,
+      "sec": 788.0,
+      "tok_s": 15593.0
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "name": "03_adamw_lr6e3_std_s42",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "residual_mode": "standard",
+    "mlp_mode": "swiglu",
+    "norm_mode": "rmsnorm",
+    "engram": false,
+    "engram_slots": 8192,
+    "qat_mode": "none",
+    "lanes": 4
+  },
+  "opt": "adamw",
+  "lr": 0.006,
+  "lr_muon": 0.025,
+  "wd": 0.05,
+  "params": 12587904,
+  "total_tokens": 12288000,
+  "val_tokens_full": 282624,
+  "train_sec": 632.6,
+  "train_tok_s": 19424.0,
+  "final_val_loss": 4.8261,
+  "final_val_ppl": 124.72,
+  "best_val_loss": 4.8261,
+  "best_val_ppl": 124.72,
+  "quant_evals": {
+    "none": {
+      "val_loss": 4.8261,
+      "val_ppl": 124.72
+    }
+  },
+  "dc_breakdown": {},
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.1527,
+    "mean_weight_kurtosis": 4.0028,
+    "mean_weight_crest": 6.3336
+  },
+  "lane_diagnostics": {},
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "val_tokens": 131072,
+      "train_loss": 6.0597,
+      "val_loss": 5.4612,
+      "val_ppl": 235.38,
+      "sec": 210.6,
+      "tok_s": 19454.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "val_tokens": 131072,
+      "train_loss": 5.2475,
+      "val_loss": 4.997,
+      "val_ppl": 147.97,
+      "sec": 418.9,
+      "tok_s": 19554.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "val_tokens": 282624,
+      "train_loss": 4.9156,
+      "val_loss": 4.8261,
+      "val_ppl": 124.72,
+      "sec": 632.6,
+      "tok_s": 19424.0
+    }
+  ]
+}
