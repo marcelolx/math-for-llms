@@ -1,12 +1,15 @@
 """Suite 3: Controlled Whistle PT-BR Continuation Trainer (Muon vs AdamW+EMA Control).
 
-Runs 100% matched 2,800-step CQ W4A8 QAT continuation from `v5_soup` (0.35*v4 + 0.65*v5)
-with identical:
+Runs a matched 2,800-step CQ W4A8 QAT continuation from `v5_soup` (0.35*v4 + 0.65*v5)
+with matched data, schedule, EMA, and selection:
   - Dataset (`train_v4.jsonl`, 272,839 clips, `seed=1337`, `LengthBucketBatchSampler`)
   - Batch size 8 x grad_accum 4 (effective batch 32), `parakeet_cool` + SpecAugment
   - Cosine LR schedule (`max_steps=2800`, warmup 168, min_ratio 0.05)
   - CPU EMA (`decay=0.998` every 5 steps -> ~32.6% `v5_soup` weight remaining at step 2800)
   - Evaluation & selection (`val.jsonl`, `eval_every=700`)
+
+Note: `--opt adamw` uses `betas=(0.9, 0.98)` at `lr=3.5e-5` (single untuned LR),
+while HybridMuon's AdamW subgroup uses `betas=(0.9, 0.95)`.
 
 Supports `--opt adamw` (continuation control) and `--opt muon` (HybridMuon), and logs
 BOTH live (non-EMA) and EMA `val_loss` at every eval so EMA vs optimizer contributions

@@ -144,6 +144,7 @@ def main() -> None:
     p.add_argument("--adamw-cact", type=str, default=str(DEFAULT_RUNS_ROOT / "v6_adamw_ctrl" / "whistle-ptbr-v6_adamw_ctrl.cact"))
     p.add_argument("--muon-cact", type=str, default=str(DEFAULT_RUNS_ROOT / "v6_muon_qat" / "whistle-ptbr-v6-muon.cact"))
     p.add_argument("--out", type=str, default=str(DEFAULT_OUT))
+    p.add_argument("--no-utt-stats", action="store_true", help="Omit per-utterance edits/words from saved JSON")
     args = p.parse_args()
 
     whistle_root = Path(args.whistle_root)
@@ -209,10 +210,13 @@ def main() -> None:
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(
-        json.dumps({"models": summary_models, "paired_bootstrap": comparisons}, indent=2),
-        encoding="utf-8",
-    )
+    payload = {"models": summary_models, "paired_bootstrap": comparisons}
+    if not args.no_utt_stats:
+        payload["utterance_stats"] = {
+            m: {ds: raw[m][ds]["utt_stats"] for ds, _ in datasets}
+            for m, _ in models
+        }
+    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"\n[Suite 3 Paired Eval] Saved -> {out_path}", flush=True)
 
 

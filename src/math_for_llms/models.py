@@ -10,7 +10,7 @@ All peer-review bugs fixed:
    - `rs1_cq4` (SINGLE-STAGE Rudin-Shapiro D*H_128 — 1 WHT, 0 extra multiplies!)
    - `rand1_cq4` (SINGLE-STAGE random +-1 sign D_rand*H_128 control!)
    - `r2_cq4` (2-stage deterministic RHT D1*H*D2*H)
-   - `e8_4bit` / `e8_3bit` (calibrated exact Suite 1 betas: 3.315 and 1.791!)
+   - `e8_4bit` / `e8_3bit` (calibrated exact Suite 1 betas: 3.1708 and 1.7198!)
    - Per-tensor `quant_scope` ("all", "tok_emb_only", "attn_only") to isolate the
      exact DC-clipping contribution of tied embeddings vs attention!
 3. nGPT (`hyperspherical`, A6 fix): Fixed 8x SDPA temperature cancellation bug

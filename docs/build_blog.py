@@ -210,7 +210,7 @@ def main() -> None:
       <div class="kpi">
         <div class="label">Fixed-Rate E8 (Zero Overflow)</div>
         <div class="val" style="color:var(--purple)">10.17 / 15.71 dB</div>
-        <div class="sub">Beats fair 1D Lloyd-Max &amp; exact A2 at 2-, 3-, and 4-bit</div>
+        <div class="sub">Top weight SNR at 2/3/4-bit &amp; best 2/3-bit Whistle NLL</div>
       </div>
     </div>
 
@@ -222,7 +222,7 @@ def main() -> None:
         far stronger:
         <ul style="margin-top:10px; margin-bottom:0;">
           <li><strong>Retracted 4-lane Cayley gain:</strong> Our v1 4-lane Cayley mixer started with identical lane copies and zero skew/gate weights, keeping skew gradients identically <code>0.0</code> &mdash; bit-for-bit identical to a 1-lane <code>0.5&times;</code> branch scale. Once we broke symmetry properly, <strong>both Sinkhorn and Cayley 4-lane mixers hurt perplexity and throughput</strong> at 12.6M scale.</li>
-          <li><strong>Fixed A2 bit-budget overflow:</strong> Our v1 2-bit A2 codebook split a boundary shell and accepted 19 points (2.124 bpw) instead of 16. Using exact 16/64/256 nearest-codeword lookup, <strong>E8 cleanly beats both 1D Lloyd-Max and A2 at every bit-width</strong>.</li>
+          <li><strong>Fixed A2 bit-budget overflow:</strong> Our v1 2-bit A2 codebook split a boundary shell and accepted 19 points (2.124 bpw) instead of 16. Using exact 16/64/256 nearest-codeword lookup, <strong>E8 achieves the highest weight SNR at every bit-width and best Whistle NLL at 2- and 3-bit</strong>.</li>
           <li><strong>Corrected DC-clipping mechanism &amp; tested true single-stage <code>D&middot;H</code>:</strong> The plain-<code>H</code> CQ4 spike on <code>HadamardMLP</code> came from DC-component clipping in tied <code>tok_emb</code> (87.3% of the spike) and attention, not quantized Kronecker weights. We also verified <strong>single-stage <code>D&middot;H</code></strong> directly (1 WHT, 0 extra multiplies) alongside random-sign and 2-stage controls.</li>
           <li><strong>Added fair controls:</strong> Tuned AdamW (<code>QK-Norm + 1/&radic;(2L)</code>) dropped AdamW from <code>74.98 &rarr; 55.64 &plusmn; 3.21</code>; fixing our <code>nGPT</code> temperature/weight-norm bugs flipped <code>nGPT+AdamW</code> to a win (<strong>52.44 PPL</strong>); and Suite 3 now includes the exact 2,800-step <strong>AdamW+EMA continuation control</strong> + 10k cluster-bootstrap CIs.</li>
         </ul>
@@ -236,8 +236,8 @@ def main() -> None:
           Across <strong>43 controlled FP32 runs</strong> on WikiText-103 (8k BPE, 12.29M tokens / 1,500 steps, evaluated on the
           <strong>full 282,624-token validation split</strong>), tuning AdamW with standard GPT-2 <code>1/&radic;(2L)</code>
           residual scaling and QK-RMSNorm recovers nearly 20 PPL (<code>74.98 &rarr; 55.64 &plusmn; 3.21</code>).
-          Yet <strong>Hybrid Muon + QK-Norm</strong> still reaches <strong>43.52 &plusmn; 0.24 PPL</strong> (&minus;21.8%, 13&times; tighter
-          seed variance), and properly implemented <strong>nGPT</strong> beats every AdamW baseline at <strong>52.44 PPL</strong>.
+          Yet <strong>Hybrid Muon + QK-Norm</strong> still reaches <strong>43.52 &plusmn; 0.24 PPL</strong> (&minus;21.8% vs the best AdamW in our 3-LR sweep, 13&times; tighter
+          seed variance), and <strong>nGPT (core components: <code>&radic;d_k</code> temperature, per-step weight normalization, <code>wd=0</code>)</strong> reaches <strong>52.44 PPL</strong> (single seed, within 1 std of tuned AdamW's <code>55.64 &plusmn; 3.21</code>).
           Meanwhile, non-degenerate 4-lane Sinkhorn and Cayley mixers consistently underperform simple 1-lane residuals.
         </p>
       </div>
@@ -284,10 +284,10 @@ R1 = rs_signs[:, None] * H_128   # Guaranteed max DC Walsh coeff = 0.125 &lt; 0.
           With exact <code>16 / 64 / 256</code> nearest-codeword lookup for <code>A2</code> (zero shell overflow) and
           complete-shell theta-series bounds for <code>D4</code> and <code>E8</code>, evaluated across all <strong>54.9M</strong>
           Whistle PT-BR weights and the full <strong>385-clip FLEURS-val</strong> split (<code>val.jsonl</code>, weight-only FP32
-          activations), <strong>E8 beats fair asymmetric Uniform, 1D Lloyd-Max, A2, and D4 at every bit-width</strong>:
+          activations), <strong>E8 achieves the highest weight SNR at every bit-width (2/3/4-bit) and the lowest NLL at 2- and 3-bit</strong>:
           at 2-bit (<code>2.125 bpw</code>), E8 reaches <code>10.17 dB / 0.968 NLL</code> vs 1D Lloyd-Max <code>9.33 dB / 1.166</code>
           and exact A2 <code>9.36 dB / 1.429</code>; at 3-bit (<code>3.125 bpw</code>), <code>15.71 dB / 0.441</code> vs 1D Lloyd-Max
-          <code>14.63 dB / 0.461</code>.
+          <code>14.63 dB / 0.461</code>. (At 4-bit zero-shot Whistle NLL, D4 <code>0.39455</code> and asymmetric Uniform-INT4 <code>0.39699</code> slightly edge E8 <code>0.39718</code>, while E8 leads 4-bit weight SNR at <code>21.18 dB</code> and beats 1D Lloyd-Max on 100% of Micro-LMs.)
         </p>
         <p>
           <em>Practical caveats:</em> On weights already trained with plain-<code>H</code> CQ4 QAT, matched plain-<code>H</code> CQ4
@@ -308,9 +308,9 @@ R1 = rs_signs[:, None] * H_128   # Guaranteed max DC Walsh coeff = 0.125 &lt; 0.
         <h2>4. Suite 3: Whistle PT-BR Transfer &mdash; Hybrid Muon vs. Matched AdamW+EMA Control</h2>
         <p>
           Starting from our published 28.10 MiB <code>v5_soup</code> checkpoint (<code>val_loss = 0.3669</code>), we ran two
-          100% matched 2,800-step CQ W4A8 QAT continuations on <code>train_v4.jsonl</code> (same <code>seed=1337</code>,
+          2,800-step CQ W4A8 QAT continuations with matched data, schedule, EMA, and selection on <code>train_v4.jsonl</code> (same <code>seed=1337</code>,
           augmentations, cosine schedule, and <code>0.998/5</code> CPU EMA &mdash; both retaining <code>0.998^560 &approx; 32.6%</code>
-          <code>v5_soup</code> weight), then benchmarked all three <code>.cact</code> binaries back-to-back in a single native
+          <code>v5_soup</code> weight; note AdamW control used single untuned <code>lr=3.5e-5</code> and <code>betas=(0.9, 0.98)</code> vs <code>(0.9, 0.95)</code> in HybridMuon's AdamW subgroup), then benchmarked all three <code>.cact</code> binaries back-to-back in a single native
           <code>cactus.transcribe()</code> CPU run (RTF <code>0.049</code>, p50 <code>576 ms</code>) with 10,000-resample
           <strong>cluster-level paired bootstrap 95% CIs</strong> (clustering FLEURS by its 346 unique reference sentences).
         </p>
