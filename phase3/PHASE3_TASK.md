@@ -59,11 +59,12 @@ Discover and rigorously validate genuine small-model architectural breakthroughs
 - **Papers:** `Ouro` (`2510.25741`) / `Huginn` (`2502.05171`), `LOOM` (`2610.01153`), `InfiLoop` (`2610.11570`), `AdaLN-Zero` loop-step conditioning.
 - **Experiments:** `3b_emb_gain` + `3L`/`12L` dense controls, `LOOM` (`3L×2`, `3L×4`, `6L×2`), and `InfiLoop` streaming content-gated + temporal-decay loop residuals (exact train=decode, Holm-corrected, W4A8/RS1/E8 PTQ).
 
-### Gate 3B+ — Memory-KV Loops & Parallel Final Loop *(Conditional Follow-Up After 3B)*
-- **Papers:** `U-MoLT` / `MoLT-KV` (`arXiv:2611.34923`, `github.com/hustvl/MoLT` eager FP32 reference) + `Final-Loop Mixtures` (`arXiv:2612.04683`, Princeton).
-- **Trigger & Experiments (3 seeds, matched FLOPs & matched tokens):**
-  1. **`MoLT-KV` / `U-MoLT`:** Trigger if Gate 3B shows looping is viable or if passing **Memory KV** from `z^{r-1}` at strictly earlier positions (`j < t`) + U-shaped encoder-loop / 1-pass decoder overcomes standard residual-looping bottlenecks (note: headline `1.7×` token efficiency ≈ `~1.13×` FLOP efficiency — measure both honestly!).
-  2. **`Final-Loop Mixtures`:** Test the ~10-line parallel final loop (`h` and `h + δ(h)` mixed via a learned 2-way logit gate — 0 extra KV cache, faster batch-1 decode than +1 sequential loop) on top of the best 3B / baseline model, measuring both ID/OOD LM PPL and factual/reasoning stability.
+### Gate 3B+ — Memory-KV, `CLR`/`SRP` & Parallel Final Loop *(Follow-Up After 3B)*
+- **Papers:** `OmegaLoop` (`arXiv:2612.35519`: 2-line `CLR`, 3-line `SRP` Shift-Residual Parallel, FLOPs-aligned `SLT`), `U-MoLT` / `MoLT-KV` (`arXiv:2611.34923`, `hustvl/MoLT` eager FP32), `Final-Loop Mixtures` (`arXiv:2612.04683`), optional `inkling-selfspec` `KV Bridge` (Apache-2.0) for early-exit KV matching.
+- **Experiments (3 seeds, matched FLOPs & matched tokens, exact KV-cached sequential decode primary!):**
+  1. **`OmegaLoop` `CLR` vs `SRP`:** Compare 2-line bare `CLR` (`s_k = s_{k-1} + core(rms_norm(s_{k-1}))`) vs 3-line **`SRP`** (`s_hat_k[t] = learned_rmsnorm(bare_rms(h_in[t]) + bare_rms(s_{k-1}[t-1]))`, `s_k[t] = s_{k-1}[t] + core(s_hat_k)[t]`, verifying flat `<1%` decode latency `k=2→4` AND exact sequential KV parity per Gate 3A H1!). *(Use stratified `SLT` only if testing elastic multi-depth inference; note fixed-depth `CLR-loop2` beats `SLT` at matched FLOPs.)*
+  2. **`MoLT-KV` / `U-MoLT`:** Test passing Memory KV from `z^{r-1}` at `j < t` + U-shaped encoder-loop / 1-pass decoder (measuring both token efficiency and honest FLOP efficiency!).
+  3. **`Final-Loop Mixtures`:** Test the ~10-line parallel final loop (`h` and `h + δ(h)` mixed via learned 2-way logit gate, 0 extra KV cache) on top of the best 3B/3B+ arm.
 
 ### Gate 3C — Hybrid Long-Context Token Mixer
 - **Papers:** `ParaTTT` (`arXiv:2610.38255`, FP32 `naive_picard_parattt`), `Pleias Testo-3B` (`3:1` + `NoPE`), `Muse-Glimmer-30B` (`3:1 Local-RoPE + Global-NoPE` + Gated Attention), and **`arXiv:2612.20740` TTT Guardrail**.
@@ -88,11 +89,11 @@ Discover and rigorously validate genuine small-model architectural breakthroughs
 - Combine **ONLY** the statistically verified `PROMOTE` winners from Gates `3A–3E` (and `3B+` if run; `p < 0.05`, Holm-corrected) into one unified next-gen Micro-LM.
 - Run a 3-seed head-to-head against the locked `11_muon_qk_std` baseline across: `val_bpb`/`val_ppl`, MQAR long-range recall, OOD multi-step reasoning, multimodal-patch compatibility, W4A8/RS1-CQ4/E8-4bit PTQ, and CPU latency.
 
-### Gate 3G — Compression Frontier (`GSQ-RCO`, ~30–60 min)
-- **Papers:** `GSQ` (`arXiv:2604.18556`, `IST-DASLab/GSQ`) + `RCO` (`arXiv:2605.00649`).
-- **Experiments:** Test Gumbel-Softmax discrete scalar grid learning (`GSQ`, 100% compatible with plain group-wise scalar INT / GGUF / ONNX W4A8 kernels!) + exact-MiB Riemannian mixed-precision bit allocation (`RCO`, 2–3 bit average) against `W4A8` / `RS1-CQ4` / `E8-4bit` on:
-  1. The Gate 3F winning Micro-LM (`val_bpb`/`val_ppl` vs exact MiB budget).
-  2. Optionally `bemtevi v1.0`'s Stage 2 checkpoint (`46.1 MiB → ~28–35 MiB`?) on `val.jsonl` — directly unlocking ultra-compact `bemtevi v2` and `≤500M` edge LLMs!
+### Gate 3G — Compression Frontier (`GSQ-RCO` + Row-Scale Dynamic-KL PTQ, ~45–90 min)
+- **Papers:** `GSQ` (`arXiv:2604.18556`, `IST-DASLab/GSQ`) + `RCO` (`arXiv:2605.00649`) + **Row-Scale-Only Dynamic-KL PTQ** (`Right On Q` `2610.29378`, `CoreQ` `2602.05902`, `AYOT` `2608.01078`). *(⚠️ License guardrail: `lifeiteng/FTQ` is `AGPL-3.0-only` — NEVER vendor/link; clean-room math only!)*
+- **Experiments:**
+  1. **Zero-Byte Row-Scale-Only Dynamic-KL PTQ (~2–5 min FP32, 100% ONNX W4A8 compatible):** Freeze INT4/INT2 codes and tune ONLY per-row/per-group scales using candidate-wise Dynamic KL (top-64 union + tail bucket) + `CoreQ` mismatch-corrected Hessian on the Gate `3F` winner AND `bemtevi v1.0` (`val.jsonl`).
+  2. **Mixed-Precision 2–3 Bit Frontier (`GSQ` + `RCO` / KL-Knapsack):** Test Gumbel-Softmax discrete scalar grid learning (`GSQ`, plain group-wise INT / ONNX compatible!) + exact-MiB Riemannian / KL-sensitivity Knapsack bit allocation (`RCO`, 2–3 bit average) against `W4A8` / `RS1-CQ4` / `E8-4bit` on the Gate `3F` winner and `bemtevi v1.0` (`46.1 MiB → ~28–35 MiB`?).
 
 ### Gate 3H — Live Memory Pilot (`FWEM-Mini`, Optional Side-Gate / Phase 5 Kickoff, ~45–60 min)
 - **Papers:** `FWEM` (`arXiv:2612.27029`, Apache-2.0) + `MaxRL` (`arXiv:2602.02710`) + `2612.20740` guardrail.
