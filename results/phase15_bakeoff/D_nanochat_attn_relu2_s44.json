@@ -1,0 +1,66 @@
+{
+  "run_name": "D_nanochat_attn_relu2_s44",
+  "arm": "D_nanochat_attn_relu2",
+  "seed": 44,
+  "params": 12588684,
+  "steps": 1500,
+  "train_tokens": 12288000,
+  "val_tokens": 278528,
+  "wall_s": 1686.1,
+  "train_tok_s": 7288.0,
+  "final_val_loss": 3.81508,
+  "final_val_ppl": 45.38,
+  "quant_evals": {
+    "cq4": {
+      "val_loss": 3.8414,
+      "val_ppl": 46.591
+    },
+    "rs1_cq4": {
+      "val_loss": 3.84343,
+      "val_ppl": 46.685
+    },
+    "e8_4bit": {
+      "val_loss": 3.83689,
+      "val_ppl": 46.381
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.7245,
+    "mean_weight_kurtosis": 3.487,
+    "mean_weight_crest": 5.9991
+  },
+  "lambdas": {
+    "resid_lambdas": [
+      3.2512,
+      0.4052,
+      0.7713,
+      0.8446,
+      0.7885,
+      1.1375
+    ],
+    "x0_lambdas": [
+      2.2512,
+      0.9381,
+      0.4946,
+      0.3287,
+      0.1178,
+      -0.1354
+    ]
+  },
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "layer_pattern": "AAAAAA",
+    "mlp_mode": "relu2",
+    "use_resid_x0_lambdas": true,
+    "stu_filters": 24,
+    "stu_inner": 256
+  }
+}

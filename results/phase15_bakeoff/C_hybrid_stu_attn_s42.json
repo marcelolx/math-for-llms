@@ -1,0 +1,49 @@
+{
+  "run_name": "C_hybrid_stu_attn_s42",
+  "arm": "C_hybrid_stu_attn",
+  "seed": 42,
+  "params": 12511360,
+  "steps": 1500,
+  "train_tokens": 12288000,
+  "val_tokens": 278528,
+  "wall_s": 1592.2,
+  "train_tok_s": 7718.0,
+  "final_val_loss": 3.83861,
+  "final_val_ppl": 46.461,
+  "quant_evals": {
+    "cq4": {
+      "val_loss": 3.86845,
+      "val_ppl": 47.868
+    },
+    "rs1_cq4": {
+      "val_loss": 3.86794,
+      "val_ppl": 47.844
+    },
+    "e8_4bit": {
+      "val_loss": 3.862,
+      "val_ppl": 47.56
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.7276,
+    "mean_weight_kurtosis": 3.1769,
+    "mean_weight_crest": 5.4247
+  },
+  "lambdas": null,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "layer_pattern": "SSASSA",
+    "mlp_mode": "swiglu",
+    "use_resid_x0_lambdas": false,
+    "stu_filters": 24,
+    "stu_inner": 256
+  }
+}

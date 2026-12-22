@@ -1,0 +1,132 @@
+{
+  "run_name": "3a_block_attnres_s44",
+  "arm": "block_attnres",
+  "seed": 44,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "use_x0_resid": false,
+    "use_block_attnres": true,
+    "use_latent_feedback": false,
+    "feedback_drop_prob": 0.15,
+    "feedback_norm_match": false
+  },
+  "params": 12593280,
+  "params_m": 12.5933,
+  "active_params_m": 12.5933,
+  "non_emb_params": 9447552,
+  "steps": 1500,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "total_tokens": 12288000,
+  "unique_token_pool": 40000000,
+  "equiv_epochs": 0.307,
+  "unique_tpp_total": 3.176,
+  "unique_tpp_non_emb": 4.234,
+  "macs_per_tok": {
+    "blocks_fwd_macs": 10068480.0,
+    "lm_head_fwd_macs": 3145728.0,
+    "base_fwd_macs": 13214208.0,
+    "train_macs_per_tok": 39642624.0,
+    "infer_decode_macs_per_tok": 13214208.0,
+    "infer_prefill_macs_per_tok": 13214208.0
+  },
+  "total_train_gmacs": 487128.56,
+  "train_sec": 1224.5,
+  "train_tok_s": 10035.0,
+  "peak_vram_mib": 2436.0,
+  "val_loss": 3.76836,
+  "val_ppl": 43.309,
+  "val_bpb": 1.34426,
+  "val_tokens": 282624,
+  "val_bytes": 1143021,
+  "ptq": {
+    "none": {
+      "val_loss": 3.76836,
+      "val_ppl": 43.309,
+      "val_bpb": 1.34426,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8": {
+      "val_loss": 3.80304,
+      "val_ppl": 44.837,
+      "val_bpb": 1.35663,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4": {
+      "val_loss": 3.7943,
+      "val_ppl": 44.447,
+      "val_bpb": 1.35351,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit": {
+      "val_loss": 3.78839,
+      "val_ppl": 44.185,
+      "val_bpb": 1.3514,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    }
+  },
+  "fb_eval": {},
+  "arch_diag": {
+    "attnres_q_attn_norms": [
+      0.7588,
+      0.4304,
+      0.303,
+      0.3241,
+      0.2316
+    ],
+    "attnres_q_mlp_norms": [
+      2.8883,
+      1.027,
+      0.2912,
+      0.2977,
+      0.2981,
+      0.3377
+    ],
+    "attnres_q_final_norm": 0.3437
+  },
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "train_loss": 5.1901,
+      "val_loss": 4.44737,
+      "val_ppl": 85.402,
+      "val_bpb": 1.61596,
+      "sec": 407.0,
+      "tok_s": 10065.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_loss": 4.1935,
+      "val_loss": 3.91408,
+      "val_ppl": 50.103,
+      "val_bpb": 1.42219,
+      "sec": 813.8,
+      "tok_s": 10066.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_loss": 3.817,
+      "val_loss": 3.76836,
+      "val_ppl": 43.309,
+      "val_bpb": 1.34426,
+      "sec": 1224.5,
+      "tok_s": 10035.0
+    }
+  ]
+}

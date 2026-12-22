@@ -1,0 +1,66 @@
+{
+  "run_name": "G_hybrid_stu_swiglu_x0_s43",
+  "arm": "G_hybrid_stu_swiglu_x0",
+  "seed": 43,
+  "params": 12511372,
+  "steps": 1500,
+  "train_tokens": 12288000,
+  "val_tokens": 278528,
+  "wall_s": 1604.8,
+  "train_tok_s": 7657.0,
+  "final_val_loss": 3.80659,
+  "final_val_ppl": 44.997,
+  "quant_evals": {
+    "cq4": {
+      "val_loss": 3.83556,
+      "val_ppl": 46.32
+    },
+    "rs1_cq4": {
+      "val_loss": 3.83577,
+      "val_ppl": 46.329
+    },
+    "e8_4bit": {
+      "val_loss": 3.82965,
+      "val_ppl": 46.046
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.7276,
+    "mean_weight_kurtosis": 3.1838,
+    "mean_weight_crest": 5.8964
+  },
+  "lambdas": {
+    "resid_lambdas": [
+      2.8714,
+      1.2533,
+      0.6923,
+      1.1058,
+      0.6769,
+      0.2218
+    ],
+    "x0_lambdas": [
+      1.8714,
+      1.1624,
+      1.0126,
+      0.7563,
+      0.5812,
+      0.3199
+    ]
+  },
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "layer_pattern": "SSASSA",
+    "mlp_mode": "swiglu",
+    "use_resid_x0_lambdas": true,
+    "stu_filters": 24,
+    "stu_inner": 256
+  }
+}

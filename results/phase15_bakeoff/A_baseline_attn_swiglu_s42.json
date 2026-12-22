@@ -1,0 +1,49 @@
+{
+  "run_name": "A_baseline_attn_swiglu_s42",
+  "arm": "A_baseline_attn_swiglu",
+  "seed": 42,
+  "params": 12588672,
+  "steps": 1500,
+  "train_tokens": 12288000,
+  "val_tokens": 278528,
+  "wall_s": 868.0,
+  "train_tok_s": 14157.0,
+  "final_val_loss": 3.78156,
+  "final_val_ppl": 43.884,
+  "quant_evals": {
+    "cq4": {
+      "val_loss": 3.80889,
+      "val_ppl": 45.1
+    },
+    "rs1_cq4": {
+      "val_loss": 3.80956,
+      "val_ppl": 45.131
+    },
+    "e8_4bit": {
+      "val_loss": 3.80391,
+      "val_ppl": 44.876
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.7214,
+    "mean_weight_kurtosis": 3.282,
+    "mean_weight_crest": 5.2857
+  },
+  "lambdas": null,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "layer_pattern": "AAAAAA",
+    "mlp_mode": "swiglu",
+    "use_resid_x0_lambdas": false,
+    "stu_filters": 24,
+    "stu_inner": 256
+  }
+}

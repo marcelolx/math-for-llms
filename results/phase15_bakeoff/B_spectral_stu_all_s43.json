@@ -1,0 +1,49 @@
+{
+  "run_name": "B_spectral_stu_all_s43",
+  "arm": "B_spectral_stu_all",
+  "seed": 43,
+  "params": 12472704,
+  "steps": 1500,
+  "train_tokens": 12288000,
+  "val_tokens": 278528,
+  "wall_s": 1591.0,
+  "train_tok_s": 7723.0,
+  "final_val_loss": 4.03357,
+  "final_val_ppl": 56.462,
+  "quant_evals": {
+    "cq4": {
+      "val_loss": 4.06129,
+      "val_ppl": 58.049
+    },
+    "rs1_cq4": {
+      "val_loss": 4.06168,
+      "val_ppl": 58.072
+    },
+    "e8_4bit": {
+      "val_loss": 4.05855,
+      "val_ppl": 57.89
+    }
+  },
+  "weight_geometry": {
+    "mean_eff_rank_ratio": 0.735,
+    "mean_weight_kurtosis": 3.2116,
+    "mean_weight_crest": 5.7164
+  },
+  "lambdas": null,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "layer_pattern": "SSSSSS",
+    "mlp_mode": "swiglu",
+    "use_resid_x0_lambdas": false,
+    "stu_filters": 24,
+    "stu_inner": 256
+  }
+}

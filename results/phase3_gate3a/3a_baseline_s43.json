@@ -1,0 +1,114 @@
+{
+  "run_name": "3a_baseline_s43",
+  "arm": "baseline",
+  "seed": 43,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "use_x0_resid": false,
+    "use_block_attnres": false,
+    "use_latent_feedback": false,
+    "feedback_drop_prob": 0.15
+  },
+  "params": 12588672,
+  "params_m": 12.5887,
+  "active_params_m": 12.5887,
+  "non_emb_params": 9442944,
+  "steps": 1500,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "total_tokens": 12288000,
+  "unique_token_pool": 40000000,
+  "equiv_epochs": 0.307,
+  "unique_tpp_total": 3.177,
+  "unique_tpp_non_emb": 4.236,
+  "macs_per_tok": {
+    "blocks_fwd_macs": 10027008.0,
+    "lm_head_fwd_macs": 3145728.0,
+    "base_fwd_macs": 13172736.0,
+    "train_macs_per_tok": 39518208.0,
+    "infer_decode_macs_per_tok": 13172736.0,
+    "infer_prefill_macs_per_tok": 13172736.0
+  },
+  "total_train_gmacs": 485599.74,
+  "train_sec": 775.8,
+  "train_tok_s": 15840.0,
+  "peak_vram_mib": 1740.0,
+  "val_loss": 3.77576,
+  "val_ppl": 43.631,
+  "val_bpb": 1.3469,
+  "val_tokens": 282624,
+  "val_bytes": 1143021,
+  "ptq": {
+    "none": {
+      "val_loss": 3.77576,
+      "val_ppl": 43.631,
+      "val_bpb": 1.3469,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8": {
+      "val_loss": 3.81369,
+      "val_ppl": 45.317,
+      "val_bpb": 1.36043,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4": {
+      "val_loss": 3.80298,
+      "val_ppl": 44.835,
+      "val_bpb": 1.35661,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit": {
+      "val_loss": 3.79697,
+      "val_ppl": 44.566,
+      "val_bpb": 1.35446,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    }
+  },
+  "fb_eval": {},
+  "arch_diag": {},
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\phase3_gate3a\\ckpts\\3a_baseline_s43.pt",
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "train_loss": 5.2799,
+      "val_loss": 4.35824,
+      "val_ppl": 78.12,
+      "val_bpb": 1.58358,
+      "sec": 259.0,
+      "tok_s": 15814.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_loss": 4.159,
+      "val_loss": 3.90711,
+      "val_ppl": 49.755,
+      "val_bpb": 1.41966,
+      "sec": 516.3,
+      "tok_s": 15867.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_loss": 3.8188,
+      "val_loss": 3.77576,
+      "val_ppl": 43.631,
+      "val_bpb": 1.3469,
+      "sec": 775.8,
+      "tok_s": 15840.0
+    }
+  ]
+}
