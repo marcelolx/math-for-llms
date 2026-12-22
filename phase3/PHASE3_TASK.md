@@ -48,42 +48,54 @@ Discover and rigorously validate genuine small-model architectural breakthroughs
 
 ---
 
-## 3. Gate-by-Gate Plan (1 Fresh Session Per Gate)
+## 3. Gate-by-Gate Plan (1 Fresh Session Per Gate, `--keep-open`)
 
-### Gate 3A — Feedback & Depth Residuals (`HIGH #10`, `HIGH #19`, `HIGH #1`)
-- **Papers:** `Recirculation` (`arXiv:2608.17981`), `Latent Feedback` / `LoRM` (`arXiv:2611.20404`), `Block AttnRes` (`arXiv:2603.15031`), `nanochat` `x0_lambdas`/`resid_lambdas` control.
-- **Experiments:**
-  1. **3A.1 (10 min, ZERO retraining):** Hook 10-line norm-matched `Recirculation` onto a frozen `11_muon_qk_std` baseline checkpoint; sweep `(s, d, α ∈ [0.05, 0.25])` on full `val.bin`.
-  2. **3A.2 (3 seeds, equal-FLOP & equal-epoch):** 4-line trained `Latent Feedback` (`p=0.15`, `W ~ N(0, 0.02)`, `s[t-1] → x[t]`) over 2–4 epochs (ensure `U/N ≥ 100` unique TPP, or explicitly test crossover vs extra plain epochs!).
-  3. **3A.3 (3 seeds, iso-step & iso-FLOP):** `Block AttnRes` alone vs `nanochat` `x0/resid_lambdas` vs **`Latent Feedback + Block AttnRes`** (`LoRM/works/attnres_feedback` recipe) + W4A8/RS1-CQ4 PTQ.
-- **Pass criteria:** Statistically significant `val_bpb` / `val_ppl` win (`p < 0.05`, 3 seeds) at matched FLOPs or matched params without hurting W4A8 quantization.
+*(Paper references use canonical names + `arXiv` IDs; full entries live in `C:\Users\marce\projects\research-hub\RESEARCH_TRIAGE.md`. Utility guardrails across all gates: `zipsr-adamw` FP32 `chunked_linear_cross_entropy` / `fp32_master` 4-bit AdamW are available if VRAM tightens on large tables — skip `bf16` on GTX 1650; never SVD/low-rank `W_lm`; AudioCraft-style EMA grad-norm `Balancer` concept can replace manual multi-loss `λ` tuning if needed; `SpidR 2.0`/`DeFormer`/`Spatial-Omni` weights are `CC-BY-NC-4.0` — never use weights.)*
 
-### Gate 3B — Looped Depth Beyond `R=2` (`HIGH #9`, `HIGH #12`, `HIGH #13`, `MED #41`)
-- **Papers:** `Ouro` (`2510.25741`) / `Huginn` (`2502.05171`), `LOOM` (`2610.01153`), `InfiLoop` (`2610.11570`), `AdaLN-Zero` loop-step conditioning (`#41`).
-- **Experiments (iso-param `~12.6M` or iso-depth-core `3L×R` vs `6L×1`, 3 seeds):**
-  1. `R=1` baseline vs `R=2, 4, 6` using `LOOM` variance scaling + input re-injection + Looping Residual (+ optional `AdaLN-Zero` step conditioning).
-  2. Swap additive loop residuals for **`InfiLoop`** constant-memory content-gated + temporal-decay attention residuals; check whether `R=4, 6, 8` avoids "latent overthinking" and retains W4A8/RS1-CQ4 stability.
-  3. Measure both **iso-param** and **iso-FLOP** `val_bpb` + inference latency overhead.
+### Gate 3A — Feedback & Depth Residuals (**DONE** — Audited `PASS WITH CAVEATS`)
+- `Recirculation` (`2608.17981`), `Latent Feedback` (`2611.20404`), `Block AttnRes` (`2603.15031`), `FB+AttnRes` → **DROP / DROP**; `nanochat x0_resid` → **CONDITIONAL** (confirmed real vs 1-scalar `emb_gain` in 3B.0). See `GATE3A_REPORT.md` & `REVIEW.md`.
 
-### Gate 3C — Hybrid Long-Context Token Mixer (`HIGH #15`, `MED #23`)
-- **Papers:** `ParaTTT` (`2610.38255`, FP32 plain-PyTorch reference `naive_picard_parattt`), `Pleias Testo-3B` (`3:1` recurrent + `NoPE` Gated Attention).
+### Gate 3B — Looped Depth Beyond `R=2` (**IN PROGRESS**)
+- **Papers:** `Ouro` (`2510.25741`) / `Huginn` (`2502.05171`), `LOOM` (`2610.01153`), `InfiLoop` (`2610.11570`), `AdaLN-Zero` loop-step conditioning.
+- **Experiments:** `3b_emb_gain` + `3L`/`12L` dense controls, `LOOM` (`3L×2`, `3L×4`, `6L×2`), and `InfiLoop` streaming content-gated + temporal-decay loop residuals (exact train=decode, Holm-corrected, W4A8/RS1/E8 PTQ).
+
+### Gate 3B+ — Memory-KV Loops & Parallel Final Loop *(Conditional Follow-Up After 3B)*
+- **Papers:** `U-MoLT` / `MoLT-KV` (`arXiv:2611.34923`, `github.com/hustvl/MoLT` eager FP32 reference) + `Final-Loop Mixtures` (`arXiv:2612.04683`, Princeton).
+- **Trigger & Experiments (3 seeds, matched FLOPs & matched tokens):**
+  1. **`MoLT-KV` / `U-MoLT`:** Trigger if Gate 3B shows looping is viable or if passing **Memory KV** from `z^{r-1}` at strictly earlier positions (`j < t`) + U-shaped encoder-loop / 1-pass decoder overcomes standard residual-looping bottlenecks (note: headline `1.7×` token efficiency ≈ `~1.13×` FLOP efficiency — measure both honestly!).
+  2. **`Final-Loop Mixtures`:** Test the ~10-line parallel final loop (`h` and `h + δ(h)` mixed via a learned 2-way logit gate — 0 extra KV cache, faster batch-1 decode than +1 sequential loop) on top of the best 3B / baseline model, measuring both ID/OOD LM PPL and factual/reasoning stability.
+
+### Gate 3C — Hybrid Long-Context Token Mixer
+- **Papers:** `ParaTTT` (`arXiv:2610.38255`, FP32 `naive_picard_parattt`), `Pleias Testo-3B` (`3:1` + `NoPE`), `Muse-Glimmer-30B` (`3:1 Local-RoPE + Global-NoPE` + Gated Attention), and **`arXiv:2612.20740` TTT Guardrail**.
 - **Experiments (3 seeds):**
-  1. Implement clean FP32 `ParaTTT (N=2)` Picard refinement layer and benchmark GTX 1650 step speed & VRAM first!
-  2. Compare: (a) Full RoPE Attention baseline, (b) Pure `ParaTTT (N=2)`, (c) **`3:1 ParaTTT + NoPE Gated Attention`** (+ Q/K/V RMSNorm + optional SWA).
-  3. Score on **BOTH** `val_bpb`/`val_ppl` **AND** a clean synthetic **multi-query associative recall (MQAR) / needle-in-haystack** benchmark (`seq_len=256 → 1024` extrapolation!) where `NoPE` + fixed-size `ParaTTT` state shines.
+  1. Implement clean FP32 `ParaTTT (N=2)` Picard refinement layer as a **dedicated** fast-weight module (never retrofit onto pretrained `mlp.down_proj` per `2612.20740`) and benchmark GTX 1650 speed & VRAM first!
+  2. Compare: (a) Full RoPE Attention baseline, (b) `3:1 Local-RoPE + Global-NoPE` Gated Attention control (`Muse-Glimmer` layout), (c) Pure `ParaTTT (N=2)`, (d) **`3:1 ParaTTT + NoPE Gated Attention`** (+ Q/K/V RMSNorm + optional SWA).
+  3. Score on **BOTH** `val_bpb`/`val_ppl` **AND** a synthetic **multi-query associative recall (MQAR) / needle-in-haystack** benchmark (`seq_len=256 → 1024` extrapolation), AND **mandatory `TTT-On − TTT-Off` delta on the exact same checkpoint** (proving fast weights actively contribute!).
 
-### Gate 3D — External Conditional Memory (`HIGH #11`, `MED #22`)
-- **Papers:** `DeepSeek Engram` (`2601.07372`), `HashTrace` (`4× rows × ¼× width` sizing).
+### Gate 3D — External Conditional Memory (`Engram`)
+- **Papers:** `DeepSeek Engram` (`arXiv:2601.07372`), `HashTrace` (`4× rows × ¼× width` sizing).
 - **Experiments (3 seeds):**
   1. Add deterministic $O(1)$ hashed 2/3/4-gram `Engram` tables + gated residual into layers 1–2.
   2. Verify `HashTrace` sizing ablation (`more rows × narrower dim` vs `fewer rows × wider dim` at iso-table-bytes) and measure **iso-active-param `val_bpb`**, **rare-token NLL**, and **CPU host-RAM lookup overhead**.
 
-### Gate 3E — Latent Reasoning & Geometric Structure (`HIGH #8`, `HIGH #16`, `HIGH #3/#4`, `MED #34`)
-- **Papers:** `StepJEPA` (`2611.40377` + `SIGReg` `2603.19312` + `SADL` `2611.21596` + `#34` fixed-target guardrail), `STRAT` (`2609.32927` — **clean-room PyTorch from paper math ONLY, zero GPL code!**).
+### Gate 3E — Latent Reasoning & Geometric Structure
+- **Papers:** `StepJEPA` (`arXiv:2611.40377`) + `SIGReg` (`2603.19312`) / `SADL` (`2611.21596`) + **`ReJEPA` (`arXiv:2611.31910`)** + `STRAT` (`arXiv:2609.32927` — **clean-room PyTorch from paper math ONLY, zero GPL code!**) + `2612.26987` / `predictive-representations` guardrails.
 - **Experiments (3 seeds — dedicated OOD reasoning benchmarks, NOT WikiText PPL alone!):**
-  1. **3E.1 (`StepJEPA`):** Build a clean synthetic multi-step reasoning benchmark (ProntoQA-style proofs + 3–6 step arithmetic tested OOD at 8–10 steps). Train `~12–19M` scratch models comparing: Explicit CoT vs `StepJEPA (K=2, 4)` with **`SIGReg` alone vs `SIGReg + SADL`** (testing the `#3` reproducibility caveat honestly!) + adaptive halting head.
-  2. **3E.2 (`STRAT`):** Clean-room ~15-line learned-type orthogonal `Data`/`Type` split tested on (a) synthetic arithmetic/logic OOD generalization vs plain Transformer, and (b) alternating-layer hybrid on WikiText `val_bpb` (checking whether content-lookup degrades).
+  1. **3E.1 (`StepJEPA` + `ReJEPA`):** Build a clean synthetic multi-step reasoning benchmark (ProntoQA-style proofs + 3–6 step arithmetic tested OOD at 8–10 steps). Train `~12–19M` scratch models comparing: Explicit CoT vs `StepJEPA (K=2, 4)` with **`SIGReg` alone vs `SIGReg + SADL`** AND **1-line `ReJEPA` overflow-safe `log-cosh` (`(e.abs() + F.softplus(-2.0 * e.abs()) - math.log(2.0)).mean()`) vs MSE** + adaptive halting head. Never rank JEPA encoders by self-prediction loss alone — always score by downstream OOD task accuracy & frozen probe!
+  2. **3E.2 (`STRAT`):** Clean-room ~15-line learned-type orthogonal `Data`/`Type` split tested on (a) synthetic arithmetic/logic OOD generalization vs plain Transformer, and (b) alternating-layer hybrid on WikiText `val_bpb`.
 
 ### Gate 3F — Composition Bake-Off (Winner-Takes-All)
-- Combine **ONLY** the statistically verified `PROMOTE` winners from Gates 3A–3E (`p < 0.05` across 3 seeds) into one unified next-gen Micro-LM.
-- Run a 3-seed head-to-head against the locked `11_muon_qk_std` baseline across: `val_bpb`/`val_ppl`, MQAR long-range recall, OOD multi-step reasoning, W4A8/RS1-CQ4/E8-4bit PTQ, and CPU latency — producing the final Phase 4 (`bemtevi v2`) & Phase 5 (`≤500M` General/Code/Multimodal LLM) architectural blueprint!
+- Combine **ONLY** the statistically verified `PROMOTE` winners from Gates `3A–3E` (and `3B+` if run; `p < 0.05`, Holm-corrected) into one unified next-gen Micro-LM.
+- Run a 3-seed head-to-head against the locked `11_muon_qk_std` baseline across: `val_bpb`/`val_ppl`, MQAR long-range recall, OOD multi-step reasoning, multimodal-patch compatibility, W4A8/RS1-CQ4/E8-4bit PTQ, and CPU latency.
+
+### Gate 3G — Compression Frontier (`GSQ-RCO`, ~30–60 min)
+- **Papers:** `GSQ` (`arXiv:2604.18556`, `IST-DASLab/GSQ`) + `RCO` (`arXiv:2605.00649`).
+- **Experiments:** Test Gumbel-Softmax discrete scalar grid learning (`GSQ`, 100% compatible with plain group-wise scalar INT / GGUF / ONNX W4A8 kernels!) + exact-MiB Riemannian mixed-precision bit allocation (`RCO`, 2–3 bit average) against `W4A8` / `RS1-CQ4` / `E8-4bit` on:
+  1. The Gate 3F winning Micro-LM (`val_bpb`/`val_ppl` vs exact MiB budget).
+  2. Optionally `bemtevi v1.0`'s Stage 2 checkpoint (`46.1 MiB → ~28–35 MiB`?) on `val.jsonl` — directly unlocking ultra-compact `bemtevi v2` and `≤500M` edge LLMs!
+
+### Gate 3H — Live Memory Pilot (`FWEM-Mini`, Optional Side-Gate / Phase 5 Kickoff, ~45–60 min)
+- **Papers:** `FWEM` (`arXiv:2612.27029`, Apache-2.0) + `MaxRL` (`arXiv:2602.02710`) + `2612.20740` guardrail.
+- **Scope (explicitly decoupled from Phase 4 `bemtevi v2`):**
+  1. Pilot MIT's blank external 2-layer MLP fast-weight store (`d=384, 512 neurons ≈ 1.5 MiB`, trained with `Muon`, zero test-time gradients) with **mandatory `Mem-On − Mem-Off` evaluation** on multi-chunk gist + verbatim-ID recall.
+  2. Test our 3 upgrade hypotheses cleanly: (a) sparse/forget-gated store (`W ← α·W + dW`), (b) `MaxRL` (`adv = (r - mean)/(mean + eps)`, nonnegative `r`) for `<memory>` read-gate RL, and (c) pairing with `Engram` for verbatim IDs.
