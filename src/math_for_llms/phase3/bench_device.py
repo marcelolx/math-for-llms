@@ -28,7 +28,8 @@ def bench_config(dev: torch.device, batch: int, accum: int, n_steps: int = 15) -
     for _ in range(3):
         opt.zero_grad()
         for _ in range(accum):
-            _, loss = m(x, y)
+            logits = m(x)
+            loss = torch.nn.functional.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1))
             (loss / accum).backward()
         opt.step()
     sync_device(dev)
@@ -37,7 +38,8 @@ def bench_config(dev: torch.device, batch: int, accum: int, n_steps: int = 15) -
     for _ in range(n_steps):
         opt.zero_grad()
         for _ in range(accum):
-            _, loss = m(x, y)
+            logits = m(x)
+            loss = torch.nn.functional.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1))
             (loss / accum).backward()
         opt.step()
     sync_device(dev)
