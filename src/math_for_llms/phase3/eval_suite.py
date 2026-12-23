@@ -38,18 +38,29 @@ def resolve_data_dir(user_dir: str | None = None) -> Path:
 
 
 def setup_cuda_guardrail(fraction: float = 0.78) -> torch.device:
-    """Enforce strict <3.2 GB VRAM ceiling on 4 GB GTX 1650 to prevent WDDM spill."""
+    """Enforce strict <3.2 GB VRAM ceiling on 4 GB GTX 1650; auto-select MPS on Apple Silicon."""
     if torch.cuda.is_available():
         torch.cuda.set_per_process_memory_fraction(fraction, device=0)
         torch.cuda.reset_peak_memory_stats(0)
         return torch.device("cuda:0")
+    if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return torch.device("mps")
     return torch.device("cpu")
 
 
+def sync_device(device: torch.device) -> None:
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    elif device.type == "mps" and hasattr(torch, "mps"):
+        torch.mps.synchronize()
+
+
 def get_peak_vram_mib(device: torch.device) -> float:
-    if device.type != "cuda":
-        return 0.0
-    return round(torch.cuda.max_memory_reserved(device) / (1024.0 * 1024.0), 1)
+    if device.type == "cuda":
+        return round(torch.cuda.max_memory_reserved(device) / (1024.0 * 1024.0), 1)
+    if device.type == "mps" and hasattr(torch, "mps") and hasattr(torch.mps, "driver_allocated_memory"):
+        return round(torch.mps.driver_allocated_memory() / (1024.0 * 1024.0), 1)
+    return 0.0
 
 
 def load_val_byte_table(data_dir: Path) -> np.ndarray:
