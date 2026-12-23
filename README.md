@@ -3,9 +3,10 @@
 **Peer-reviewed, fully reproducible empirical study of optimization, quantization geometry, residual-stream mixers, and hyperspherical normalization for small LLMs and on-device ASR (`whistle-ptbr`).**
 
 - **Interactive Blog & Charts:** [marcelolx.github.io/math-for-llms](https://marcelolx.github.io/math-for-llms/)
-- **Full Technical Report:** [REPORT.md](REPORT.md)
+- **Full Technical Report (Suites 1–3):** [REPORT.md](REPORT.md)
+- **Phase 3 Audited Gate Reports:** [Gate 3A](phase3/GATE3A_REPORT.md) · [Gate 3B](phase3/GATE3B_REPORT.md) · [Gate 3B+](phase3/GATE3B_PLUS_REPORT.md) · [results.tsv](phase3/results.tsv)
 - **Thematic Audit & Prior Art:** [00-formal-math-audit.md](00-formal-math-audit.md)
-- **On-Device ASR Model (`whistle-ptbr` v6):** [marcelolx/whistle-ptbr](https://huggingface.co/marcelolx/whistle-ptbr)
+- **On-Device PT-BR ASR Models:** [Bem-te-vi 81M (`marcelolx/bemtevi`)](https://huggingface.co/marcelolx/bemtevi) · [Whistle PT-BR v7/v10 (`marcelolx/whistle-ptbr`)](https://huggingface.co/marcelolx/whistle-ptbr)
 
 ---
 
@@ -31,6 +32,19 @@ All experiments run deterministically on a single **NVIDIA GTX 1650 (4 GB VRAM)*
 5. **Honest negative & revised findings:**
    - **True symmetry-broken 4-lane mHC (Sinkhorn & Cayley $SO(4)$) hurts at 12.6M scale** (`84.89 ± 3.73` and `114.56 ± 42.66` under AdamW vs `64.21 ± 1.95` 1-lane `0.5×`; `44.54` and `45.03` under Muon vs `43.52` 1-lane, ~35% slower).
    - **Fixed `nGPT` (core components: `√d_k` temperature, per-step weight normalization, `wd=0`)** reached **`52.44 PPL`** under AdamW (single seed; within 1 std of tuned AdamW `55.64 ± 3.21`, whose best seed hit `53.35`).
+
+---
+
+## Phase 3 — Small-LLM Breakthrough Ladder (In Progress, Gates 3A–3B+ Complete & Audited)
+
+Starting from our locked `12.59M` Hybrid Muon + QK-Norm baseline (`43.565 ± 0.092 PPL`, `1.34636 BPB`, `W4A8 45.203`), every Phase 3 gate executes in a fresh clean-refresh session across **3 seeds (`42, 43, 44`)**, Holm-Bonferroni family correction, zero-shot `W4A8`/`RS1-CQ4`/`E8-4bit` PTQ, and an independent read-only CPU audit with empirical GPU verification:
+
+- **Gate 3A ([Report](phase3/GATE3A_REPORT.md)):** `Recirculation`, `Latent Feedback`, `Block AttnRes`, and `FB+AttnRes` all **DROPPED** (null or lose iso-FLOP / 1× sequential decode). `nanochat x0_resid` (`+12` params, `43.438 ± 0.054`) remains weak `CONDITIONAL`.
+- **Gate 3B ([Report](phase3/GATE3B_REPORT.md)):** `emb_gain` (`43.567`, `p = 0.947`) cleanly refuted Gate 3A's embedding-gain hypothesis; `InfiLoop` (`2610.11570`) **DROPPED** without deep supervision; `LOOM + AdaLN-Zero` (`6L×2 = 42.020`, `p_holm = 0.0236` iso-token) loses `-4.93 PPL` to iso-train-FLOP `6L` dense (`36.852`) at ~1 TPP.
+- **Gate 3B+ ([Report](phase3/GATE3B_PLUS_REPORT.md)):**
+  - **`R=1` Folded Per-Layer Affine+Gate — `PROMOTE (low-risk default)` for ≤500M LLMs:** Minimal `direct_ag` (`+13.8k` params, no MLP) reaches **`43.355 ± 0.069 PPL`** (`-0.210`, `p = 0.0053`, Family-A Holm `0.0475`); `adaln_r1` reaches **`43.256 ± 0.186`** and persists at 2,642 steps (`36.530` vs `36.852`, `-0.87%`). Algebraic weight folding achieves **`1.00×` decode latency** (`8.01 ms` GPU / `6.70 ms` CPU, `+31.5 KB` FP16 biases, `44.862` W4A8).
+  - **High-TPP Stress Test (`d=160, 4L`, 41–62 non-emb TPP):** Data saturation shrinks `LOOM 4L×2+AdaLN` (`44.136`) and flat-latency batched `OmegaLoop SRP` (`44.225`, `3,520 tok/s` at `B=32`) to `+0.20 / +0.29 PPL` behind iso-train-FLOP dense (`43.934`), leaving both weak `CONDITIONAL` (W4A8 diff NS `p_holm = 0.273`). `OmegaLoop CLR`, `U-MoLT / MoLT-KV`, and `Final-Loop Mixtures` (`+17.7%` FLOPs) are **DROPPED**.
+- **Next Gates:** `3C` (`ParaTTT` + `3:1 NoPE` + MQAR) → `3D` (`Engram`) → `3E` (`StepJEPA` + `STRAT`) → `3F` (Composition) → `3G` (`GSQ-RCO` + Dynamic-KL PTQ) → `3H` (`FWEM-Mini`).
 
 ---
 

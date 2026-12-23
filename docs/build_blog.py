@@ -24,7 +24,15 @@ def main() -> None:
     s3_v7 = json.loads((RESULTS_DIR / "suite3_v7_paired_bootstrap.json").read_text(encoding="utf-8"))
     s3_models = dict(s3["models"])
     s3_models["v7_muon_full"] = s3_v7["models"]["v7_muon_full"]
-    payload = json.dumps({"suite1": s1, "suite2": s2["families"], "suite3": {"models": s3_models}})
+    g3a = json.loads((RESULTS_DIR / "phase3_gate3a" / "summary_gate3a.json").read_text(encoding="utf-8"))
+    g3b = json.loads((RESULTS_DIR / "phase3_gate3b" / "summary_gate3b.json").read_text(encoding="utf-8"))
+    g3bp = json.loads((RESULTS_DIR / "phase3_gate3b_plus" / "summary_gate3b_plus.json").read_text(encoding="utf-8"))
+    payload = json.dumps({
+        "suite1": s1,
+        "suite2": s2["families"],
+        "suite3": {"models": s3_models},
+        "phase3": {"g3a": g3a, "g3b": g3b["arms"], "g3bp": g3bp["arms"]},
+    })
 
     html = f"""<!doctype html>
 <html lang="en">
@@ -513,9 +521,10 @@ def main() -> None:
         <a href="#index">Findings index</a>
         <a href="#audit">Peer-review audit</a>
         <a href="#suite3">Whistle ASR</a>
+        <a href="#phase3">Phase 3 ladder</a>
         <a href="https://github.com/marcelolx/math-for-llms/blob/main/REPORT.md">Full report</a>
         <a href="https://github.com/marcelolx/math-for-llms">GitHub</a>
-        <a href="https://huggingface.co/marcelolx/whistle-ptbr">Whistle PT-BR</a>
+        <a href="https://huggingface.co/marcelolx/bemtevi">Bem-te-vi ASR</a>
       </nav>
     </div>
   </header>
@@ -535,6 +544,7 @@ def main() -> None:
         <span><strong>Suite 1:</strong> 54.9M weights &middot; 385 FLEURS-val clips</span>
         <span><strong>Suite 2:</strong> 43 Micro-LM runs &middot; 282k full val split</span>
         <span><strong>Suite 3:</strong> 2,418 native Cactus CPU clips &middot; 10k cluster bootstrap</span>
+        <span><strong>Phase 3 (3A&ndash;3B+):</strong> 100+ audited Micro-LM runs &middot; 3 seeds + Holm-Bonferroni</span>
       </div>
     </section>
 
@@ -542,7 +552,7 @@ def main() -> None:
       <div class="controls">
         <input id="searchInput" class="search-input" type="search" placeholder="Filter findings (press / to focus, Esc to clear)..." aria-label="Filter findings" />
         <div class="filter-group" role="group" aria-label="Filter by outcome">
-          <button class="filter-btn" data-filter="all" aria-pressed="true">All (6)</button>
+          <button class="filter-btn" data-filter="all" aria-pressed="true">All (9)</button>
           <button class="filter-btn" data-filter="verified" aria-pressed="false">Verified</button>
           <button class="filter-btn" data-filter="nuanced" aria-pressed="false">Nuanced</button>
           <button class="filter-btn" data-filter="negative" aria-pressed="false">Negative</button>
@@ -648,6 +658,62 @@ def main() -> None:
             <span class="status-note">Retracted v1 degenerate 4-lane claim (n=3 seeds)</span>
           </div>
         </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 07 &middot; PHASE 3 GATE 3B+ &middot; ZERO-MAC DEPTH REBALANCING</div>
+            <h3 class="row-title"><a href="#phase3">R=1 folded per-layer affine+gate improves dense LMs at 1.00&times; decode latency</a></h3>
+            <p class="row-summary">
+              Adding zero-init per-layer <code>(shift, scale, gate)</code> (<code>+13.8k</code> params, no MLP) cuts
+              <code>&minus;0.210 PPL</code> across 3 seeds (<code>43.565 &rarr; 43.355</code>, <code>p = 0.0053</code>,
+              Family-A Holm <code>0.0475</code>), while <code>adaln_r1</code> reaches <code>43.256</code> and persists at
+              2,642 steps (<code>36.530</code> vs <code>36.852</code>, <code>&minus;0.87%</code>). Algebraic weight folding
+              absorbs all ops into norm scales, output rows, and <code>+31.5 KB</code> FP16 biases for exact
+              <strong>1.00&times; GPU/CPU latency</strong> (<code>8.01 ms</code> / <code>6.70 ms</code>).
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Promoted &middot; Target A</span>
+            <span class="status-note">&minus;0.21 to &minus;0.31 PPL &middot; 0 extra MACs &middot; 1.00&times; lat</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="nuanced">
+          <div>
+            <div class="row-id">FINDING 08 &middot; PHASE 3 GATES 3B &amp; 3B+ &middot; LOOPED DEPTH &amp; HIGH-TPP</div>
+            <h3 class="row-title"><a href="#phase3">Looped transformers (LOOM+AdaLN, SRP) lose iso-train-FLOP at ~1 TPP and nearly close the gap at 41&ndash;62 TPP</a></h3>
+            <p class="row-summary">
+              At ~1 TPP, <code>LOOM 6L&times;2+AdaLN</code> wins iso-token by <code>&minus;1.55 PPL</code>
+              (<code>p_holm = 0.0236</code>) yet loses <code>+4.93 PPL</code> to iso-train-FLOP 6L dense
+              (<code>36.852</code>). In our High-TPP stress test (<code>d=160, 4L</code>, 41&ndash;62 non-emb TPP),
+              <code>LOOM 4L&times;2+AdaLN</code> (<code>44.136</code>) and batched-decode <code>OmegaLoop SRP</code>
+              (<code>44.225</code>, flat <code>3,520 tok/s</code> at <code>B=32</code>) shrink the gap to
+              <code>+0.20 / +0.29 PPL</code> vs iso-FLOP dense (<code>43.934</code>) while still losing 3/3 FP32.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-nuanced">Conditional &middot; High-TPP only</span>
+            <span class="status-note">Gap shrinks +4.93 &rarr; +0.20 PPL at 41&ndash;62 ne-TPP</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="negative">
+          <div>
+            <div class="row-id">FINDING 09 &middot; PHASE 3 GATES 3A&ndash;3B+ &middot; FEEDBACK, ATTNRES, U-MOLT &amp; FLM</div>
+            <h3 class="row-title"><a href="#phase3">Recirculation, Latent Feedback, Block AttnRes, InfiLoop, CLR, U-MoLT &amp; FLM fail matched-FLOP controls</a></h3>
+            <p class="row-summary">
+              Across 100+ independently audited runs, feedback/AttnRes arms fail iso-FLOP or lose pass-2 gains under
+              1&times; sequential decode; <code>InfiLoop</code> degrades <code>+3.05 PPL</code> without deep supervision;
+              <code>CLR</code> (<code>43.181</code>) and <code>U-MoLT</code> (<code>43.466</code>) lose <code>+4.74&ndash;5.02</code>
+              to iso-FLOP 6L (<code>38.445</code>); and <code>Final-Loop Mixtures</code> only ties sequential <code>R=3</code>
+              (<code>45.513</code> vs <code>45.430</code>) while paying <code>+17.7%</code> extra FLOPs (2&times; <code>lm_head</code>).
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-negative">Negative &middot; Dropped</span>
+            <span class="status-note">Audited across Gates 3A, 3B, 3B+ (n=3 seeds)</span>
+          </div>
+        </li>
       </ol>
       <p id="noResults" style="display:none; color:var(--muted); margin-top:16px;">No findings match that filter. Press <code>Esc</code> or click <em>All</em> to reset.</p>
     </section>
@@ -661,7 +727,8 @@ def main() -> None:
           <li><a href="#dc">2. Rudin-Shapiro D&middot;H</a></li>
           <li><a href="#suite1">3. Fixed-rate lattices</a></li>
           <li><a href="#suite3">4. Whistle PT-BR ASR</a></li>
-          <li><a href="#prior-art">5. Prior art &amp; code</a></li>
+          <li><a href="#phase3">5. Phase 3: Depth &amp; Looping</a></li>
+          <li><a href="#prior-art">6. Prior art &amp; code</a></li>
         </ul>
       </aside>
 
@@ -862,8 +929,125 @@ R1 = rs_signs[:, None] * H_128        # w_rot = w_group @ R1 == WHT(w_group * rs
           </div>
         </section>
 
+        <section id="phase3">
+          <h2>5. Phase 3 (Part I: Gates 3A, 3B &amp; 3B+): Feedback, depth residuals &amp; looped transformers</h2>
+          <p class="lead-serif">
+            Building on our locked <code>12.59M</code> Hybrid Muon + QK-Norm baseline (<code>43.565 &plusmn; 0.092 PPL</code>,
+            <code>1.34636 BPB</code> on the exact <code>282,624</code>-token / <code>1,143,021</code>-byte <code>val.bin</code>),
+            we ran three clean-refresh gates (<code>3A</code>, <code>3B</code>, <code>3B+</code>; <strong>100+ FP32 runs</strong> on
+            GTX 1650, every gate subjected to an independent read-only CPU audit with all bug/control claims verified empirically on
+            GPU) to separate genuine small-model breakthroughs from compute- or evaluation-confounded illusions.
+          </p>
+          <p>
+            <strong>Key promotion &mdash; <code>R=1</code> Folded Per-Layer Affine+Gate:</strong> First spotted via a Gate 3B
+            audit control and confirmed across 3 seeds in Gate 3B+, minimal zero-init per-layer <code>(shift, scale, gate)</code>
+            (<code>3bp_dense_6L_direct_ag</code>, <code>+13.8k</code> params, no MLP) improves dense LMs to
+            <strong>43.355 &plusmn; 0.069 PPL</strong> (<code>&minus;0.210</code>, <code>p = 0.0053</code>, Family-A Holm
+            <code>0.0475</code>), while <code>3bp_dense_6L_adaln</code> reaches <strong>43.256 &plusmn; 0.186</strong> and retains
+            its full <code>&minus;0.87%</code> gain at 2,642 steps (<code>36.530</code> vs <code>36.852</code> on <code>s42</code>).
+            Algebraic weight folding absorbs scales into <code>RMSNorm</code>, gates into output projections, and shifts into
+            <code>+16,128</code> unquantized FP biases (<code>31.5 KB</code> FP16), achieving exact <strong>1.00&times; decode
+            latency</strong> (<code>8.01 ms</code> GPU / <code>6.70 ms</code> CPU) and <code>44.862</code> 3-seed W4A8 PPL.
+          </p>
+          <p>
+            <strong>Where looped depth actually lives (Low-TPP vs. High-TPP):</strong> At ~1 TPP (<code>12.29M</code> tokens),
+            <code>LOOM 6L&times;2+AdaLN</code> (<code>42.020</code>, <code>&minus;1.55</code> iso-token, <code>p_holm = 0.0236</code>),
+            <code>OmegaLoop CLR</code> (<code>43.181</code>), unshifted-<code>k=1</code> <code>OmegaLoop SRP</code> (<code>43.830</code>),
+            and <code>U-MoLT / MoLT-KV</code> (<code>43.466</code>) are all decisively beaten by simply training plain 6L dense for the
+            exact same training FLOPs (<code>38.445</code> at 2,261 st / <code>36.852</code> at 2,642 st). Pushing to a
+            <strong>High-TPP stress test</strong> (<code>d=160, 4L</code>, <code>41&ndash;62</code> non-emb TPP) narrows the FP32
+            deficit from <code>+4.93</code> down to <code>+0.202</code> (<code>LOOM 4L&times;2+AdaLN</code> <code>44.136</code> vs
+            iso-FLOP dense <code>43.934</code>) and <code>+0.291</code> (<code>SRP 1+2&times;3+1</code> <code>44.225</code>, flat
+            batched GPU throughput <code>3,520 tok/s</code> even at <code>B=32</code>) &mdash; proving looping is strictly a
+            data-saturated / disk-byte-capped regime rather than a training-compute win.
+          </p>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 5.</strong> Phase 3 (Gates 3A&ndash;3B+) main-scale 12.6M Micro-LM Val PPL (3-seed mean &plusmn; std, FP32 &amp; zero-shot W4A8). Iso-train-FLOP 6L dense (2,261 st) crushes every looped/feedback arm at ~1 TPP, while zero-MAC <code>R=1</code> folded affine+gate consistently improves dense 6L.</figcaption>
+            <div id="chart-phase3-main" style="height:385px;"></div>
+          </figure>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 6.</strong> Gate 3B+ High-TPP stress test (<code>d=160, 4L</code>, 41&ndash;62 non-emb TPP / 19.4 total TPP, n=3 seeds). Data saturation shrinks the looped vs. iso-train-FLOP FP32 gap from <code>+4.93</code> to <code>+0.20 / +0.29 PPL</code> (W4A8 difference is not statistically significant, <code>p_holm = 0.273</code>).</figcaption>
+            <div id="chart-phase3-htpp" style="height:345px;"></div>
+          </figure>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mechanism (Gate)</th>
+                  <th>Target A (&le;500M LLM)</th>
+                  <th>Target B (Edge ASR W4A8)</th>
+                  <th class="num">3-Seed FP32 PPL</th>
+                  <th class="num">W4A8 PPL</th>
+                  <th>Key Empirical Boundary</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="hi">
+                  <td><code>R=1</code> Folded Affine+Gate (<code>3B+</code>)</td>
+                  <td><strong>PROMOTE (default)</strong></td>
+                  <td>CONDITIONAL</td>
+                  <td class="num">43.355 / 43.256</td>
+                  <td class="num">45.096 / 44.862</td>
+                  <td><code>p=0.0053</code> (<code>direct_ag</code>); <code>1.00&times;</code> weight-fold lat (<code>+31.5 KB</code> FP biases)</td>
+                </tr>
+                <tr>
+                  <td><code>nanochat x0_resid</code> (<code>3A</code>)</td>
+                  <td>CONDITIONAL (weak)</td>
+                  <td>CONDITIONAL (weak)</td>
+                  <td class="num">43.438 &plusmn; 0.054</td>
+                  <td class="num">45.078</td>
+                  <td><code>emb_gain</code> null (<code>p=0.947</code>); Holm-null vs <code>emb_gain</code> (<code>0.378</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>LOOM + AdaLN-Zero</code> (<code>3B/3B+</code>)</td>
+                  <td>CONDITIONAL (weak)</td>
+                  <td>CONDITIONAL (weak)</td>
+                  <td class="num">42.020 (6L&times;2)</td>
+                  <td class="num">43.590</td>
+                  <td>Wins iso-tok, loses iso-FLOP (<code>+4.93</code> @ 1 TPP; <code>+0.20</code> @ High-TPP, W4 NS)</td>
+                </tr>
+                <tr>
+                  <td><code>OmegaLoop SRP k1u</code> (<code>3B+</code>)</td>
+                  <td>CONDITIONAL (weak)</td>
+                  <td>DROP</td>
+                  <td class="num">43.830 (1+4&times;2+1)</td>
+                  <td class="num">45.622</td>
+                  <td>Flat <code>B=1/B=32</code> GPU decode (<code>3,520 tok/s</code>), but loses 3/3 FP32 iso-FLOP &amp; 2&times; KV</td>
+                </tr>
+                <tr>
+                  <td><code>Recirc</code> / <code>Latent FB</code> / <code>AttnRes</code> (<code>3A</code>)</td>
+                  <td>DROP</td>
+                  <td>DROP</td>
+                  <td class="num">43.563 / 43.479</td>
+                  <td class="num">45.20 / 45.00</td>
+                  <td>Null or loses iso-FLOP; pass-2 gain vanishes under 1&times; sequential decode</td>
+                </tr>
+                <tr>
+                  <td><code>InfiLoop</code> / <code>CLR</code> / <code>U-MoLT</code> / <code>FLM</code> (<code>3B/3B+</code>)</td>
+                  <td>DROP</td>
+                  <td>DROP</td>
+                  <td class="num">50.42 / 43.18 / 43.47 / 45.51</td>
+                  <td class="num">52.59 / 44.95 / 45.07 / 47.47</td>
+                  <td><code>InfiLoop</code> diverges w/o deep sup; <code>CLR/U-MoLT</code> lose iso-FLOP; <code>FLM</code> ties at <code>+17.7%</code> FLOPs</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:14px; color:var(--muted);">
+            Full audited gate reports &amp; raw scripts:
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3A_REPORT.md">GATE3A_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3B_REPORT.md">GATE3B_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3B_PLUS_REPORT.md">GATE3B_PLUS_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/results.tsv">results.tsv</a>.
+            <em>Next up in Phase 3:</em> Gate 3C (<code>ParaTTT</code> + <code>3:1 NoPE</code> + MQAR), Gate 3D (<code>Engram</code>), Gate 3E (<code>StepJEPA</code> + <code>STRAT</code>), Gate 3F (Composition), Gate 3G (<code>GSQ-RCO</code>).
+          </p>
+        </section>
+
         <section id="prior-art">
-          <h2>5. Prior art &amp; reproducibility</h2>
+          <h2>6. Prior art &amp; reproducibility</h2>
           <ul>
             <li><strong>Muon / Moonlight / Polar Express:</strong> Jordan et al. (2024); Liu et al. (2025); Amsel et al. (2025).</li>
             <li><strong>Randomized Hadamard &amp; E8 LLM Quantization:</strong> QuIP# (Tseng et al., ICML 2024); QuaRot (Ashkboos et al., 2024); SpinQuant (Liu et al., 2024).</li>
@@ -1041,6 +1225,78 @@ python -m math_for_llms.run_suite2_v2 --steps 1500</pre>
       yaxis: {{ ...baseLayout.yaxis, title: 'Word Error Rate (%, lower=better)', range: [14, 33] }},
       legend: {{ orientation: 'h', y: 1.16 }},
       margin: {{ l: 52, r: 16, t: 44, b: 58 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 5: Phase 3 Main-Scale (Gates 3A, 3B, 3B+)
+    const p3a = DATA.phase3.g3a;
+    const p3b = DATA.phase3.g3b;
+    const p3bp = DATA.phase3.g3bp;
+    const p3MainItems = [
+      ['6L Dense Base<br>(1,500 st)', p3a['3a_baseline'].val_ppl_mean, p3a['3a_baseline'].val_ppl_std, p3a['3a_baseline'].w4a8_ppl_mean, SAGE],
+      ['x0_resid<br>(+12p)', p3a['3a_x0_resid'].val_ppl_mean, p3a['3a_x0_resid'].val_ppl_std, p3a['3a_x0_resid'].w4a8_ppl_mean, SAGE_LIGHT],
+      ['R=1 Direct AG<br>(0 MACs)', p3bp['3bp_dense_6L_direct_ag'].val_ppl_mean, p3bp['3bp_dense_6L_direct_ag'].val_ppl_std, p3bp['3bp_dense_6L_direct_ag'].w4a8_ppl_mean, GREEN],
+      ['R=1 AdaLN<br>(0 MACs)', p3bp['3bp_dense_6L_adaln'].val_ppl_mean, p3bp['3bp_dense_6L_adaln'].val_ppl_std, p3bp['3bp_dense_6L_adaln'].w4a8_ppl_mean, GREEN],
+      ['Block AttnRes<br>(6L)', p3a['3a_block_attnres'].val_ppl_mean, p3a['3a_block_attnres'].val_ppl_std, p3a['3a_block_attnres'].w4a8_ppl_mean, CLAY],
+      ['OmegaLoop SRP<br>(1+4x2+1 k1u)', p3bp['3bp_srp_k1u_1_4x2_1'].val_ppl_mean, p3bp['3bp_srp_k1u_1_4x2_1'].val_ppl_std, p3bp['3bp_srp_k1u_1_4x2_1'].w4a8_ppl_mean, OCHRE],
+      ['U-MoLT<br>(3x2+3)', p3bp['3bp_umolt_3x2_3'].val_ppl_mean, p3bp['3bp_umolt_3x2_3'].val_ppl_std, p3bp['3bp_umolt_3x2_3'].w4a8_ppl_mean, CLAY],
+      ['OmegaLoop CLR<br>(1+4x2+1)', p3bp['3bp_clr_1_4x2_1'].val_ppl_mean, p3bp['3bp_clr_1_4x2_1'].val_ppl_std, p3bp['3bp_clr_1_4x2_1'].w4a8_ppl_mean, CLAY],
+      ['LOOM 6Lx2<br>+AdaLN', p3b['3b_loom_6Lx2_adaln'].val_ppl_mean, p3b['3b_loom_6Lx2_adaln'].val_ppl_std, p3b['3b_loom_6Lx2_adaln'].w4a8_ppl_mean, VIOLET],
+      ['12L Dense<br>(22.0M)', p3b['3b_dense_12L'].val_ppl_mean, p3b['3b_dense_12L'].val_ppl_std, p3b['3b_dense_12L'].w4a8_ppl_mean, SAGE],
+      ['6L Iso-FLOP<br>(2,261 st)', p3bp['3bp_dense_6L_iso_10L'].val_ppl_mean, p3bp['3bp_dense_6L_iso_10L'].val_ppl_std, p3bp['3bp_dense_6L_iso_10L'].w4a8_ppl_mean, GREEN_LIGHT],
+    ];
+    Plotly.newPlot('chart-phase3-main', [
+      {{
+        type: 'bar', name: 'FP32 Val PPL (n=3)',
+        x: p3MainItems.map(i => i[0]),
+        y: p3MainItems.map(i => i[1]),
+        error_y: {{ type: 'data', array: p3MainItems.map(i => i[2]), visible: true, color: '#24352f', thickness: 1.3 }},
+        marker: {{ color: p3MainItems.map(i => i[4]) }},
+        text: p3MainItems.map(i => i[1].toFixed(2)),
+        textposition: 'outside',
+      }},
+      {{
+        type: 'scatter', mode: 'markers', name: 'Zero-Shot W4A8 PPL',
+        x: p3MainItems.map(i => i[0]),
+        y: p3MainItems.map(i => i[3]),
+        marker: {{ color: '#24352f', size: 7, symbol: 'diamond-open', line: {{ width: 1.8 }} }},
+      }},
+    ], {{
+      ...baseLayout,
+      yaxis: {{ ...baseLayout.yaxis, title: 'Val Perplexity (282k val, lower=better)', range: [36, 47.5] }},
+      legend: {{ orientation: 'h', y: 1.13 }},
+      margin: {{ l: 52, r: 16, t: 36, b: 92 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 6: Phase 3 High-TPP Stress Test (d=160, 4L)
+    const htppItems = [
+      ['4L Iso-Token<br>(5,859 st / 41 TPP)', '3bp_htpp_dense_4L_isotok'],
+      ['SRP 1+2x3+1 k1u<br>(5,859 st / flat B=32)', '3bp_htpp_srp_1_2x3_1'],
+      ['LOOM 4Lx2+AdaLN<br>(5,859 st / 2x KV)', '3bp_htpp_loom_4Lx2_adaln'],
+      ['4L Iso-Train-FLOP<br>(8,811 st / 62 TPP)', '3bp_htpp_dense_4L_isoflop'],
+    ];
+    Plotly.newPlot('chart-phase3-htpp', [
+      {{
+        type: 'bar', name: 'FP32 Val PPL (n=3)',
+        x: htppItems.map(i => i[0]),
+        y: htppItems.map(i => p3bp[i[1]].val_ppl_mean),
+        error_y: {{ type: 'data', array: htppItems.map(i => p3bp[i[1]].val_ppl_std), visible: true, color: '#24352f', thickness: 1.3 }},
+        marker: {{ color: GREEN }},
+        text: htppItems.map(i => p3bp[i[1]].val_ppl_mean.toFixed(2)),
+        textposition: 'outside',
+      }},
+      {{
+        type: 'bar', name: 'Zero-Shot W4A8 PPL (n=3)',
+        x: htppItems.map(i => i[0]),
+        y: htppItems.map(i => p3bp[i[1]].w4a8_ppl_mean),
+        marker: {{ color: VIOLET }},
+        text: htppItems.map(i => p3bp[i[1]].w4a8_ppl_mean.toFixed(2)),
+        textposition: 'outside',
+      }},
+    ], {{
+      ...baseLayout, barmode: 'group',
+      yaxis: {{ ...baseLayout.yaxis, title: 'Val Perplexity (d=160, 4L, lower=better)', range: [42, 53] }},
+      legend: {{ orientation: 'h', y: 1.15 }},
+      margin: {{ l: 52, r: 16, t: 36, b: 64 }},
     }}, {{ responsive: true, displayModeBar: false }});
   </script>
 </body>

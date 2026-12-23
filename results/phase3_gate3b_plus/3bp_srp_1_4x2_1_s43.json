@@ -1,0 +1,175 @@
+{
+  "run_name": "3bp_srp_1_4x2_1_s43",
+  "arch": "srp",
+  "seed": 43,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "arch": "srp",
+    "loops": 2,
+    "prelude_layers": 1,
+    "coda_layers": 1,
+    "umolt_enc_layers": 3,
+    "use_adaln": false,
+    "adaln_dim": 32,
+    "use_direct_ag": false,
+    "x0_inj_init": 0.1,
+    "flm_base": "loom",
+    "flm_delta_dim": 96,
+    "grad_checkpoint": false
+  },
+  "params_train": 12589056,
+  "params_deploy": 12589056,
+  "params_m": 12.5891,
+  "params_train_m": 12.5891,
+  "non_emb_params": 9443328,
+  "folded_consts": 0,
+  "w4_weight_mib": 6.191,
+  "steps": 1500,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "micro_split": 2,
+  "total_tokens": 12288000,
+  "macs_per_tok": {
+    "effective_layers": 10.0,
+    "physical_layers": 6.0,
+    "loops": 2.0,
+    "blocks_fwd_macs": 16711680.0,
+    "blocks_train_fwd_macs": 16711680.0,
+    "lm_head_fwd_macs": 3145728.0,
+    "lm_head_train_fwd_macs": 3145728.0,
+    "total_fwd_macs": 19857408.0,
+    "total_train_fwd_macs": 19857408.0,
+    "lm_head_frac": 0.1584,
+    "train_macs_per_tok": 59572224.0,
+    "infer_decode_macs_no_head": 16711680.0,
+    "infer_decode_macs_with_head": 19857408.0,
+    "kv_cache_layers": 10.0,
+    "kv_bytes_per_tok_fp16": 5120.0
+  },
+  "train_macs_per_tok": 59572224.0,
+  "total_train_gmacs": 732023.49,
+  "train_sec": 1311.4,
+  "train_tok_s": 9370.0,
+  "peak_vram_mib": 1252.0,
+  "val_loss": 3.81138,
+  "val_ppl": 45.213,
+  "val_bpb": 1.3596,
+  "val_tokens": 282624,
+  "val_bytes": 1143021,
+  "ptq": {
+    "none": {
+      "val_loss": 3.81138,
+      "val_ppl": 45.213,
+      "val_bpb": 1.3596,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8": {
+      "val_loss": 3.85417,
+      "val_ppl": 47.189,
+      "val_bpb": 1.37486,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4": {
+      "val_loss": 3.83816,
+      "val_ppl": 46.44,
+      "val_bpb": 1.36915,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit": {
+      "val_loss": 3.83315,
+      "val_ppl": 46.208,
+      "val_bpb": 1.36737,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    }
+  },
+  "arch_diag": {
+    "folded": false
+  },
+  "extra_diag": {
+    "depth_sweep": [
+      {
+        "loops": 1,
+        "val_ppl": 60.386,
+        "val_bpb": 1.46283,
+        "val_loss": 4.10075
+      },
+      {
+        "loops": 2,
+        "val_ppl": 45.213,
+        "val_bpb": 1.3596,
+        "val_loss": 3.81138
+      },
+      {
+        "loops": 4,
+        "val_ppl": 61.174,
+        "val_bpb": 1.46746,
+        "val_loss": 4.11373
+      }
+    ]
+  },
+  "verify_init": {
+    "max_prefix_leak": 0.0,
+    "future_diff": 2.6745,
+    "max_kv_decode_diff": 1.192e-06
+  },
+  "verify_trained": {
+    "max_prefix_leak": 0.0,
+    "future_diff": 20.548,
+    "max_kv_decode_diff": 5.871e-06
+  },
+  "verify_folded": null,
+  "decode_lat_gpu": {
+    "device": "cuda",
+    "seq_len": 64,
+    "repeats": 3,
+    "total_ms": 551.75,
+    "ms_per_tok": 8.621,
+    "tok_per_s": 116.0
+  },
+  "decode_lat_cpu": null,
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\phase3_gate3b_plus\\ckpts\\3bp_srp_1_4x2_1_s43.pt",
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "train_loss": 5.3308,
+      "val_loss": 4.4859,
+      "val_ppl": 88.757,
+      "val_bpb": 1.62399,
+      "sec": 434.1,
+      "tok_s": 9435.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_loss": 4.2452,
+      "val_loss": 3.96099,
+      "val_ppl": 52.509,
+      "val_bpb": 1.43396,
+      "sec": 868.9,
+      "tok_s": 9429.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_loss": 3.8676,
+      "val_loss": 3.81138,
+      "val_ppl": 45.213,
+      "val_bpb": 1.3596,
+      "sec": 1311.4,
+      "tok_s": 9370.0
+    }
+  ]
+}

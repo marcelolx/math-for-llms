@@ -1,0 +1,204 @@
+{
+  "integrity": {
+    "n_jsons": 45,
+    "n_trained": 43,
+    "n_eval_only": 2,
+    "max_vram_mib": 2498.0,
+    "max_leak": 0.0,
+    "max_kv_diff": 1.907e-05
+  },
+  "r1_w4a8_degradation_gaps": {
+    "3a_baseline": [
+      1.623,
+      1.686,
+      1.604
+    ],
+    "3bp_dense_6L_adaln": [
+      1.633,
+      1.63,
+      1.734
+    ],
+    "3bp_dense_6L_direct_ag": [
+      1.703,
+      1.776,
+      1.744
+    ]
+  },
+  "weight_fold_3seed": {
+    "s42": {
+      "params_wf": 12604800,
+      "added_fp_biases": 16128,
+      "diff_f32_4x128": 1.812e-05,
+      "diff_bias_fp16_4x128": 0.0009649,
+      "fp32_ppl": 43.079,
+      "w4a8_ppl": 44.653
+    },
+    "s43": {
+      "params_wf": 12604800,
+      "added_fp_biases": 16128,
+      "diff_f32_4x128": 1.907e-05,
+      "diff_bias_fp16_4x128": 0.001328,
+      "fp32_ppl": 43.239,
+      "w4a8_ppl": 44.808
+    },
+    "s44": {
+      "params_wf": 12604800,
+      "added_fp_biases": 16128,
+      "diff_f32_4x128": 2.098e-05,
+      "diff_bias_fp16_4x128": 0.0007808,
+      "fp32_ppl": 43.45,
+      "w4a8_ppl": 45.124
+    }
+  },
+  "weight_fold_w4a8_vs_baseline": {
+    "arm_mean": 44.8617,
+    "arm_std": 0.24,
+    "base_mean": 45.2027,
+    "base_std": 0.1171,
+    "delta_mean": -0.341,
+    "delta_std": 0.226,
+    "t_stat": -2.6129,
+    "p_value_raw": 0.12055451947678829,
+    "p_value": 0.12055
+  },
+  "flm_hardest10_unbiased_3abase": {
+    "arm_mean": 9.3212,
+    "arm_std": 0.0187,
+    "base_mean": 9.3234,
+    "base_std": 0.0089,
+    "delta_mean": -0.0021,
+    "delta_std": 0.0145,
+    "t_stat": -0.2564,
+    "p_value_raw": 0.821620570804013,
+    "p_value": 0.82162
+  },
+  "flm_hardest10_own": {
+    "arm_mean": 9.6408,
+    "arm_std": 0.0174,
+    "base_mean": 9.6368,
+    "base_std": 0.0101,
+    "delta_mean": 0.004,
+    "delta_std": 0.013,
+    "t_stat": 0.5244,
+    "p_value_raw": 0.6523471343158861,
+    "p_value": 0.65235
+  },
+  "flm_hardest10_seq_anchor_biased": {
+    "arm_mean": 9.338,
+    "arm_std": 0.023,
+    "base_mean": 9.6368,
+    "base_std": 0.0101,
+    "delta_mean": -0.2989,
+    "delta_std": 0.0167,
+    "t_stat": -31.0636,
+    "p_value_raw": 0.0010347163713180115,
+    "p_value": 0.00103
+  },
+  "flm_hardest10_flm_anchor_biased": {
+    "arm_mean": 9.6408,
+    "arm_std": 0.0174,
+    "base_mean": 9.3376,
+    "base_std": 0.0098,
+    "delta_mean": 0.3032,
+    "delta_std": 0.0093,
+    "t_stat": 56.1882,
+    "p_value_raw": 0.0003165951370131712,
+    "p_value": 0.00032
+  },
+  "flm_3seed_diag": {
+    "branch0_ppl": {
+      "mean": 51.4273,
+      "std": 3.6812
+    },
+    "branch1_ppl": {
+      "mean": 49.5803,
+      "std": 2.9887
+    },
+    "mix_ppl": {
+      "mean": 45.513,
+      "std": 0.758
+    },
+    "hindsight_oracle_ppl": {
+      "mean": 37.755,
+      "std": 2.5106
+    },
+    "oracle_gap_pct": {
+      "mean": -17.0533,
+      "std": 5.1616
+    },
+    "offset_branch_win_rate": {
+      "mean": 0.5428,
+      "std": 0.0174
+    },
+    "gate_pi1_mean": {
+      "mean": 0.6205,
+      "std": 0.0983
+    },
+    "gate_pi1_std": {
+      "mean": 0.2042,
+      "std": 0.0475
+    },
+    "hardest10_own_nll": {
+      "mean": 9.6408,
+      "std": 0.0175
+    }
+  },
+  "srp_batched_decode_b1_vs_b32": {
+    "dense_6L": {
+      "B1": {
+        "batch_size": 1,
+        "seq_len": 32,
+        "ms_per_step": 8.167,
+        "tok_per_s": 122.4
+      },
+      "B32": {
+        "batch_size": 32,
+        "seq_len": 32,
+        "ms_per_step": 8.483,
+        "tok_per_s": 3772.4
+      }
+    },
+    "clr_1_4x2_1": {
+      "B1": {
+        "batch_size": 1,
+        "seq_len": 32,
+        "ms_per_step": 14.464,
+        "tok_per_s": 69.1
+      },
+      "B32": {
+        "batch_size": 32,
+        "seq_len": 32,
+        "ms_per_step": 14.225,
+        "tok_per_s": 2249.5
+      }
+    },
+    "srp_k1u_1_4x2_1": {
+      "B1": {
+        "batch_size": 1,
+        "seq_len": 32,
+        "ms_per_step": 9.043,
+        "tok_per_s": 110.6
+      },
+      "B32": {
+        "batch_size": 32,
+        "seq_len": 32,
+        "ms_per_step": 9.088,
+        "tok_per_s": 3521.1
+      }
+    },
+    "srp_k1u_1_4x4_1": {
+      "B1": {
+        "batch_size": 1,
+        "seq_len": 32,
+        "ms_per_step": 8.962,
+        "tok_per_s": 111.6
+      },
+      "B32": {
+        "batch_size": 32,
+        "seq_len": 32,
+        "ms_per_step": 9.092,
+        "tok_per_s": 3519.5
+      }
+    }
+  }
+}

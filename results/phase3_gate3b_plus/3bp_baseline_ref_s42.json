@@ -1,0 +1,128 @@
+{
+  "run_name": "3bp_baseline_ref_s42",
+  "arch": "dense",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "arch": "dense",
+    "loops": 1,
+    "prelude_layers": 1,
+    "coda_layers": 1,
+    "umolt_enc_layers": 3,
+    "use_adaln": false,
+    "adaln_dim": 32,
+    "use_direct_ag": false,
+    "x0_inj_init": 0.1,
+    "flm_base": "loom",
+    "flm_delta_dim": 96,
+    "grad_checkpoint": false
+  },
+  "params_train": 12588672,
+  "params_deploy": 12588672,
+  "params_m": 12.5887,
+  "params_train_m": 12.5887,
+  "non_emb_params": 9442944,
+  "folded_consts": 0,
+  "w4_weight_mib": 6.19,
+  "steps": 1500,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "micro_split": 1,
+  "total_tokens": 12288000,
+  "macs_per_tok": {
+    "effective_layers": 6.0,
+    "physical_layers": 6.0,
+    "loops": 1.0,
+    "blocks_fwd_macs": 10027008.0,
+    "blocks_train_fwd_macs": 10027008.0,
+    "lm_head_fwd_macs": 3145728.0,
+    "lm_head_train_fwd_macs": 3145728.0,
+    "total_fwd_macs": 13172736.0,
+    "total_train_fwd_macs": 13172736.0,
+    "lm_head_frac": 0.2388,
+    "train_macs_per_tok": 39518208.0,
+    "infer_decode_macs_no_head": 10027008.0,
+    "infer_decode_macs_with_head": 13172736.0,
+    "kv_cache_layers": 6.0,
+    "kv_bytes_per_tok_fp16": 3072.0
+  },
+  "train_macs_per_tok": 39518208.0,
+  "total_train_gmacs": 485599.74,
+  "train_sec": 0.0,
+  "train_tok_s": 0.0,
+  "peak_vram_mib": 0.0,
+  "val_loss": 3.77184,
+  "val_ppl": 43.46,
+  "val_bpb": 1.3455,
+  "val_tokens": 282624,
+  "val_bytes": 1143021,
+  "ptq": {
+    "none": {
+      "val_loss": 3.77184,
+      "val_ppl": 43.46,
+      "val_bpb": 1.3455,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8": {
+      "val_loss": 3.8085,
+      "val_ppl": 45.083,
+      "val_bpb": 1.35858,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4": {
+      "val_loss": 3.7981,
+      "val_ppl": 44.616,
+      "val_bpb": 1.35486,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit": {
+      "val_loss": 3.79337,
+      "val_ppl": 44.406,
+      "val_bpb": 1.35318,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    }
+  },
+  "arch_diag": {
+    "folded": false
+  },
+  "extra_diag": {},
+  "verify_init": {
+    "skipped_eval_only": true
+  },
+  "verify_trained": {
+    "max_prefix_leak": 0.0,
+    "future_diff": 21.8408,
+    "max_kv_decode_diff": 8.225e-06
+  },
+  "verify_folded": null,
+  "decode_lat_gpu": {
+    "device": "cuda",
+    "seq_len": 64,
+    "repeats": 3,
+    "total_ms": 513.97,
+    "ms_per_tok": 8.031,
+    "tok_per_s": 124.5
+  },
+  "decode_lat_cpu": {
+    "device": "cpu",
+    "seq_len": 32,
+    "repeats": 3,
+    "total_ms": 204.94,
+    "ms_per_tok": 6.404,
+    "tok_per_s": 156.1
+  },
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\phase3_gate3a\\ckpts\\3a_baseline_s42.pt",
+  "history": []
+}
