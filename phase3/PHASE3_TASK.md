@@ -36,7 +36,7 @@ Discover and rigorously validate genuine small-model architectural breakthroughs
 1. **NEVER touch `C:\Users\marce\projects\Delevo`.**
 2. **NEVER overwrite published `whistle-ptbr` (`v7.0`/`v10.0`) or `bemtevi` (`v1.0`) artifacts or push externally without explicit user approval.**
 3. **Hardware & VRAM:** Windows 11, PowerShell 5.1 (`;` not `&&`, no heredocs `<<`), NVIDIA GTX 1650 (4 GB VRAM, pure FP32 faster than FP16 AMP). Always enforce `torch.cuda.set_per_process_memory_fraction(0.78, device=0)` (`< 3.2 GB` reserved VRAM) to prevent silent Windows WDDM shared-RAM spill!
-4. **Python Venv:** `C:\Users\marce\projects\explorations\whistle-ptbr\.venv\Scripts\python.exe` with `$env:PYTHONPATH="C:\Users\marce\projects\math-for-llms\src"` (contains `torch 2.14+cu126`, `numpy`, `scipy`, `onnxruntime`, `sentencepiece`).
+4. **Python Venv:** `C:\Users\marce\projects\math-for-llms\.venv\Scripts\python.exe` (editable install of `math-for-llms` with `torch 2.14.1+cu126`, `numpy`, `scipy`, `datasets`, `tokenizers`, `sentencepiece`, `onnxruntime`, `huggingface-hub`).
 5. **Immutable Eval & Fair Pairing:**
    - Locked LM baseline: Suite 2 `11_muon_qk_std` (`12.59M` SwiGLU, `dim=384, layers=6, heads=6, kv_heads=2, seq_len=256, 8k BPE`, Hybrid Muon `lr=0.025, wd=0.05` + AdamW `lr=3e-3`, `1,500 steps = 12.29M tokens`, evaluated on the **full `282,624`-token `val.bin`** -> `43.52 ± 0.24 PPL`).
    - Report **both `val_bpb` (bits-per-byte) and `val_ppl`**, **exact param count**, **active FLOPs/wall-clock**, **peak reserved VRAM (MiB)**, and **zero-shot `W4A8` + `RS1-CQ4` + `E8-4bit` PTQ** on every winning arm across **3 seeds (`42, 43, 44`)** with per-parameter name-seeded init parity!
@@ -55,16 +55,17 @@ Discover and rigorously validate genuine small-model architectural breakthroughs
 ### Gate 3A — Feedback & Depth Residuals (**DONE** — Audited `PASS WITH CAVEATS`)
 - `Recirculation` (`2608.17981`), `Latent Feedback` (`2611.20404`), `Block AttnRes` (`2603.15031`), `FB+AttnRes` → **DROP / DROP**; `nanochat x0_resid` → **CONDITIONAL** (confirmed real vs 1-scalar `emb_gain` in 3B.0). See `GATE3A_REPORT.md` & `REVIEW.md`.
 
-### Gate 3B — Looped Depth Beyond `R=2` (**IN PROGRESS**)
+### Gate 3B — Looped Depth Beyond `R=2` (**DONE** — Audited `PASS WITH CAVEATS`)
 - **Papers:** `Ouro` (`2510.25741`) / `Huginn` (`2502.05171`), `LOOM` (`2610.01153`), `InfiLoop` (`2610.11570`), `AdaLN-Zero` loop-step conditioning.
-- **Experiments:** `3b_emb_gain` + `3L`/`12L` dense controls, `LOOM` (`3L×2`, `3L×4`, `6L×2`), and `InfiLoop` streaming content-gated + temporal-decay loop residuals (exact train=decode, Holm-corrected, W4A8/RS1/E8 PTQ).
+- **Outcome:** `emb_gain` clean null (`+0.002`, `p=0.947`, refuting 3A M2); `LOOM + AdaLN-Zero` (`6L×2`, `42.020`, `-1.545` PPL, `p_holm=0.0236`) wins iso-token 9/9 seeds at 1× disk bytes **but** loses `-4.93` PPL to iso-train-FLOP `6L` (`36.852`) at ~1 TPP → **`CONDITIONAL`** (data-saturated / disk-capped only); `InfiLoop` → **`DROP (revisit w/ deep supervision)`**; surprise **`R=1` folded per-layer affine+gate** (`-0.381` PPL on s42, `0` folded MACs, `~27 KB` FP16) → flagged for 3-seed confirmation in Gate `3B+`/`3F`. See `GATE3B_REPORT.md` & `REVIEW_3B.md`.
 
-### Gate 3B+ — Memory-KV, `CLR`/`SRP` & Parallel Final Loop *(Follow-Up After 3B)*
-- **Papers:** `OmegaLoop` (`arXiv:2612.35519`: 2-line `CLR`, 3-line `SRP` Shift-Residual Parallel, FLOPs-aligned `SLT`), `U-MoLT` / `MoLT-KV` (`arXiv:2611.34923`, `hustvl/MoLT` eager FP32), `Final-Loop Mixtures` (`arXiv:2612.04683`), optional `inkling-selfspec` `KV Bridge` (Apache-2.0) for early-exit KV matching.
-- **Experiments (3 seeds, matched FLOPs & matched tokens, exact KV-cached sequential decode primary!):**
-  1. **`OmegaLoop` `CLR` vs `SRP`:** Compare 2-line bare `CLR` (`s_k = s_{k-1} + core(rms_norm(s_{k-1}))`) vs 3-line **`SRP`** (`s_hat_k[t] = learned_rmsnorm(bare_rms(h_in[t]) + bare_rms(s_{k-1}[t-1]))`, `s_k[t] = s_{k-1}[t] + core(s_hat_k)[t]`, verifying flat `<1%` decode latency `k=2→4` AND exact sequential KV parity per Gate 3A H1!). *(Use stratified `SLT` only if testing elastic multi-depth inference; note fixed-depth `CLR-loop2` beats `SLT` at matched FLOPs.)*
-  2. **`MoLT-KV` / `U-MoLT`:** Test passing Memory KV from `z^{r-1}` at `j < t` + U-shaped encoder-loop / 1-pass decoder (measuring both token efficiency and honest FLOP efficiency!).
-  3. **`Final-Loop Mixtures`:** Test the ~10-line parallel final loop (`h` and `h + δ(h)` mixed via learned 2-way logit gate, 0 extra KV cache) on top of the best 3B/3B+ arm.
+### Gate 3B+ — Memory-KV, `CLR`/`SRP`, Parallel Final Loop & `R=1` Folded Affine+Gate *(NEXT UP)*
+- **Papers:** `OmegaLoop` (`arXiv:2612.35519`: 2-line `CLR`, 3-line `SRP` Shift-Residual Parallel, FLOPs-aligned `SLT`), `U-MoLT` / `MoLT-KV` (`arXiv:2611.34923`, `hustvl/MoLT` eager FP32), `Final-Loop Mixtures` (`arXiv:2612.04683`), plus 3-seed confirmation of our Gate 3B bonus **`R=1` Folded Per-Layer Affine+Gate** (`dense_6L_adaln` `-0.381` PPL @ 0 MACs!).
+- **Experiments (3 seeds, matched train-FLOPs & matched tokens across BOTH low-TPP and high-TPP data-saturated regimes, exact KV-cached sequential decode primary!):**
+  1. **3-Seed Confirmation of `R=1` Folded Per-Layer Affine+Gate (`0` folded MACs):** Confirm `dense_6L_adaln` (`R=1`) across seeds `42/43/44` vs `3a_baseline` and `3a_x0_resid` (including W4A8/RS1/E8 PTQ & exact folded export check).
+  2. **`OmegaLoop` `CLR` vs `SRP`:** Compare 2-line bare `CLR` (`s_k = s_{k-1} + core(rms_norm(s_{k-1}))`) vs 3-line **`SRP`** (`s_hat_k[t] = learned_rmsnorm(bare_rms(h_in[t]) + bare_rms(s_{k-1}[t-1]))`, `s_k[t] = s_{k-1}[t] + core(s_hat_k)[t]`, verifying flat `<1%` decode latency `k=2→4` AND exact sequential KV parity per Gate 3A H1!). Test in BOTH standard `1,500`-step (~1 TPP) and a clean iso-train-FLOP high-TPP regime!
+  3. **`MoLT-KV` / `U-MoLT`:** Test passing Memory KV from `z^{r-1}` at `j < t` + U-shaped encoder-loop / 1-pass decoder (measuring both token efficiency and honest FLOP efficiency!).
+  4. **`Final-Loop Mixtures`:** Test the ~10-line parallel final loop (`h` and `h + δ(h)` mixed via learned 2-way logit gate, 0 extra KV cache) on top of the best 3B/3B+ arm.
 
 ### Gate 3C — Hybrid Long-Context Token Mixer
 - **Papers:** `ParaTTT` (`arXiv:2610.38255`, FP32 `naive_picard_parattt`), `Pleias Testo-3B` (`3:1` + `NoPE`), `Muse-Glimmer-30B` (`3:1 Local-RoPE + Global-NoPE` + Gated Attention), and **`arXiv:2612.20740` TTT Guardrail**.

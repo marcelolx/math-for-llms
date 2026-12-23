@@ -1,0 +1,146 @@
+{
+  "run_name": "3b_dense_3L_s42",
+  "arm": "dense",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 3,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "loops": 1,
+    "use_emb_gain": false,
+    "loop_mode": "none",
+    "use_adaln": false,
+    "adaln_dim": 32,
+    "x0_inj_init": 0.1,
+    "infiloop_beta_init": 0.55,
+    "grad_checkpoint": false
+  },
+  "params": 7867392,
+  "params_m": 7.8674,
+  "active_params_m": 7.8674,
+  "non_emb_params": 4721664,
+  "w4_weight_mib": 3.87,
+  "steps": 1500,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "micro_split": 1,
+  "total_tokens": 12288000,
+  "macs_per_tok": {
+    "effective_layers": 3.0,
+    "physical_layers": 3.0,
+    "loops": 1.0,
+    "blocks_fwd_macs": 5013504.0,
+    "lm_head_fwd_macs": 3145728.0,
+    "total_fwd_macs": 8159232.0,
+    "lm_head_frac": 0.3855,
+    "train_macs_per_tok": 24477696.0,
+    "infer_decode_macs_no_head": 5013504.0,
+    "infer_decode_macs_with_head": 8159232.0,
+    "kv_cache_layers": 3.0,
+    "kv_bytes_per_tok_fp16": 1536.0
+  },
+  "total_train_gmacs": 300781.93,
+  "train_sec": 487.6,
+  "train_tok_s": 25203.0,
+  "peak_vram_mib": 1158.0,
+  "val_loss": 3.86954,
+  "val_ppl": 47.92,
+  "val_bpb": 1.38035,
+  "val_tokens": 282624,
+  "val_bytes": 1143021,
+  "ptq": {
+    "none": {
+      "val_loss": 3.86954,
+      "val_ppl": 47.92,
+      "val_bpb": 1.38035,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8": {
+      "val_loss": 3.91188,
+      "val_ppl": 49.993,
+      "val_bpb": 1.39545,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4": {
+      "val_loss": 3.89927,
+      "val_ppl": 49.366,
+      "val_bpb": 1.39095,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit": {
+      "val_loss": 3.89296,
+      "val_ppl": 49.056,
+      "val_bpb": 1.3887,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    }
+  },
+  "loop_progression": [],
+  "arch_diag": {},
+  "verify_init": {
+    "max_prefix_leak": 0.0,
+    "future_diff": 1.6792,
+    "max_kv_decode_diff": 1.2e-06
+  },
+  "verify_trained": {
+    "max_prefix_leak": 0.0,
+    "future_diff": 21.6098,
+    "max_kv_decode_diff": 8.583e-06
+  },
+  "decode_lat_gpu": {
+    "device": "cuda",
+    "seq_len": 64,
+    "total_ms": 275.46,
+    "ms_per_tok": 4.304,
+    "tok_per_s": 232.3
+  },
+  "decode_lat_cpu": {
+    "device": "cpu",
+    "seq_len": 32,
+    "total_ms": 124.78,
+    "ms_per_tok": 3.899,
+    "tok_per_s": 256.5
+  },
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\phase3_gate3b\\ckpts\\3b_dense_3L_s42.pt",
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "train_loss": 5.3035,
+      "val_loss": 4.42391,
+      "val_ppl": 83.422,
+      "val_bpb": 1.60744,
+      "sec": 148.1,
+      "tok_s": 27660.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_loss": 4.2306,
+      "val_loss": 3.98308,
+      "val_ppl": 53.682,
+      "val_bpb": 1.44726,
+      "sec": 299.1,
+      "tok_s": 27393.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_loss": 3.9142,
+      "val_loss": 3.86954,
+      "val_ppl": 47.92,
+      "val_bpb": 1.38035,
+      "sec": 487.6,
+      "tok_s": 25203.0
+    }
+  ]
+}

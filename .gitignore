@@ -5,6 +5,7 @@ refs/
 *.bin
 *.safetensors
 .venv/
+*.egg-info/
 __pycache__/
 *.pyc
 .DS_Store

@@ -29,16 +29,11 @@ from math_for_llms.lattice_quant import (
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DATA_DIR = ROOT / "data" / "wikitext103_8k"
-FALLBACK_DATA_DIR = Path(r"C:\Users\marce\projects\explorations\math-for-llms\data\wikitext103_8k")
 
 
 def resolve_data_dir(user_dir: str | None = None) -> Path:
     if user_dir:
         return Path(user_dir)
-    if (DEFAULT_DATA_DIR / "train.bin").exists():
-        return DEFAULT_DATA_DIR
-    if (FALLBACK_DATA_DIR / "train.bin").exists():
-        return FALLBACK_DATA_DIR
     return DEFAULT_DATA_DIR
 
 
