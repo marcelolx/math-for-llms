@@ -27,11 +27,19 @@ def main() -> None:
     g3a = json.loads((RESULTS_DIR / "phase3_gate3a" / "summary_gate3a.json").read_text(encoding="utf-8"))
     g3b = json.loads((RESULTS_DIR / "phase3_gate3b" / "summary_gate3b.json").read_text(encoding="utf-8"))
     g3bp = json.loads((RESULTS_DIR / "phase3_gate3b_plus" / "summary_gate3b_plus.json").read_text(encoding="utf-8"))
+    g3c = json.loads((RESULTS_DIR / "phase3_gate3c" / "analysis_gate3c.json").read_text(encoding="utf-8"))
+    g3d = json.loads((RESULTS_DIR / "phase3_gate3d" / "summary_gate3d.json").read_text(encoding="utf-8"))
     payload = json.dumps({
         "suite1": s1,
         "suite2": s2["families"],
         "suite3": {"models": s3_models},
-        "phase3": {"g3a": g3a, "g3b": g3b["arms"], "g3bp": g3bp["arms"]},
+        "phase3": {
+            "g3a": g3a,
+            "g3b": g3b["arms"],
+            "g3bp": g3bp["arms"],
+            "g3c": g3c["lm_summary"],
+            "g3d": g3d["arm_summaries"],
+        },
     })
 
     html = f"""<!doctype html>
@@ -544,7 +552,7 @@ def main() -> None:
         <span><strong>Suite 1:</strong> 54.9M weights &middot; 385 FLEURS-val clips</span>
         <span><strong>Suite 2:</strong> 43 Micro-LM runs &middot; 282k full val split</span>
         <span><strong>Suite 3:</strong> 2,418 native Cactus CPU clips &middot; 10k cluster bootstrap</span>
-        <span><strong>Phase 3 (3A&ndash;3B+):</strong> 100+ audited Micro-LM runs &middot; 3 seeds + Holm-Bonferroni</span>
+        <span><strong>Phase 3 (3A&ndash;3D):</strong> 175+ audited Micro-LM runs &middot; 3 seeds + Holm-Bonferroni &middot; 3 Target A PROMOTEs</span>
       </div>
     </section>
 
@@ -552,7 +560,7 @@ def main() -> None:
       <div class="controls">
         <input id="searchInput" class="search-input" type="search" placeholder="Filter findings (press / to focus, Esc to clear)..." aria-label="Filter findings" />
         <div class="filter-group" role="group" aria-label="Filter by outcome">
-          <button class="filter-btn" data-filter="all" aria-pressed="true">All (9)</button>
+          <button class="filter-btn" data-filter="all" aria-pressed="true">All (11)</button>
           <button class="filter-btn" data-filter="verified" aria-pressed="false">Verified</button>
           <button class="filter-btn" data-filter="nuanced" aria-pressed="false">Nuanced</button>
           <button class="filter-btn" data-filter="negative" aria-pressed="false">Negative</button>
@@ -714,6 +722,46 @@ def main() -> None:
             <span class="status-note">Audited across Gates 3A, 3B, 3B+ (n=3 seeds)</span>
           </div>
         </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 10 &middot; PHASE 3 GATE 3C &middot; LONG-CONTEXT TOKEN MIXER</div>
+            <h3 class="row-title"><a href="#phase3-mixers">2:1 Local-SWA-RoPE + Global-NoPE Gated Attention cuts &minus;1.00 PPL at 2.9&times; smaller KV and 2.65&times; faster 4K decode</a></h3>
+            <p class="row-summary">
+              Replacing 4 of 6 full RoPE layers with <code>W=64</code> sliding-window RoPE and dropping RoPE on the 2 global
+              gated layers reaches <strong>42.567 &plusmn; 0.137 PPL</strong> (<code>&minus;0.998</code> FP32, pooled Holm
+              <code>p = 0.0169</code>; <strong>&minus;1.040 W4A8</strong>, <code>p_holm = 0.0009</code>) at <code>&minus;1.6%</code>
+              fewer training MACs, <code>2.91&times;</code> smaller 4K KV, and <code>2.65&times;</code> GPU / <code>2.17&times;</code>
+              CPU 4K throughput &mdash; composing cleanly with <code>R=1 direct_ag</code> to <strong>42.382 PPL</strong>.
+              NLMS-stabilized <code>ParaTTT (N=2)</code> passes all 4 <code>TTT-On &minus; Off</code> guardrails
+              (<code>&minus;219..&minus;245 PPL</code>) with flat <code>384 KiB</code> state, but loses short-context LM and widens W4A8 gap.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Promoted &middot; Target A</span>
+            <span class="status-note">&minus;1.00 FP32 / &minus;1.04 W4A8 &middot; 2.91&times; smaller KV</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 11 &middot; PHASE 3 GATE 3D &middot; EXTERNAL CONDITIONAL MEMORY</div>
+            <h3 class="row-title"><a href="#phase3-mixers">DeepSeek Engram + HashTrace crushes iso-FLOP dense by &minus;1.49 to &minus;5.64 PPL at 0 extra active FLOPs</a></h3>
+            <p class="row-summary">
+              Injecting deterministic <code>2g+3g</code> tall-narrow <code>HashTrace</code> tables (<code>65k&times;32</code>)
+              into L1&ndash;L2 passes <strong>11/11 LM Holm-Bonferroni tests (<code>p_holm &le; 0.015</code>)</strong>:
+              <code>engram_narrow</code> hits <strong>41.739 PPL</strong> (<code>&minus;1.486</code> vs iso-FLOP, beating iso-byte
+              <code>wide 16k&times;128</code> by <code>&minus;0.545</code>), <code>engram_large</code> hits <strong>40.939</strong>
+              (89% of 6L&rarr;12L gap), composes additively with <code>direct_ag</code> (<strong>41.518</strong>), crushes
+              High-TPP 4L iso-FLOP by <strong>&minus;5.64 FP32 / &minus;7.52 W4A8</strong>, and jumps 32k static facts from
+              <code>9.36% &rarr; 99.97%</code> with ~0% unified-RAM latency delta.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Promoted &middot; Target A</span>
+            <span class="status-note">&minus;1.49 to &minus;5.64 PPL &middot; 11/11 Holm sig &middot; 99.97% 32k facts</span>
+          </div>
+        </li>
       </ol>
       <p id="noResults" style="display:none; color:var(--muted); margin-top:16px;">No findings match that filter. Press <code>Esc</code> or click <em>All</em> to reset.</p>
     </section>
@@ -728,7 +776,8 @@ def main() -> None:
           <li><a href="#suite1">3. Fixed-rate lattices</a></li>
           <li><a href="#suite3">4. Whistle PT-BR ASR</a></li>
           <li><a href="#phase3">5. Phase 3: Depth &amp; Looping</a></li>
-          <li><a href="#prior-art">6. Prior art &amp; code</a></li>
+          <li><a href="#phase3-mixers">6. Phase 3: Mixers &amp; Engram</a></li>
+          <li><a href="#prior-art">7. Prior art &amp; code</a></li>
         </ul>
       </aside>
 
@@ -1037,17 +1086,72 @@ R1 = rs_signs[:, None] * H_128        # w_rot = w_group @ R1 == WHT(w_group * rs
             </table>
           </div>
           <p style="font-size:14px; color:var(--muted);">
-            Full audited gate reports &amp; raw scripts:
+            Full audited Part I reports:
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3A_REPORT.md">GATE3A_REPORT.md</a> &middot;
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3B_REPORT.md">GATE3B_REPORT.md</a> &middot;
-            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3B_PLUS_REPORT.md">GATE3B_PLUS_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3B_PLUS_REPORT.md">GATE3B_PLUS_REPORT.md</a>.
+          </p>
+        </section>
+
+        <section id="phase3-mixers">
+          <h2>6. Phase 3 (Part II: Gates 3C &amp; 3D): Long-context mixers &amp; DeepSeek Engram</h2>
+          <p class="lead-serif">
+            Gates 3C (Windows GTX 1650) and 3D (Apple M4 Pro MPS, replicating Windows <code>3a_baseline</code> within
+            <code>0.016 PPL</code>!) unlocked two decisive, orthogonal <strong>Target A <code>PROMOTE</code></strong>
+            breakthroughs that compose directly with Gate 3B+'s zero-MAC <code>R=1</code> folded affine+gate:
+          </p>
+          <p>
+            <strong>Gate 3C &mdash; <code>2:1 Local-SWA-RoPE (W=64) + Global-NoPE Gated Attention</code>:</strong> Using 4 local
+            sliding-window RoPE layers (<code>[0,1,3,4]</code>) and 2 global position-free gated layers (<code>[2,5]</code>)
+            cuts <strong>&minus;0.998 FP32 PPL</strong> (<code>43.565 &rarr; 42.567 &plusmn; 0.137</code>, pooled Holm
+            <code>p = 0.0169</code>) and <strong>&minus;1.040 W4A8 PPL</strong> (<code>45.203 &rarr; 44.163</code>,
+            <code>p_holm = 0.0009</code>) while using <code>&minus;1.6%</code> fewer training MACs, <code>2.91&times;</code>
+            smaller 4K KV cache, and <code>2.65&times;</code> faster GPU / <code>2.17&times;</code> faster CPU <code>B=32</code>
+            decode at 4K (verified with <code>enable_gqa=True</code>). Composing with <code>R=1 direct_ag</code> pushes further
+            to <strong>42.382 PPL</strong> (<code>44.014</code> W4A8). Meanwhile, NLMS-stabilized <code>ParaTTT (N=2)</code> passes
+            all 4 mandatory <code>TTT-On &minus; TTT-Off</code> guardrails (<code>&minus;219..&minus;245 PPL</code>, pooled Holm
+            <code>&le; 0.0125</code>) and maintains flat <code>384 KiB</code> state, but trails short-context LM and widens the
+            W4A8 PTQ gap by <code>+0.87&ndash;0.88 PPL</code> (<code>CONDITIONAL &ge;12K</code>).
+          </p>
+          <p>
+            <strong>Gate 3D &mdash; <code>DeepSeek Engram</code> + <code>HashTrace</code> Tall-Narrow External Memory:</strong>
+            Injecting deterministic causal <code>2g+3g</code> hash tables into Layers 1&ndash;2 passed <strong>11/11 pre-registered
+            LM Holm tests (<code>p_holm_lm &le; 0.015</code>)</strong>. Tall-narrow <code>65,536&times;32</code>
+            (<code>3d_engram_narrow</code>, <code>15.29 MiB</code> W4+RAM4) reaches <strong>41.739 &plusmn; 0.065 PPL</strong>
+            (<code>&minus;1.486</code> vs iso-FLOP dense <code>43.225</code>; <code>W4+RAM8 = 43.061</code>; <code>W4-all = 43.074</code>;
+            <code>Engram-On &minus; Off = &minus;13.43</code>), beating exact iso-table-byte <code>wide</code> (<code>16,384&times;128</code>,
+            <code>42.284</code>) by <code>&minus;0.545 PPL</code> (<code>p_holm = 0.0146</code>) with 4&times; fewer active projection
+            params. Scaling host-RAM rows 4&times; (<code>262k&times;32</code>, <code>0</code> extra active FLOPs) reaches
+            <strong>40.939 PPL</strong> (<code>42.141</code> W4+RAM8, 89% of the 6L&rarr;12L gap); composing with <code>direct_ag</code>
+            hits <strong>41.518 PPL</strong>; and at <strong>High-TPP (<code>d=160, 4L</code>, 48M tok)</strong>, <code>Engram</code>
+            crushes iso-FLOP dense by <strong>&minus;5.639 FP32 / &minus;7.523 W4+RAM8</strong> (<code>39.736</code> vs
+            <code>45.375</code>, <code>p_holm = 0.00051</code>) while jumping 32k static fact memorization from
+            <strong>9.36% &rarr; 99.97%</strong> with ~0% unified-memory CPU host-RAM latency overhead (caveat: unseen-2g OOD
+            regresses <code>+0.022..+0.101</code> nats and eager gather needs a fused kernel).
+          </p>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 7.</strong> Gate 3C long-context token-mixer bake-off (12.6M Micro-LM, n=3 seeds, FP32 &amp; W4A8). <code>2:1 Local-SWA-RoPE + Global-NoPE</code> wins on accuracy, W4A8 PTQ, KV size, and 4K speed simultaneously, composing cleanly with <code>R=1 direct_ag</code>.</figcaption>
+            <div id="chart-phase3-3c" style="height:365px;"></div>
+          </figure>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 8.</strong> Gate 3D <code>DeepSeek Engram</code> + <code>HashTrace</code> scaling at 6L (left) and High-TPP 4L (right, n=3 seeds on M4 Pro MPS). Unlike looped depth, external conditional memory beats exact iso-train-FLOP dense decisively at both scales with zero extra active FLOPs.</figcaption>
+            <div id="chart-phase3-3d" style="height:375px;"></div>
+          </figure>
+
+          <p style="font-size:14px; color:var(--muted);">
+            Full audited Part II reports &amp; raw ledger:
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3C_REPORT.md">GATE3C_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3D_REPORT.md">GATE3D_REPORT.md</a> &middot;
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/results.tsv">results.tsv</a>.
-            <em>Next up in Phase 3:</em> Gate 3C (<code>ParaTTT</code> + <code>3:1 NoPE</code> + MQAR), Gate 3D (<code>Engram</code>), Gate 3E (<code>StepJEPA</code> + <code>STRAT</code>), Gate 3F (Composition), Gate 3G (<code>GSQ-RCO</code>).
+            <em>Active now:</em> Gate 3E (<code>StepJEPA</code> + <code>ReJEPA log-cosh</code> + clean-room <code>STRAT</code> on M4 Pro) ||
+            Gate 3H (<code>FWEM-Mini</code> + <code>MaxRL</code> on GTX 1650) &rarr; Gate 3F (Composition Bake-Off combining all verified <code>PROMOTE</code> winners!) &rarr; Gate 3G (<code>GSQ-RCO</code>).
           </p>
         </section>
 
         <section id="prior-art">
-          <h2>6. Prior art &amp; reproducibility</h2>
+          <h2>7. Prior art &amp; reproducibility</h2>
           <ul>
             <li><strong>Muon / Moonlight / Polar Express:</strong> Jordan et al. (2024); Liu et al. (2025); Amsel et al. (2025).</li>
             <li><strong>Randomized Hadamard &amp; E8 LLM Quantization:</strong> QuIP# (Tseng et al., ICML 2024); QuaRot (Ashkboos et al., 2024); SpinQuant (Liu et al., 2024).</li>
@@ -1297,6 +1401,75 @@ python -m math_for_llms.run_suite2_v2 --steps 1500</pre>
       yaxis: {{ ...baseLayout.yaxis, title: 'Val Perplexity (d=160, 4L, lower=better)', range: [42, 53] }},
       legend: {{ orientation: 'h', y: 1.15 }},
       margin: {{ l: 52, r: 16, t: 36, b: 64 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 7: Gate 3C Long-Context Mixers (12.6M, n=3)
+    const p3c = DATA.phase3.g3c;
+    const cItems = [
+      ['Pure ParaTTT<br>(6L, O(1) state)', '3c_parattt_pure', CLAY],
+      ['2:1 ParaTTT<br>+ Global-NoPE', '3c_hybrid_parattt_nope', OCHRE],
+      ['6L RoPE Base<br>(1,500 st)', '3a_baseline', SAGE],
+      ['R=1 Direct AG<br>(6L RoPE)', '3bp_dense_6L_direct_ag', SAGE_LIGHT],
+      ['2:1 SWA-RoPE<br>+ Global-NoPE', '3c_hybrid_swa_nope', GREEN],
+      ['2:1 SWA+NoPE<br>+ R=1 Direct AG', '3c_hybrid_swa_nope_ag', GREEN],
+      ['6L Iso-FLOP<br>(1,733 st)', '3c_iso_train_flop_base', GREEN_LIGHT],
+    ];
+    Plotly.newPlot('chart-phase3-3c', [
+      {{
+        type: 'bar', name: 'FP32 Val PPL (n=3)',
+        x: cItems.map(i => i[0]),
+        y: cItems.map(i => p3c[i[1]].val_ppl_mean),
+        error_y: {{ type: 'data', array: cItems.map(i => p3c[i[1]].val_ppl_std), visible: true, color: '#24352f', thickness: 1.3 }},
+        marker: {{ color: cItems.map(i => i[2]) }},
+        text: cItems.map(i => p3c[i[1]].val_ppl_mean.toFixed(2)),
+        textposition: 'outside',
+      }},
+      {{
+        type: 'scatter', mode: 'markers', name: 'Zero-Shot W4A8 PPL',
+        x: cItems.map(i => i[0]),
+        y: cItems.map(i => p3c[i[1]].w4a8_ppl_mean),
+        marker: {{ color: '#24352f', size: 7, symbol: 'diamond-open', line: {{ width: 1.8 }} }},
+      }},
+    ], {{
+      ...baseLayout,
+      yaxis: {{ ...baseLayout.yaxis, title: 'Val Perplexity (282k val, lower=better)', range: [40, 52] }},
+      legend: {{ orientation: 'h', y: 1.13 }},
+      margin: {{ l: 52, r: 16, t: 36, b: 84 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 8: Gate 3D DeepSeek Engram + HashTrace (M4 Pro MPS, n=3)
+    const p3d = DATA.phase3.g3d;
+    const dItems = [
+      ['6L MPS Base<br>(1,500 st)', '3d_mps_baseline', SAGE],
+      ['6L Iso-FLOP<br>(1,523 st)', '3d_dense_iso_active', SAGE_LIGHT],
+      ['Engram Wide<br>(16k×128)', '3d_engram_wide', OCHRE],
+      ['Engram Narrow<br>(65k×32)', '3d_engram_narrow', GREEN],
+      ['Engram Narrow<br>+ Direct AG', '3d_engram_narrow_plus_ag', GREEN],
+      ['Engram Large<br>(262k×32)', '3d_engram_large', GREEN],
+      ['HTPP 4L<br>Iso-FLOP', '3d_htpp_dense_4L_isoflop', CLAY],
+      ['HTPP 4L<br>Engram Narrow', '3d_htpp_engram_narrow', VIOLET],
+    ];
+    Plotly.newPlot('chart-phase3-3d', [
+      {{
+        type: 'bar', name: 'FP32 Val PPL (n=3)',
+        x: dItems.map(i => i[0]),
+        y: dItems.map(i => p3d[i[1]].val_ppl_mean),
+        error_y: {{ type: 'data', array: dItems.map(i => p3d[i[1]].val_ppl_std), visible: true, color: '#24352f', thickness: 1.3 }},
+        marker: {{ color: dItems.map(i => i[2]) }},
+        text: dItems.map(i => p3d[i[1]].val_ppl_mean.toFixed(2)),
+        textposition: 'outside',
+      }},
+      {{
+        type: 'scatter', mode: 'markers', name: 'W4A8 + INT8 RAM PPL',
+        x: dItems.map(i => i[0]),
+        y: dItems.map(i => p3d[i[1]].w4a8_ram8_ppl_mean),
+        marker: {{ color: '#24352f', size: 7, symbol: 'diamond-open', line: {{ width: 1.8 }} }},
+      }},
+    ], {{
+      ...baseLayout,
+      yaxis: {{ ...baseLayout.yaxis, title: 'Val Perplexity (lower=better)', range: [38, 52.5] }},
+      legend: {{ orientation: 'h', y: 1.13 }},
+      margin: {{ l: 52, r: 16, t: 36, b: 84 }},
     }}, {{ responsive: true, displayModeBar: false }});
   </script>
 </body>

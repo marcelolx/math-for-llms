@@ -62,20 +62,13 @@ Discover and rigorously validate genuine small-model architectural breakthroughs
 ### Gate 3B+ — Memory-KV, `CLR`/`SRP`, Parallel Final Loop & `R=1` Folded Affine+Gate (**DONE** — Audited `PASS WITH CAVEATS`)
 - **Outcome:** **`R=1` Folded Per-Layer Affine+Gate** (`direct_ag` `43.355`, `p=0.0053`, Family-A Holm `0.0475`; `adaln_r1` `43.256`, persists `36.530` vs `36.852` at 2,642 st; algebraic weight-fold `1.00×` lat, `+31.5 KB` FP16 biases) → **`PROMOTE (low-risk default)`** for Target A / `CONDITIONAL` for Target B! `OmegaLoop CLR`, `U-MoLT/MoLT-KV`, and `Final-Loop Mixtures` → **`DROP`**; High-TPP (`41–62` ne-TPP) narrows `LOOM 4L×2+AdaLN` (`44.136`) and flat-`B=32` `SRP` (`44.225`) to `+0.20/+0.29` behind iso-FLOP dense (`43.934`, W4A8 NS `ph=0.273`) → weak `CONDITIONAL`. See `GATE3B_PLUS_REPORT.md` & `REVIEW_3B_PLUS.md`.
 
-### Gate 3C — Hybrid Long-Context Token Mixer (**IN PROGRESS**)
-- **Papers:** `ParaTTT` (`arXiv:2610.38255`, FP32 `naive_picard_parattt`), `Pleias Testo-3B` (`3:1` + `NoPE`), `Muse-Glimmer-30B` (`3:1 Local-RoPE + Global-NoPE` + Gated Attention), and **`arXiv:2612.20740` TTT Guardrail**.
-- **Experiments (3 seeds):**
-  1. Implement clean FP32 `ParaTTT (N=2)` Picard refinement layer as a **dedicated** fast-weight module (never retrofit onto pretrained `mlp.down_proj` per `2612.20740`) and benchmark GTX 1650 speed & VRAM first!
-  2. Compare: (a) Full RoPE Attention baseline, (b) `3:1 Local-RoPE + Global-NoPE` Gated Attention control (`Muse-Glimmer` layout), (c) Pure `ParaTTT (N=2)`, (d) **`3:1 ParaTTT + NoPE Gated Attention`** (+ Q/K/V RMSNorm + optional SWA).
-  3. Score on **BOTH** `val_bpb`/`val_ppl` **AND** a synthetic **multi-query associative recall (MQAR) / needle-in-haystack** benchmark (`seq_len=256 → 1024` extrapolation), AND **mandatory `TTT-On − TTT-Off` delta on the exact same checkpoint** (proving fast weights actively contribute!).
+### Gate 3C — Hybrid Long-Context Token Mixer (**DONE** — Audited `PASS WITH CAVEATS`)
+- **Outcome:** **`2:1 Local-SWA-RoPE (W=64) + Global-NoPE Gated Attention`** (`42.567 ± 0.137`, **`-0.998` FP32 `p_holm_pool=0.0169`**, **`-1.040` W4A8 `p_holm=0.0009`**, `-1.6%` MACs, `2.91×` smaller 4K KV, `2.65×` GPU / `2.17×` CPU `B=32` speedup @4K, composes w/ `direct_ag` → `42.382`) → **`PROMOTE (strong default)`** for Target A / `CONDITIONAL` for Target B! NLMS-stabilized `ParaTTT (N=2)` passed all 4 `TTT-On − Off` guardrails (`-219` to `-245` PPL) & flat `384 KiB` state, but lost short LM and widened W4A8 gap `+0.87–0.88` → `CONDITIONAL (≥12K)` / `DROP`. See `GATE3C_REPORT.md` & `REVIEW_3C.md`.
 
-### Gate 3D — External Conditional Memory (`Engram`)
-- **Papers:** `DeepSeek Engram` (`arXiv:2601.07372`), `HashTrace` (`4× rows × ¼× width` sizing).
-- **Experiments (3 seeds):**
-  1. Add deterministic $O(1)$ hashed 2/3/4-gram `Engram` tables + gated residual into layers 1–2.
-  2. Verify `HashTrace` sizing ablation (`more rows × narrower dim` vs `fewer rows × wider dim` at iso-table-bytes) and measure **iso-active-param `val_bpb`**, **rare-token NLL**, and **CPU host-RAM lookup overhead**.
+### Gate 3D — External Conditional Memory (`Engram`) (**DONE** — Audited `PASS WITH CAVEATS`)
+- **Outcome (M4 Pro MPS, 11/11 LM hypotheses pooled-Holm sig `ph_lm≤0.015`):** **`DeepSeek Engram` (`L1–L2`, `2g+3g`) + `HashTrace` tall-narrow sizing (`65,536×32`)** hit **`41.739 ± 0.065`** (`-1.486` vs iso-FLOP `43.225`, `W4+RAM8=43.061`, `W4-all=43.074`, `On-Off=-13.43`), beat iso-byte `wide` by `-0.545` (`ph=0.0146`), scaled to `40.939` (`262k×32`, `0` extra FLOPs), composed additively w/ `direct_ag` (`41.518`), crushed High-TPP `4L` iso-FLOP by **`-5.64` FP32 / `-7.52` W4A8** (`ph=0.00051`), and jumped 32k facts `9.36% → 99.97%` at ~0% unified-RAM overhead → **`PROMOTE` (Target A, w/ RAM & OOD caveats)** / `CONDITIONAL (weak decoder)` (Target B). See `GATE3D_REPORT.md` & `REVIEW_3D.md`.
 
-### Gate 3E — Latent Reasoning & Geometric Structure
+### Gate 3E — Latent Reasoning & Geometry (**RUNNING** — MacBook Pro M4 Pro `gate-3e`)
 - **Papers:** `StepJEPA` (`arXiv:2611.40377`) + `SIGReg` (`2603.19312`) / `SADL` (`2611.21596`) + **`ReJEPA` (`arXiv:2611.31910`)** + `STRAT` (`arXiv:2609.32927` — **clean-room PyTorch from paper math ONLY, zero GPL code!**) + `2612.26987` / `predictive-representations` guardrails.
 - **Experiments (3 seeds — dedicated OOD reasoning benchmarks, NOT WikiText PPL alone!):**
   1. **3E.1 (`StepJEPA` + `ReJEPA`):** Build a clean synthetic multi-step reasoning benchmark (ProntoQA-style proofs + 3–6 step arithmetic tested OOD at 8–10 steps). Train `~12–19M` scratch models comparing: Explicit CoT vs `StepJEPA (K=2, 4)` with **`SIGReg` alone vs `SIGReg + SADL`** AND **1-line `ReJEPA` overflow-safe `log-cosh` (`(e.abs() + F.softplus(-2.0 * e.abs()) - math.log(2.0)).mean()`) vs MSE** + adaptive halting head. Never rank JEPA encoders by self-prediction loss alone — always score by downstream OOD task accuracy & frozen probe!
@@ -91,7 +84,7 @@ Discover and rigorously validate genuine small-model architectural breakthroughs
   1. **Zero-Byte Row-Scale-Only Dynamic-KL PTQ (~2–5 min FP32, 100% ONNX W4A8 compatible):** Freeze INT4/INT2 codes and tune ONLY per-row/per-group scales using candidate-wise Dynamic KL (top-64 union + tail bucket) + `CoreQ` mismatch-corrected Hessian on the Gate `3F` winner AND `bemtevi v1.0` (`val.jsonl`).
   2. **Mixed-Precision 2–3 Bit Frontier (`GSQ` + `RCO` / KL-Knapsack):** Test Gumbel-Softmax discrete scalar grid learning (`GSQ`, plain group-wise INT / ONNX compatible!) + exact-MiB Riemannian / KL-sensitivity Knapsack bit allocation (`RCO`, 2–3 bit average) against `W4A8` / `RS1-CQ4` / `E8-4bit` on the Gate `3F` winner and `bemtevi v1.0` (`46.1 MiB → ~28–35 MiB`?).
 
-### Gate 3H — Live Memory Pilot (`FWEM-Mini`, Optional Side-Gate / Phase 5 Kickoff, ~45–60 min)
+### Gate 3H — Live Memory Pilot (`FWEM-Mini`, **RUNNING** — Windows GTX 1650)
 - **Papers:** `FWEM` (`arXiv:2612.27029`, Apache-2.0) + `MaxRL` (`arXiv:2602.02710`) + `2612.20740` guardrail.
 - **Scope (explicitly decoupled from Phase 4 `bemtevi v2`):**
   1. Pilot MIT's blank external 2-layer MLP fast-weight store (`d=384, 512 neurons ≈ 1.5 MiB`, trained with `Muon`, zero test-time gradients) with **mandatory `Mem-On − Mem-Off` evaluation** on multi-chunk gist + verbatim-ID recall.

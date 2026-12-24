@@ -4,7 +4,7 @@
 
 - **Interactive Blog & Charts:** [marcelolx.github.io/math-for-llms](https://marcelolx.github.io/math-for-llms/)
 - **Full Technical Report (Suites 1–3):** [REPORT.md](REPORT.md)
-- **Phase 3 Audited Gate Reports:** [Gate 3A](phase3/GATE3A_REPORT.md) · [Gate 3B](phase3/GATE3B_REPORT.md) · [Gate 3B+](phase3/GATE3B_PLUS_REPORT.md) · [results.tsv](phase3/results.tsv)
+- **Phase 3 Audited Gate Reports:** [Gate 3A](phase3/GATE3A_REPORT.md) · [Gate 3B](phase3/GATE3B_REPORT.md) · [Gate 3B+](phase3/GATE3B_PLUS_REPORT.md) · [Gate 3C](phase3/GATE3C_REPORT.md) · [Gate 3D](phase3/GATE3D_REPORT.md) · [results.tsv](phase3/results.tsv)
 - **Thematic Audit & Prior Art:** [00-formal-math-audit.md](00-formal-math-audit.md)
 - **On-Device PT-BR ASR Models:** [Bem-te-vi 81M (`marcelolx/bemtevi`)](https://huggingface.co/marcelolx/bemtevi) · [Whistle PT-BR v7/v10 (`marcelolx/whistle-ptbr`)](https://huggingface.co/marcelolx/whistle-ptbr)
 
@@ -35,7 +35,7 @@ All experiments run deterministically on a single **NVIDIA GTX 1650 (4 GB VRAM)*
 
 ---
 
-## Phase 3 — Small-LLM Breakthrough Ladder (In Progress, Gates 3A–3B+ Complete & Audited)
+## Phase 3 — Small-LLM Breakthrough Ladder (In Progress, Gates 3A–3D Complete & Audited)
 
 Starting from our locked `12.59M` Hybrid Muon + QK-Norm baseline (`43.565 ± 0.092 PPL`, `1.34636 BPB`, `W4A8 45.203`), every Phase 3 gate executes in a fresh clean-refresh session across **3 seeds (`42, 43, 44`)**, Holm-Bonferroni family correction, zero-shot `W4A8`/`RS1-CQ4`/`E8-4bit` PTQ, and an independent read-only CPU audit with empirical GPU verification:
 
@@ -43,8 +43,13 @@ Starting from our locked `12.59M` Hybrid Muon + QK-Norm baseline (`43.565 ± 0.0
 - **Gate 3B ([Report](phase3/GATE3B_REPORT.md)):** `emb_gain` (`43.567`, `p = 0.947`) cleanly refuted Gate 3A's embedding-gain hypothesis; `InfiLoop` (`2610.11570`) **DROPPED** without deep supervision; `LOOM + AdaLN-Zero` (`6L×2 = 42.020`, `p_holm = 0.0236` iso-token) loses `-4.93 PPL` to iso-train-FLOP `6L` dense (`36.852`) at ~1 TPP.
 - **Gate 3B+ ([Report](phase3/GATE3B_PLUS_REPORT.md)):**
   - **`R=1` Folded Per-Layer Affine+Gate — `PROMOTE (low-risk default)` for ≤500M LLMs:** Minimal `direct_ag` (`+13.8k` params, no MLP) reaches **`43.355 ± 0.069 PPL`** (`-0.210`, `p = 0.0053`, Family-A Holm `0.0475`); `adaln_r1` reaches **`43.256 ± 0.186`** and persists at 2,642 steps (`36.530` vs `36.852`, `-0.87%`). Algebraic weight folding achieves **`1.00×` decode latency** (`8.01 ms` GPU / `6.70 ms` CPU, `+31.5 KB` FP16 biases, `44.862` W4A8).
-  - **High-TPP Stress Test (`d=160, 4L`, 41–62 non-emb TPP):** Data saturation shrinks `LOOM 4L×2+AdaLN` (`44.136`) and flat-latency batched `OmegaLoop SRP` (`44.225`, `3,520 tok/s` at `B=32`) to `+0.20 / +0.29 PPL` behind iso-train-FLOP dense (`43.934`), leaving both weak `CONDITIONAL` (W4A8 diff NS `p_holm = 0.273`). `OmegaLoop CLR`, `U-MoLT / MoLT-KV`, and `Final-Loop Mixtures` (`+17.7%` FLOPs) are **DROPPED**.
-- **Next Gates:** `3C` (`ParaTTT` + `3:1 NoPE` + MQAR) → `3D` (`Engram`) → `3E` (`StepJEPA` + `STRAT`) → `3F` (Composition) → `3G` (`GSQ-RCO` + Dynamic-KL PTQ) → `3H` (`FWEM-Mini`).
+  - **High-TPP (`41–62` non-emb TPP):** Data saturation narrows `LOOM 4L×2+AdaLN` (`44.136`) and flat-latency batched `OmegaLoop SRP` (`44.225`, `3,520 tok/s` at `B=32`) to `+0.20 / +0.29 PPL` behind iso-train-FLOP dense (`43.934`, W4A8 diff NS `p_holm = 0.273`). `CLR`, `U-MoLT`, and `Final-Loop Mixtures` (`+17.7%` FLOPs) are **DROPPED**.
+- **Gate 3C ([Report](phase3/GATE3C_REPORT.md)):**
+  - **`2:1 Local-SWA-RoPE (W=64) + Global-NoPE Gated Attention` — `PROMOTE (strong default)` for ≤500M LLMs:** Reaches **`42.567 ± 0.137 PPL`** (**`-0.998` FP32 `p_holm_pool = 0.0169`**, **`-1.040` W4A8 `p_holm = 0.0009`**) at **`-1.6%` fewer training MACs**, **`2.91×` smaller 4K KV**, and **`2.65×` GPU / `2.17×` CPU `B=32` speedup @4K**, composing cleanly with `R=1 direct_ag` (`42.382`).
+  - **NLMS-stabilized `ParaTTT (N=2)`:** Passes all 4 `TTT-On − TTT-Off` guardrails (`-219` to `-245` PPL, `p_holm ≤ 0.0125`) and flat `384 KiB` `O(1)` state, but loses short-context LM and widens W4A8 gap `+0.87–0.88` (`CONDITIONAL ≥12K` / `DROP`).
+- **Gate 3D ([Report](phase3/GATE3D_REPORT.md)):**
+  - **`DeepSeek Engram` + `HashTrace` Tall-Narrow — `PROMOTE` for ≤500M LLMs (11/11 LM hypotheses pooled-Holm sig `p_holm ≤ 0.015`):** `engram_narrow` (`65,536×32`, `15.29 MiB` W4+RAM4) reaches **`41.739 ± 0.065 PPL`** (`-1.486` vs iso-FLOP `43.225`, `W4+RAM8 43.061`, `On-Off -13.43`), beating iso-byte `wide` (`16,384×128`) by **`-0.545 PPL` (`p_holm = 0.0146`)**; `engram_large` (`262,144×32`, `0` extra FLOPs) reaches **`40.939`** (`W4+RAM8 42.141`, 89% of `6L→12L` dense gap); composes additively with `direct_ag` (`41.518`); **High-TPP `4L` crushes iso-FLOP dense by `-5.64` FP32 / `-7.52` W4A8 (`p_holm = 0.00051`)**; 32k static facts jump **`9.36% → 99.97%`** with ~0% unified-RAM latency delta.
+- **Active & Next Gates:** `3E` (`StepJEPA` + `ReJEPA` + `STRAT`, running on M4 Pro) || `3H` (`FWEM-Mini` + `MaxRL`, running on Windows) → `3F` (Composition Bake-Off combining all verified `PROMOTE` winners!) → `3G` (`GSQ-RCO` + Row-Scale Dynamic-KL PTQ).
 
 ---
 
