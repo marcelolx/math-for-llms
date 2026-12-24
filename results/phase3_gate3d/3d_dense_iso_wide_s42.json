@@ -1,0 +1,170 @@
+{
+  "run_name": "3d_dense_iso_wide_s42",
+  "arm": "3d_dense_iso_wide",
+  "device": "mps",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "use_direct_ag": false,
+    "use_engram": false,
+    "engram_layers": [],
+    "engram_orders": [],
+    "engram_heads": 2,
+    "engram_num_rows": 65536,
+    "engram_table_dim": 32,
+    "engram_conv_kernel": 4,
+    "engram_zero_init_scale": true
+  },
+  "optimizer": {
+    "lr": 0.003,
+    "lr_muon": 0.025,
+    "wd": 0.05,
+    "engram_lr": 0.003,
+    "engram_wd": 0.0,
+    "engram_proj_opt": "adamw"
+  },
+  "total_params": 12588672,
+  "total_params_m": 12.5887,
+  "active_params": 12588672,
+  "active_params_m": 12.5887,
+  "non_emb_active_params": 9442944,
+  "engram_table_params": 0,
+  "engram_table_params_m": 0.0,
+  "engram_proj_params": 0,
+  "backbone_w4_mib": 6.19,
+  "steps": 1590,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "total_tokens": 13025280,
+  "unique_token_pool": 40000000,
+  "equiv_epochs": 0.326,
+  "accounting": {
+    "blocks_fwd_macs": 10027008.0,
+    "engram_fwd_macs": 0.0,
+    "lm_head_fwd_macs": 3145728.0,
+    "infer_decode_macs_no_head": 10027008.0,
+    "infer_decode_macs_with_head": 13172736.0,
+    "total_fwd_macs": 13172736.0,
+    "lm_head_frac": 0.2388,
+    "engram_mac_overhead_pct": 0.0,
+    "train_macs_per_tok": 39518208.0,
+    "kv_bytes_per_tok_fp16": 3072.0,
+    "engram_state_bytes_per_seq_fp16": 0.0,
+    "engram_total_tables": 0.0,
+    "engram_total_rows": 0.0,
+    "engram_table_params": 0.0,
+    "engram_table_mib_fp32": 0.0,
+    "engram_table_mib_fp16": 0.0,
+    "engram_table_mib_int8": 0.0,
+    "engram_table_mib_int4": 0.0
+  },
+  "total_train_gmacs": 514735.72,
+  "train_sec": 485.4,
+  "train_tok_s": 26834.0,
+  "peak_vram_mib": 2088.7,
+  "verify_init": {
+    "seq_len": 64,
+    "splits_checked": 5,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 0.7453,
+    "max_kv_decode_diff": 2.384e-06,
+    "max_cpu_offload_decode_diff": 0.0
+  },
+  "verify_trained": {
+    "seq_len": 256,
+    "splits_checked": 5,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 19.5055,
+    "max_kv_decode_diff": 1.907e-05,
+    "max_cpu_offload_decode_diff": 0.0
+  },
+  "val_loss": 3.75118,
+  "val_ppl": 42.571,
+  "val_bpb": 1.33813,
+  "val_tokens": 282624,
+  "val_bytes": 1143021,
+  "ptq": {
+    "none": {
+      "val_loss": 3.75118,
+      "val_ppl": 42.571,
+      "val_bpb": 1.33813,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8": {
+      "val_loss": 3.78819,
+      "val_ppl": 44.176,
+      "val_bpb": 1.35133,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4": {
+      "val_loss": 3.77732,
+      "val_ppl": 43.699,
+      "val_bpb": 1.34745,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit": {
+      "val_loss": 3.77274,
+      "val_ppl": 43.499,
+      "val_bpb": 1.34582,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    }
+  },
+  "engram_ablation": {},
+  "decode_bench": {},
+  "arch_diag": {},
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "train_loss": 5.2847,
+      "val_loss": 4.371,
+      "val_ppl": 79.123,
+      "val_bpb": 1.58822,
+      "sec": 151.7,
+      "tok_s": 27005.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_loss": 4.1685,
+      "val_loss": 3.91593,
+      "val_ppl": 50.196,
+      "val_bpb": 1.42286,
+      "sec": 304.3,
+      "tok_s": 26922.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_loss": 3.8281,
+      "val_loss": 3.68458,
+      "val_ppl": 39.828,
+      "val_bpb": 1.3388,
+      "sec": 455.7,
+      "tok_s": 26967.0
+    },
+    {
+      "step": 1590,
+      "tokens": 13025280,
+      "train_loss": 3.707,
+      "val_loss": 3.75118,
+      "val_ppl": 42.571,
+      "val_bpb": 1.33813,
+      "sec": 485.4,
+      "tok_s": 26834.0
+    }
+  ]
+}
