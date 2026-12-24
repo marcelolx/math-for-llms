@@ -1,0 +1,303 @@
+{
+  "gate": "3C",
+  "title": "Phase 3 Gate 3C — ParaTTT (N=2) FP32 + 2:1 Local-RoPE / Global-NoPE + TTT-On/Off + MQAR Extrapolation",
+  "created_before_training": true,
+  "seeds": [42, 43, 44],
+  "alpha": 0.05,
+  "holm_policy": "Compute exact float64 Holm-Bonferroni BOTH family-wise (A, B, C) AND pooled across all confirmatory hypotheses (m_total=19). Any exploratory follow-up outside this file MUST be labeled post-hoc.",
+  "locked_config": {
+    "lm_backbone": {
+      "vocab_size": 8192,
+      "seq_len": 256,
+      "dim": 384,
+      "layers": 6,
+      "heads": 6,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "mlp_hidden": 1024,
+      "global_layers": [2, 5],
+      "swa_window": 64,
+      "ttt_heads": 4,
+      "ttt_head_dim": 64,
+      "ttt_mlp_dim": 64,
+      "ttt_chunk_size": 64,
+      "ttt_picard_iters": 2,
+      "ttt_picard_damping": 0.8,
+      "ttt_eta_max": 0.5,
+      "ttt_output_gate": "headwise",
+      "steps_iso_tok": 1500,
+      "steps_iso_flop_parattt": 1733,
+      "batch_size": 16,
+      "grad_accum": 2,
+      "lr": 0.003,
+      "lr_muon": 0.025,
+      "wd": 0.05
+    },
+    "mqar_backbone": {
+      "vocab_size": 512,
+      "seq_len_train": 256,
+      "eval_seq_lens": [256, 512, 1024],
+      "n_pairs_train": [8, 16],
+      "n_pairs_eval": 16,
+      "n_eval_seqs": 512,
+      "dim": 192,
+      "layers": 6,
+      "heads": 6,
+      "kv_heads": 2,
+      "head_dim": 32,
+      "mlp_hidden": 512,
+      "global_layers": [2, 5],
+      "swa_window": 64,
+      "ttt_heads": 4,
+      "ttt_head_dim": 32,
+      "ttt_mlp_dim": 64,
+      "ttt_chunk_size": 64,
+      "ttt_picard_iters": 2,
+      "ttt_picard_damping": 0.8,
+      "ttt_eta_max": 0.5,
+      "steps": 1500,
+      "batch_size": 32
+    }
+  },
+  "arms": {
+    "3a_baseline": {
+      "source_dir": "phase3_gate3a",
+      "role": "locked_reference",
+      "arch": "dense",
+      "steps": 1500
+    },
+    "3bp_dense_6L_direct_ag": {
+      "source_dir": "phase3_gate3b_plus",
+      "role": "locked_promoted_ag_reference",
+      "arch": "dense+direct_ag",
+      "steps": 1500
+    },
+    "3c_hybrid_swa_nope": {
+      "source_dir": "phase3_gate3c",
+      "role": "primary_control_muse_glimmer_testo",
+      "arch": "hybrid_swa_nope",
+      "steps": 1500
+    },
+    "3c_hybrid_swa_nope_ag": {
+      "source_dir": "phase3_gate3c",
+      "role": "primary_ag_composition",
+      "arch": "hybrid_swa_nope+direct_ag",
+      "steps": 1500
+    },
+    "3c_parattt_pure": {
+      "source_dir": "phase3_gate3c",
+      "role": "primary_parattt_pure",
+      "arch": "parattt_pure",
+      "steps": 1500
+    },
+    "3c_hybrid_parattt_nope": {
+      "source_dir": "phase3_gate3c",
+      "role": "primary_parattt_hybrid",
+      "arch": "hybrid_parattt_nope",
+      "steps": 1500
+    },
+    "3c_iso_train_flop_base": {
+      "source_dir": "phase3_gate3c",
+      "role": "iso_train_flop_control_for_parattt",
+      "arch": "dense",
+      "steps": 1733
+    },
+    "mqar_dense_rope": {
+      "source_dir": "phase3_gate3c/mqar",
+      "role": "mqar_baseline",
+      "arch": "dense",
+      "steps": 1500
+    },
+    "mqar_hybrid_swa_nope": {
+      "source_dir": "phase3_gate3c/mqar",
+      "role": "mqar_swa_nope_control",
+      "arch": "hybrid_swa_nope",
+      "steps": 1500
+    },
+    "mqar_parattt_pure": {
+      "source_dir": "phase3_gate3c/mqar",
+      "role": "mqar_parattt_pure",
+      "arch": "parattt_pure",
+      "steps": 1500
+    },
+    "mqar_hybrid_parattt_nope": {
+      "source_dir": "phase3_gate3c/mqar",
+      "role": "mqar_parattt_hybrid",
+      "arch": "hybrid_parattt_nope",
+      "steps": 1500
+    }
+  },
+  "confirmatory_hypotheses": [
+    {
+      "id": "H1.1",
+      "family": "A_LM_WikiText103",
+      "description": "2:1 Local-SWA-RoPE + Global-NoPE Gated Attn vs 6L Full RoPE baseline (FP32 val_ppl)",
+      "arm": "3c_hybrid_swa_nope",
+      "base": "3a_baseline",
+      "metric": "val_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H1.2",
+      "family": "A_LM_WikiText103",
+      "description": "R=1 direct_ag composition on 2:1 SWA+NoPE vs plain 2:1 SWA+NoPE (FP32 val_ppl)",
+      "arm": "3c_hybrid_swa_nope_ag",
+      "base": "3c_hybrid_swa_nope",
+      "metric": "val_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H1.3",
+      "family": "A_LM_WikiText103",
+      "description": "2:1 SWA+NoPE+direct_ag vs 6L Full RoPE+direct_ag (apples-to-apples AG control, FP32 val_ppl)",
+      "arm": "3c_hybrid_swa_nope_ag",
+      "base": "3bp_dense_6L_direct_ag",
+      "metric": "val_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H1.4",
+      "family": "A_LM_WikiText103",
+      "description": "6L Pure ParaTTT (N=2) vs 6L Full RoPE baseline (iso-token, FP32 val_ppl)",
+      "arm": "3c_parattt_pure",
+      "base": "3a_baseline",
+      "metric": "val_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H1.5",
+      "family": "A_LM_WikiText103",
+      "description": "6L Pure ParaTTT (N=2) vs exact iso-train-FLOP 6L Full RoPE (1733 st, FP32 val_ppl)",
+      "arm": "3c_parattt_pure",
+      "base": "3c_iso_train_flop_base",
+      "metric": "val_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H1.6",
+      "family": "A_LM_WikiText103",
+      "description": "2:1 ParaTTT + Global-NoPE vs 6L Full RoPE baseline (iso-token, FP32 val_ppl)",
+      "arm": "3c_hybrid_parattt_nope",
+      "base": "3a_baseline",
+      "metric": "val_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H1.7",
+      "family": "A_LM_WikiText103",
+      "description": "2:1 ParaTTT + Global-NoPE vs 2:1 SWA-RoPE + Global-NoPE (isolates ParaTTT vs SWA, FP32 val_ppl)",
+      "arm": "3c_hybrid_parattt_nope",
+      "base": "3c_hybrid_swa_nope",
+      "metric": "val_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H1.8",
+      "family": "A_LM_WikiText103",
+      "description": "2:1 ParaTTT + Global-NoPE vs iso-train-FLOP 6L Full RoPE (1733 st, FP32 val_ppl)",
+      "arm": "3c_hybrid_parattt_nope",
+      "base": "3c_iso_train_flop_base",
+      "metric": "val_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H2.1",
+      "family": "B_TTT_Guardrail",
+      "description": "Pure ParaTTT: TTT-On vs TTT-Off on exact same checkpoint (WikiText-103 FP32 val_ppl)",
+      "arm": "3c_parattt_pure",
+      "base": "3c_parattt_pure",
+      "metric": "ttt_on_fp32_vs_off_fp32_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H2.2",
+      "family": "B_TTT_Guardrail",
+      "description": "2:1 ParaTTT+NoPE: TTT-On vs TTT-Off on exact same checkpoint (WikiText-103 FP32 val_ppl)",
+      "arm": "3c_hybrid_parattt_nope",
+      "base": "3c_hybrid_parattt_nope",
+      "metric": "ttt_on_fp32_vs_off_fp32_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H2.3",
+      "family": "B_TTT_Guardrail",
+      "description": "Pure ParaTTT: TTT-On vs TTT-Off under zero-shot W4A8 PTQ (WikiText-103 W4A8 val_ppl)",
+      "arm": "3c_parattt_pure",
+      "base": "3c_parattt_pure",
+      "metric": "ttt_on_w4a8_vs_off_w4a8_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H2.4",
+      "family": "B_TTT_Guardrail",
+      "description": "2:1 ParaTTT+NoPE: TTT-On vs TTT-Off under zero-shot W4A8 PTQ (WikiText-103 W4A8 val_ppl)",
+      "arm": "3c_hybrid_parattt_nope",
+      "base": "3c_hybrid_parattt_nope",
+      "metric": "ttt_on_w4a8_vs_off_w4a8_ppl",
+      "lower_is_better": true
+    },
+    {
+      "id": "H3.1",
+      "family": "C_MQAR_Extrapolation",
+      "description": "MQAR T=512 (2x extrap): 2:1 SWA+NoPE vs Full RoPE (exact-match acc %)",
+      "arm": "mqar_hybrid_swa_nope",
+      "base": "mqar_dense_rope",
+      "metric": "mqar_acc_512",
+      "lower_is_better": false
+    },
+    {
+      "id": "H3.2",
+      "family": "C_MQAR_Extrapolation",
+      "description": "MQAR T=1024 (4x extrap): 2:1 SWA+NoPE vs Full RoPE (exact-match acc %)",
+      "arm": "mqar_hybrid_swa_nope",
+      "base": "mqar_dense_rope",
+      "metric": "mqar_acc_1024",
+      "lower_is_better": false
+    },
+    {
+      "id": "H3.3",
+      "family": "C_MQAR_Extrapolation",
+      "description": "MQAR T=1024 (4x extrap): Pure ParaTTT vs Full RoPE (exact-match acc %)",
+      "arm": "mqar_parattt_pure",
+      "base": "mqar_dense_rope",
+      "metric": "mqar_acc_1024",
+      "lower_is_better": false
+    },
+    {
+      "id": "H3.4",
+      "family": "C_MQAR_Extrapolation",
+      "description": "MQAR T=1024 (4x extrap): 2:1 ParaTTT+NoPE vs Full RoPE (exact-match acc %)",
+      "arm": "mqar_hybrid_parattt_nope",
+      "base": "mqar_dense_rope",
+      "metric": "mqar_acc_1024",
+      "lower_is_better": false
+    },
+    {
+      "id": "H3.5",
+      "family": "C_MQAR_Extrapolation",
+      "description": "MQAR T=1024 (4x extrap): 2:1 ParaTTT+NoPE vs 2:1 SWA+NoPE (exact-match acc %)",
+      "arm": "mqar_hybrid_parattt_nope",
+      "base": "mqar_hybrid_swa_nope",
+      "metric": "mqar_acc_1024",
+      "lower_is_better": false
+    },
+    {
+      "id": "H3.6",
+      "family": "C_MQAR_Extrapolation",
+      "description": "MQAR T=256 (ID): Pure ParaTTT TTT-On vs TTT-Off (exact-match acc %)",
+      "arm": "mqar_parattt_pure",
+      "base": "mqar_parattt_pure",
+      "metric": "mqar_ttt_on_vs_off_256",
+      "lower_is_better": false
+    },
+    {
+      "id": "H3.7",
+      "family": "C_MQAR_Extrapolation",
+      "description": "MQAR T=1024 (4x extrap): 2:1 ParaTTT+NoPE TTT-On vs TTT-Off (exact-match acc %)",
+      "arm": "mqar_hybrid_parattt_nope",
+      "base": "mqar_hybrid_parattt_nope",
+      "metric": "mqar_ttt_on_vs_off_1024",
+      "lower_is_better": false
+    }
+  ]
+}

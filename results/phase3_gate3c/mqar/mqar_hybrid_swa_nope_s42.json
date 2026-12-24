@@ -1,0 +1,132 @@
+{
+  "run_name": "mqar_hybrid_swa_nope_s42",
+  "arch": "hybrid_swa_nope",
+  "seed": 42,
+  "config": {
+    "vocab_size": 512,
+    "seq_len": 256,
+    "dim": 192,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 32,
+    "mlp_hidden": 512,
+    "rope_theta": 10000.0,
+    "arch": "hybrid_swa_nope",
+    "global_layers": [
+      2,
+      5
+    ],
+    "swa_window": 64,
+    "ttt_heads": 4,
+    "ttt_head_dim": 32,
+    "ttt_mlp_dim": 64,
+    "ttt_chunk_size": 64,
+    "ttt_picard_iters": 2,
+    "ttt_picard_damping": 0.8,
+    "ttt_eta_max": 0.5,
+    "ttt_lr_bias_init": -2.0,
+    "ttt_decay_bias_init": 2.5,
+    "ttt_output_gate": "headwise",
+    "use_direct_ag": false
+  },
+  "params": 2462796,
+  "params_m": 2.4628,
+  "steps": 1500,
+  "batch_size": 32,
+  "train_sec": 317.0,
+  "peak_vram_mib": 1118.0,
+  "macs_and_state": {
+    "n_global_kv_layers": 2,
+    "n_swa_kv_layers": 4,
+    "n_ttt_layers": 0,
+    "blocks_train_fwd_macs": 2545920.0,
+    "lm_head_fwd_macs": 98304.0,
+    "total_train_fwd_macs": 2644224.0,
+    "train_macs_per_tok": 7932672.0,
+    "decode_macs_no_head_t256": 2656512.0,
+    "decode_macs_with_head_t256": 2754816.0,
+    "kv_bytes_per_tok_global_fp16": 512,
+    "swa_fixed_bytes_fp16": 65536,
+    "ttt_fixed_bytes_fp16": 0,
+    "ttt_fixed_bytes_fp32": 0,
+    "state_by_T": {
+      "256": {
+        "global_kv_fp16_bytes": 131072,
+        "swa_kv_fp16_bytes": 65536,
+        "ttt_state_fp16_bytes": 0,
+        "ttt_state_fp32_bytes": 0,
+        "total_state_fp16_bytes": 196608,
+        "total_state_fp32_bytes": 393216,
+        "total_state_fp16_kib": 192.0,
+        "total_state_fp32_kib": 384.0
+      },
+      "1024": {
+        "global_kv_fp16_bytes": 524288,
+        "swa_kv_fp16_bytes": 65536,
+        "ttt_state_fp16_bytes": 0,
+        "ttt_state_fp32_bytes": 0,
+        "total_state_fp16_bytes": 589824,
+        "total_state_fp32_bytes": 1179648,
+        "total_state_fp16_kib": 576.0,
+        "total_state_fp32_kib": 1152.0
+      },
+      "4096": {
+        "global_kv_fp16_bytes": 2097152,
+        "swa_kv_fp16_bytes": 65536,
+        "ttt_state_fp16_bytes": 0,
+        "ttt_state_fp32_bytes": 0,
+        "total_state_fp16_bytes": 2162688,
+        "total_state_fp32_bytes": 4325376,
+        "total_state_fp16_kib": 2112.0,
+        "total_state_fp32_kib": 4224.0
+      }
+    }
+  },
+  "eval_on": {
+    "256": {
+      "seq_len": 256,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 21.46,
+      "query_nll": 3.2166
+    },
+    "512": {
+      "seq_len": 512,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 17.542,
+      "query_nll": 4.0901
+    },
+    "1024": {
+      "seq_len": 1024,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 7.166,
+      "query_nll": 5.4501
+    }
+  },
+  "eval_off": {},
+  "ttt_on_minus_off_acc_pp": {},
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\phase3_gate3c\\mqar\\ckpts\\mqar_hybrid_swa_nope_s42.pt",
+  "history": [
+    {
+      "step": 500,
+      "train_nll": 3.8615,
+      "val256_acc": 20.02,
+      "sec": 105.9
+    },
+    {
+      "step": 1000,
+      "train_nll": 3.0868,
+      "val256_acc": 21.24,
+      "sec": 211.5
+    },
+    {
+      "step": 1500,
+      "train_nll": 2.908,
+      "val256_acc": 21.045,
+      "sec": 317.0
+    }
+  ]
+}

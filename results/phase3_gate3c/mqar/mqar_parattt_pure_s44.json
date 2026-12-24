@@ -1,0 +1,158 @@
+{
+  "run_name": "mqar_parattt_pure_s44",
+  "arch": "parattt_pure",
+  "seed": 44,
+  "config": {
+    "vocab_size": 512,
+    "seq_len": 256,
+    "dim": 192,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 32,
+    "mlp_hidden": 512,
+    "rope_theta": 10000.0,
+    "arch": "parattt_pure",
+    "global_layers": [
+      2,
+      5
+    ],
+    "swa_window": 64,
+    "ttt_heads": 4,
+    "ttt_head_dim": 32,
+    "ttt_mlp_dim": 64,
+    "ttt_chunk_size": 64,
+    "ttt_picard_iters": 2,
+    "ttt_picard_damping": 0.8,
+    "ttt_eta_max": 0.5,
+    "ttt_lr_bias_init": -2.0,
+    "ttt_decay_bias_init": 2.5,
+    "ttt_output_gate": "headwise",
+    "use_direct_ag": false
+  },
+  "params": 2573064,
+  "params_m": 2.5731,
+  "steps": 1500,
+  "batch_size": 32,
+  "train_sec": 1104.8,
+  "peak_vram_mib": 2256.0,
+  "macs_and_state": {
+    "n_global_kv_layers": 0,
+    "n_swa_kv_layers": 0,
+    "n_ttt_layers": 6,
+    "blocks_train_fwd_macs": 3896832.0,
+    "lm_head_fwd_macs": 98304.0,
+    "total_train_fwd_macs": 3995136.0,
+    "train_macs_per_tok": 11985408.0,
+    "decode_macs_no_head_t256": 2962944.0,
+    "decode_macs_with_head_t256": 3061248.0,
+    "kv_bytes_per_tok_global_fp16": 0,
+    "swa_fixed_bytes_fp16": 0,
+    "ttt_fixed_bytes_fp16": 196608,
+    "ttt_fixed_bytes_fp32": 393216,
+    "state_by_T": {
+      "256": {
+        "global_kv_fp16_bytes": 0,
+        "swa_kv_fp16_bytes": 0,
+        "ttt_state_fp16_bytes": 196608,
+        "ttt_state_fp32_bytes": 393216,
+        "total_state_fp16_bytes": 196608,
+        "total_state_fp32_bytes": 393216,
+        "total_state_fp16_kib": 192.0,
+        "total_state_fp32_kib": 384.0
+      },
+      "1024": {
+        "global_kv_fp16_bytes": 0,
+        "swa_kv_fp16_bytes": 0,
+        "ttt_state_fp16_bytes": 196608,
+        "ttt_state_fp32_bytes": 393216,
+        "total_state_fp16_bytes": 196608,
+        "total_state_fp32_bytes": 393216,
+        "total_state_fp16_kib": 192.0,
+        "total_state_fp32_kib": 384.0
+      },
+      "4096": {
+        "global_kv_fp16_bytes": 0,
+        "swa_kv_fp16_bytes": 0,
+        "ttt_state_fp16_bytes": 196608,
+        "ttt_state_fp32_bytes": 393216,
+        "total_state_fp16_bytes": 196608,
+        "total_state_fp32_bytes": 393216,
+        "total_state_fp16_kib": 192.0,
+        "total_state_fp32_kib": 384.0
+      }
+    }
+  },
+  "eval_on": {
+    "256": {
+      "seq_len": 256,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 17.249,
+      "query_nll": 3.5922
+    },
+    "512": {
+      "seq_len": 512,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 17.139,
+      "query_nll": 3.6077
+    },
+    "1024": {
+      "seq_len": 1024,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 16.809,
+      "query_nll": 3.5939
+    }
+  },
+  "eval_off": {
+    "256": {
+      "seq_len": 256,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 0.598,
+      "query_nll": 8.8455
+    },
+    "512": {
+      "seq_len": 512,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 0.659,
+      "query_nll": 8.8777
+    },
+    "1024": {
+      "seq_len": 1024,
+      "n_pairs": 16,
+      "n_queries": 8192,
+      "acc_pct": 0.5,
+      "query_nll": 8.8561
+    }
+  },
+  "ttt_on_minus_off_acc_pp": {
+    "256": 16.651,
+    "512": 16.48,
+    "1024": 16.309
+  },
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\phase3_gate3c\\mqar\\ckpts\\mqar_parattt_pure_s44.pt",
+  "history": [
+    {
+      "step": 500,
+      "train_nll": 5.1405,
+      "val256_acc": 5.029,
+      "sec": 370.6
+    },
+    {
+      "step": 1000,
+      "train_nll": 3.755,
+      "val256_acc": 16.064,
+      "sec": 736.9
+    },
+    {
+      "step": 1500,
+      "train_nll": 3.3214,
+      "val256_acc": 17.041,
+      "sec": 1104.8
+    }
+  ]
+}

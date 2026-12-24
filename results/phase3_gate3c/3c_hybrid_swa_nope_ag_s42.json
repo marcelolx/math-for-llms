@@ -1,0 +1,187 @@
+{
+  "run_name": "3c_hybrid_swa_nope_ag_s42",
+  "arch": "hybrid_swa_nope",
+  "seed": 42,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "arch": "hybrid_swa_nope",
+    "global_layers": [
+      2,
+      5
+    ],
+    "swa_window": 64,
+    "ttt_heads": 4,
+    "ttt_head_dim": 64,
+    "ttt_mlp_dim": 64,
+    "ttt_chunk_size": 64,
+    "ttt_picard_iters": 2,
+    "ttt_picard_damping": 0.8,
+    "ttt_eta_max": 0.5,
+    "ttt_lr_bias_init": -2.0,
+    "ttt_decay_bias_init": 2.5,
+    "ttt_output_gate": "headwise",
+    "use_direct_ag": true
+  },
+  "params": 12607116,
+  "params_m": 12.6071,
+  "active_params_m": 12.6071,
+  "non_emb_params": 9461388,
+  "w4_weight_mib": 6.199,
+  "steps": 1500,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "micro_split": 1,
+  "total_tokens": 12288000,
+  "macs_and_state": {
+    "n_global_kv_layers": 2,
+    "n_swa_kv_layers": 4,
+    "n_ttt_layers": 0,
+    "blocks_train_fwd_macs": 9810432.0,
+    "lm_head_fwd_macs": 3145728.0,
+    "total_train_fwd_macs": 12956160.0,
+    "train_macs_per_tok": 38868480.0,
+    "decode_macs_no_head_t256": 10031616.0,
+    "decode_macs_with_head_t256": 13177344.0,
+    "kv_bytes_per_tok_global_fp16": 1024,
+    "swa_fixed_bytes_fp16": 131072,
+    "ttt_fixed_bytes_fp16": 0,
+    "ttt_fixed_bytes_fp32": 0,
+    "state_by_T": {
+      "256": {
+        "global_kv_fp16_bytes": 262144,
+        "swa_kv_fp16_bytes": 131072,
+        "ttt_state_fp16_bytes": 0,
+        "ttt_state_fp32_bytes": 0,
+        "total_state_fp16_bytes": 393216,
+        "total_state_fp32_bytes": 786432,
+        "total_state_fp16_kib": 384.0,
+        "total_state_fp32_kib": 768.0
+      },
+      "1024": {
+        "global_kv_fp16_bytes": 1048576,
+        "swa_kv_fp16_bytes": 131072,
+        "ttt_state_fp16_bytes": 0,
+        "ttt_state_fp32_bytes": 0,
+        "total_state_fp16_bytes": 1179648,
+        "total_state_fp32_bytes": 2359296,
+        "total_state_fp16_kib": 1152.0,
+        "total_state_fp32_kib": 2304.0
+      },
+      "4096": {
+        "global_kv_fp16_bytes": 4194304,
+        "swa_kv_fp16_bytes": 131072,
+        "ttt_state_fp16_bytes": 0,
+        "ttt_state_fp32_bytes": 0,
+        "total_state_fp16_bytes": 4325376,
+        "total_state_fp32_bytes": 8650752,
+        "total_state_fp16_kib": 4224.0,
+        "total_state_fp32_kib": 8448.0
+      }
+    }
+  },
+  "total_train_gmacs": 477615.88,
+  "train_sec": 820.9,
+  "train_tok_s": 14970.0,
+  "peak_vram_mib": 1920.0,
+  "init_parity": {
+    "shared_tensors": 68,
+    "mismatches": 0
+  },
+  "verify_post_train": {
+    "T": 256,
+    "splits": [
+      1,
+      7,
+      64,
+      128,
+      241
+    ],
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 20.158,
+    "chunk_stream_max_diff": 1.526e-05,
+    "exact_seq_max_diff": 1.812e-05,
+    "exact_seq_rel_l2_pct": 0.0,
+    "val_subset_8k_par_ppl": 31.5243,
+    "val_subset_8k_seq_ppl": 31.5243,
+    "val_subset_8k_seq_minus_par_ppl": 0.0
+  },
+  "val_loss": 3.74474,
+  "val_ppl": 42.298,
+  "val_bpb": 1.33583,
+  "val_tokens": 282624,
+  "val_bytes": 1143021,
+  "ptq": {
+    "none": {
+      "val_loss": 3.74474,
+      "val_ppl": 42.298,
+      "val_bpb": 1.33583,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8": {
+      "val_loss": 3.78048,
+      "val_ppl": 43.837,
+      "val_bpb": 1.34858,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4": {
+      "val_loss": 3.76943,
+      "val_ppl": 43.355,
+      "val_bpb": 1.34464,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit": {
+      "val_loss": 3.76678,
+      "val_ppl": 43.241,
+      "val_bpb": 1.34369,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    }
+  },
+  "w4a8_minus_fp32_ppl": 1.539,
+  "ttt_ablation": {},
+  "ttt_diag": {},
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\phase3_gate3c\\ckpts\\3c_hybrid_swa_nope_ag_s42.pt",
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "train_loss": 5.1884,
+      "val_loss": 4.28522,
+      "val_ppl": 72.618,
+      "val_bpb": 1.55704,
+      "sec": 272.6,
+      "tok_s": 15028.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_loss": 4.1102,
+      "val_loss": 3.86627,
+      "val_ppl": 47.764,
+      "val_bpb": 1.40482,
+      "sec": 545.1,
+      "tok_s": 15027.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_loss": 3.7875,
+      "val_loss": 3.74474,
+      "val_ppl": 42.298,
+      "val_bpb": 1.33583,
+      "sec": 820.9,
+      "tok_s": 14970.0
+    }
+  ]
+}
