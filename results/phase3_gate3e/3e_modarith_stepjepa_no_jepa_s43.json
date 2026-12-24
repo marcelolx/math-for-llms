@@ -1,0 +1,233 @@
+{
+  "mode": "reasoning",
+  "run_name": "3e_modarith_stepjepa_no_jepa_s43",
+  "task": "modarith",
+  "arm": "stepjepa_no_jepa",
+  "seed": 43,
+  "config": {
+    "vocab_size": 256,
+    "seq_len": 256,
+    "dim": 256,
+    "layers": 6,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1152,
+    "rope_theta": 10000.0,
+    "layer_mode": "standard",
+    "strat_mlp_type_hidden": 0,
+    "strat_mlp_data_hidden": 0,
+    "use_stepjepa": true,
+    "latent_slots": 4,
+    "jepa_loss_type": "none",
+    "jepa_weight": 0.0,
+    "sigreg_weight": 0.0,
+    "sadl_weight": 0.0,
+    "teacher_aux_weight": 0.5,
+    "halt_weight": 1.0,
+    "ema_decay": 0.99,
+    "max_rope_len": 384
+  },
+  "params": 6593025,
+  "params_m": 6.593,
+  "non_emb_params": 6527489,
+  "macs_per_tok": {
+    "blocks_fwd_macs": 6881280.0,
+    "lm_head_fwd_macs": 65536.0,
+    "base_fwd_macs": 6946816.0,
+    "train_macs_per_tok": 20840448.0,
+    "kv_bytes_per_tok_fp16": 3072.0
+  },
+  "steps": 1200,
+  "batch_size": 64,
+  "train_sec": 148.8,
+  "peak_mem_mib": 2067.7,
+  "val_id_fp32": {
+    "accuracy": 0.0358,
+    "oracle_step_accuracy": 0.0992,
+    "per_step_acc": {
+      "3": 0.0167,
+      "4": 0.03,
+      "5": 0.08,
+      "6": 0.0167
+    },
+    "per_step_oracle_acc": {
+      "3": 0.1267,
+      "4": 0.11,
+      "5": 0.0967,
+      "6": 0.0633
+    },
+    "mean_halt_step": 5.02,
+    "true_mean_readout_step": 5.5,
+    "halt_exact_rate": 0.2117,
+    "mean_forward_passes": 6.02,
+    "ms_per_example": 1.153,
+    "collapse_z_pooled": {
+      "n_samples": 5400,
+      "dim": 256,
+      "effective_rank": 4.83,
+      "effective_rank_ratio": 0.0189,
+      "per_dim_std_mean": 0.5695,
+      "per_dim_std_min": 0.1612,
+      "frac_dead_dims_lt_005": 0.0
+    },
+    "collapse_z_pred": {
+      "n_samples": 5400,
+      "dim": 256,
+      "effective_rank": 4.83,
+      "effective_rank_ratio": 0.0189,
+      "per_dim_std_mean": 0.4905,
+      "per_dim_std_min": 0.1393,
+      "frac_dead_dims_lt_005": 0.0
+    }
+  },
+  "test_ood_fp32": {
+    "accuracy": 0.0122,
+    "oracle_step_accuracy": 0.0344,
+    "per_step_acc": {
+      "8": 0.01,
+      "9": 0.01,
+      "10": 0.0167
+    },
+    "per_step_oracle_acc": {
+      "8": 0.0433,
+      "9": 0.0433,
+      "10": 0.0167
+    },
+    "mean_halt_step": 4.95,
+    "true_mean_readout_step": 10.0,
+    "halt_exact_rate": 0.0,
+    "mean_forward_passes": 5.95,
+    "ms_per_example": 1.192,
+    "collapse_z_pooled": {
+      "n_samples": 8100,
+      "dim": 256,
+      "effective_rank": 5.16,
+      "effective_rank_ratio": 0.0202,
+      "per_dim_std_mean": 0.5564,
+      "per_dim_std_min": 0.1672,
+      "frac_dead_dims_lt_005": 0.0
+    },
+    "collapse_z_pred": {
+      "n_samples": 8100,
+      "dim": 256,
+      "effective_rank": 5.16,
+      "effective_rank_ratio": 0.0201,
+      "per_dim_std_mean": 0.4816,
+      "per_dim_std_min": 0.1443,
+      "frac_dead_dims_lt_005": 0.0
+    }
+  },
+  "val_id_w4a8": {
+    "accuracy": 0.0333,
+    "oracle_step_accuracy": 0.0992,
+    "per_step_acc": {
+      "3": 0.0167,
+      "4": 0.0333,
+      "5": 0.07,
+      "6": 0.0133
+    },
+    "per_step_oracle_acc": {
+      "3": 0.1433,
+      "4": 0.1067,
+      "5": 0.0867,
+      "6": 0.06
+    },
+    "mean_halt_step": 4.88,
+    "true_mean_readout_step": 5.5,
+    "halt_exact_rate": 0.2025,
+    "mean_forward_passes": 5.88,
+    "ms_per_example": 1.67
+  },
+  "test_ood_w4a8": {
+    "accuracy": 0.0178,
+    "oracle_step_accuracy": 0.0344,
+    "per_step_acc": {
+      "8": 0.02,
+      "9": 0.02,
+      "10": 0.0133
+    },
+    "per_step_oracle_acc": {
+      "8": 0.0467,
+      "9": 0.04,
+      "10": 0.0167
+    },
+    "mean_halt_step": 4.87,
+    "true_mean_readout_step": 10.0,
+    "halt_exact_rate": 0.0,
+    "mean_forward_passes": 5.87,
+    "ms_per_example": 1.718
+  },
+  "frozen_probe": {
+    "z_pool": {
+      "n_classes": 97,
+      "chance": 0.0103,
+      "id_overall_acc": 0.0922,
+      "ood_overall_acc": 0.0684,
+      "ood_early_hops_1_3": 0.1015,
+      "ood_late_hops_8_10": 0.0311,
+      "ood_per_hop_acc": {
+        "1": 0.1289,
+        "2": 0.1011,
+        "3": 0.0744,
+        "4": 0.0944,
+        "5": 0.0589,
+        "6": 0.0633,
+        "7": 0.0322,
+        "8": 0.0344,
+        "9": 0.0283,
+        "10": 0.0267
+      }
+    },
+    "z_pred": {
+      "n_classes": 97,
+      "chance": 0.0103,
+      "id_overall_acc": 0.0915,
+      "ood_overall_acc": 0.0686,
+      "ood_early_hops_1_3": 0.1022,
+      "ood_late_hops_8_10": 0.0322,
+      "ood_per_hop_acc": {
+        "1": 0.1189,
+        "2": 0.1044,
+        "3": 0.0833,
+        "4": 0.09,
+        "5": 0.0589,
+        "6": 0.0622,
+        "7": 0.0356,
+        "8": 0.0356,
+        "9": 0.0283,
+        "10": 0.03
+      }
+    }
+  },
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 400,
+      "loss": 1.0694,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.0208,
+      "sub_ood_acc": 0.0208,
+      "sec": 43.8
+    },
+    {
+      "step": 800,
+      "loss": 3.5016,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.0167,
+      "sub_ood_acc": 0.0125,
+      "sec": 95.1
+    },
+    {
+      "step": 1200,
+      "loss": 3.7013,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.0208,
+      "sub_ood_acc": 0.0125,
+      "sec": 148.3
+    }
+  ]
+}

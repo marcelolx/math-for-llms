@@ -1,0 +1,227 @@
+{
+  "mode": "reasoning",
+  "run_name": "3e_prontoqa_stepjepa_logcosh_sigreg_s42",
+  "task": "prontoqa",
+  "arm": "stepjepa_logcosh_sigreg",
+  "seed": 42,
+  "config": {
+    "vocab_size": 256,
+    "seq_len": 256,
+    "dim": 256,
+    "layers": 6,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1152,
+    "rope_theta": 10000.0,
+    "layer_mode": "standard",
+    "strat_mlp_type_hidden": 0,
+    "strat_mlp_data_hidden": 0,
+    "use_stepjepa": true,
+    "latent_slots": 4,
+    "jepa_loss_type": "logcosh",
+    "jepa_weight": 1.5,
+    "sigreg_weight": 0.25,
+    "sadl_weight": 0.0,
+    "teacher_aux_weight": 0.5,
+    "halt_weight": 1.0,
+    "ema_decay": 0.99,
+    "max_rope_len": 384
+  },
+  "params": 6593025,
+  "params_m": 6.593,
+  "non_emb_params": 6527489,
+  "macs_per_tok": {
+    "blocks_fwd_macs": 6881280.0,
+    "lm_head_fwd_macs": 65536.0,
+    "base_fwd_macs": 6946816.0,
+    "train_macs_per_tok": 20840448.0,
+    "kv_bytes_per_tok_fp16": 3072.0
+  },
+  "steps": 1200,
+  "batch_size": 64,
+  "train_sec": 190.1,
+  "peak_mem_mib": 3683.7,
+  "val_id_fp32": {
+    "accuracy": 0.5033,
+    "oracle_step_accuracy": 0.5,
+    "per_step_acc": {
+      "3": 0.5,
+      "4": 0.5067,
+      "5": 0.5033
+    },
+    "per_step_oracle_acc": {
+      "3": 0.5,
+      "4": 0.5,
+      "5": 0.5
+    },
+    "mean_halt_step": 4.44,
+    "true_mean_readout_step": 5.0,
+    "halt_exact_rate": 0.3244,
+    "mean_forward_passes": 5.44,
+    "ms_per_example": 1.201,
+    "collapse_z_pooled": {
+      "n_samples": 3600,
+      "dim": 256,
+      "effective_rank": 5.96,
+      "effective_rank_ratio": 0.0233,
+      "per_dim_std_mean": 0.1442,
+      "per_dim_std_min": 0.0611,
+      "frac_dead_dims_lt_005": 0.0
+    },
+    "collapse_z_pred": {
+      "n_samples": 3600,
+      "dim": 256,
+      "effective_rank": 7.39,
+      "effective_rank_ratio": 0.0289,
+      "per_dim_std_mean": 0.1029,
+      "per_dim_std_min": 0.0397,
+      "frac_dead_dims_lt_005": 0.0273
+    }
+  },
+  "test_ood_fp32": {
+    "accuracy": 0.4889,
+    "oracle_step_accuracy": 0.4867,
+    "per_step_acc": {
+      "7": 0.48,
+      "8": 0.49,
+      "9": 0.4967
+    },
+    "per_step_oracle_acc": {
+      "7": 0.47,
+      "8": 0.4833,
+      "9": 0.5067
+    },
+    "mean_halt_step": 4.54,
+    "true_mean_readout_step": 9.0,
+    "halt_exact_rate": 0.0,
+    "mean_forward_passes": 5.54,
+    "ms_per_example": 1.223,
+    "collapse_z_pooled": {
+      "n_samples": 7200,
+      "dim": 256,
+      "effective_rank": 5.79,
+      "effective_rank_ratio": 0.0226,
+      "per_dim_std_mean": 0.147,
+      "per_dim_std_min": 0.0644,
+      "frac_dead_dims_lt_005": 0.0
+    },
+    "collapse_z_pred": {
+      "n_samples": 7200,
+      "dim": 256,
+      "effective_rank": 5.55,
+      "effective_rank_ratio": 0.0217,
+      "per_dim_std_mean": 0.1162,
+      "per_dim_std_min": 0.0388,
+      "frac_dead_dims_lt_005": 0.0039
+    }
+  },
+  "val_id_w4a8": {
+    "accuracy": 0.4944,
+    "oracle_step_accuracy": 0.4989,
+    "per_step_acc": {
+      "3": 0.4967,
+      "4": 0.49,
+      "5": 0.4967
+    },
+    "per_step_oracle_acc": {
+      "3": 0.4967,
+      "4": 0.5,
+      "5": 0.5
+    },
+    "mean_halt_step": 4.29,
+    "true_mean_readout_step": 5.0,
+    "halt_exact_rate": 0.3189,
+    "mean_forward_passes": 5.29,
+    "ms_per_example": 1.733
+  },
+  "test_ood_w4a8": {
+    "accuracy": 0.4978,
+    "oracle_step_accuracy": 0.4756,
+    "per_step_acc": {
+      "7": 0.49,
+      "8": 0.5067,
+      "9": 0.4967
+    },
+    "per_step_oracle_acc": {
+      "7": 0.4567,
+      "8": 0.4733,
+      "9": 0.4967
+    },
+    "mean_halt_step": 4.39,
+    "true_mean_readout_step": 9.0,
+    "halt_exact_rate": 0.0,
+    "mean_forward_passes": 5.39,
+    "ms_per_example": 1.74
+  },
+  "frozen_probe": {
+    "z_pool": {
+      "n_classes": 64,
+      "chance": 0.0156,
+      "id_overall_acc": 0.0336,
+      "ood_overall_acc": 0.0314,
+      "ood_early_hops_1_3": 0.0285,
+      "ood_late_hops_7_9": 0.0356,
+      "ood_per_hop_acc": {
+        "1": 0.02,
+        "2": 0.0356,
+        "3": 0.03,
+        "4": 0.0367,
+        "5": 0.0289,
+        "6": 0.0289,
+        "7": 0.03,
+        "8": 0.0317,
+        "9": 0.06
+      }
+    },
+    "z_pred": {
+      "n_classes": 64,
+      "chance": 0.0156,
+      "id_overall_acc": 0.0383,
+      "ood_overall_acc": 0.0289,
+      "ood_early_hops_1_3": 0.0289,
+      "ood_late_hops_7_9": 0.0339,
+      "ood_per_hop_acc": {
+        "1": 0.0244,
+        "2": 0.0356,
+        "3": 0.0267,
+        "4": 0.0389,
+        "5": 0.0233,
+        "6": 0.0144,
+        "7": 0.0333,
+        "8": 0.03,
+        "9": 0.0433
+      }
+    }
+  },
+  "ckpt_path": "/Users/marcelolx/projects/math-for-llms/results/phase3_gate3e/ckpts/3e_prontoqa_stepjepa_logcosh_sigreg_s42.pt",
+  "history": [
+    {
+      "step": 400,
+      "loss": 0.5512,
+      "jepa": 0.2534,
+      "sigreg": 0.1695,
+      "sub_id_acc": 0.2083,
+      "sub_ood_acc": 0.2833,
+      "sec": 58.4
+    },
+    {
+      "step": 800,
+      "loss": 0.7805,
+      "jepa": 0.2019,
+      "sigreg": 0.1217,
+      "sub_id_acc": 0.5042,
+      "sub_ood_acc": 0.5042,
+      "sec": 124.0
+    },
+    {
+      "step": 1200,
+      "loss": 0.7031,
+      "jepa": 0.2142,
+      "sigreg": 0.1543,
+      "sub_id_acc": 0.4958,
+      "sub_ood_acc": 0.475,
+      "sec": 189.5
+    }
+  ]
+}

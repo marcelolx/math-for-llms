@@ -1,0 +1,247 @@
+{
+  "gate": "3E",
+  "hardware": "Apple M4 Pro MacBook Pro (MPS, 24 GB unified memory, FP32)",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "reasoning_hyperparams": {
+    "model": {
+      "dim": 256,
+      "layers": 6,
+      "heads": 4,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "mlp_hidden": 1152,
+      "vocab_size": 256
+    },
+    "optimizer_stage1": {
+      "type": "AdamW",
+      "lr": 0.001,
+      "wd": 0.01,
+      "batch_size": 64
+    },
+    "steps_prontoqa_stage1": 1500,
+    "steps_modarith_stage1": 1800,
+    "optimizer_stage2_stepjepa": {
+      "type": "AdamW",
+      "lr": 0.0005,
+      "wd": 0.01,
+      "batch_size": 64,
+      "steps": 1200,
+      "curriculum": "forward_coconut_150x4_then_600_pure_S+1_rollout",
+      "jepa_weight": 1.5,
+      "sigreg_weight": 0.25,
+      "sadl_weight": 0.1,
+      "halt_weight": 1.0,
+      "latent_slots_primary": 4,
+      "latent_slots_ablation_s42": 2
+    },
+    "eval_per_step": 300
+  },
+  "lm_hyperparams": {
+    "model": {
+      "dim": 384,
+      "layers": 6,
+      "heads": 6,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "mlp_hidden": 1024,
+      "vocab_size": 8192,
+      "seq_len": 256
+    },
+    "optimizer": {
+      "type": "HybridMuon",
+      "lr": 0.003,
+      "lr_muon": 0.025,
+      "wd": 0.05
+    },
+    "steps": 1500,
+    "batch_size": 16,
+    "grad_accum": 2,
+    "val_tokens": 282624
+  },
+  "confirmatory_tests": [
+    {
+      "id": "HA1",
+      "family": "A_stepjepa_causal",
+      "arm": "3e_prontoqa_stepjepa_logcosh_sigreg",
+      "base": "3e_prontoqa_stepjepa_no_jepa",
+      "metric": "probe_ood",
+      "higher_is_better": true,
+      "desc": "ProntoQA Frozen Probe OOD: StepJEPA(logcosh+SIGReg) vs no_jepa"
+    },
+    {
+      "id": "HA2",
+      "family": "A_stepjepa_causal",
+      "arm": "3e_modarith_stepjepa_logcosh_sigreg",
+      "base": "3e_modarith_stepjepa_no_jepa",
+      "metric": "probe_ood",
+      "higher_is_better": true,
+      "desc": "ModArith Frozen Probe OOD: StepJEPA(logcosh+SIGReg) vs no_jepa"
+    },
+    {
+      "id": "HA3",
+      "family": "A_stepjepa_causal",
+      "arm": "3e_prontoqa_stepjepa_logcosh_sigreg",
+      "base": "3e_prontoqa_stepjepa_no_jepa",
+      "metric": "ood_acc",
+      "higher_is_better": true,
+      "desc": "ProntoQA Dynamic-Halt OOD Acc: StepJEPA(logcosh+SIGReg) vs no_jepa"
+    },
+    {
+      "id": "HA4",
+      "family": "A_stepjepa_causal",
+      "arm": "3e_modarith_stepjepa_logcosh_sigreg",
+      "base": "3e_modarith_stepjepa_no_jepa",
+      "metric": "ood_acc",
+      "higher_is_better": true,
+      "desc": "ModArith Dynamic-Halt OOD Acc: StepJEPA(logcosh+SIGReg) vs no_jepa"
+    },
+    {
+      "id": "HA5",
+      "family": "A_stepjepa_causal",
+      "arm": "3e_prontoqa_stepjepa_logcosh_sigreg",
+      "base": "3e_prontoqa_stepjepa_no_jepa",
+      "metric": "id_acc",
+      "higher_is_better": true,
+      "desc": "ProntoQA Dynamic-Halt ID Acc: StepJEPA(logcosh+SIGReg) vs no_jepa"
+    },
+    {
+      "id": "HA6",
+      "family": "A_stepjepa_causal",
+      "arm": "3e_modarith_stepjepa_logcosh_sigreg",
+      "base": "3e_modarith_stepjepa_no_jepa",
+      "metric": "id_acc",
+      "higher_is_better": true,
+      "desc": "ModArith Dynamic-Halt ID Acc: StepJEPA(logcosh+SIGReg) vs no_jepa"
+    },
+    {
+      "id": "HB1",
+      "family": "B_rejepa_sadl",
+      "arm": "3e_prontoqa_stepjepa_logcosh_sigreg",
+      "base": "3e_prontoqa_stepjepa_mse_sigreg",
+      "metric": "probe_ood",
+      "higher_is_better": true,
+      "desc": "ProntoQA Probe OOD: ReJEPA log-cosh vs MSE"
+    },
+    {
+      "id": "HB2",
+      "family": "B_rejepa_sadl",
+      "arm": "3e_modarith_stepjepa_logcosh_sigreg",
+      "base": "3e_modarith_stepjepa_mse_sigreg",
+      "metric": "probe_ood",
+      "higher_is_better": true,
+      "desc": "ModArith Probe OOD: ReJEPA log-cosh vs MSE"
+    },
+    {
+      "id": "HB3",
+      "family": "B_rejepa_sadl",
+      "arm": "3e_prontoqa_stepjepa_logcosh_sigreg",
+      "base": "3e_prontoqa_stepjepa_mse_sigreg",
+      "metric": "ood_acc",
+      "higher_is_better": true,
+      "desc": "ProntoQA OOD Acc: ReJEPA log-cosh vs MSE"
+    },
+    {
+      "id": "HB4",
+      "family": "B_rejepa_sadl",
+      "arm": "3e_modarith_stepjepa_logcosh_sigreg",
+      "base": "3e_modarith_stepjepa_mse_sigreg",
+      "metric": "ood_acc",
+      "higher_is_better": true,
+      "desc": "ModArith OOD Acc: ReJEPA log-cosh vs MSE"
+    },
+    {
+      "id": "HB5",
+      "family": "B_rejepa_sadl",
+      "arm": "3e_prontoqa_stepjepa_logcosh_sigreg_sadl",
+      "base": "3e_prontoqa_stepjepa_logcosh_sigreg",
+      "metric": "probe_ood",
+      "higher_is_better": true,
+      "desc": "ProntoQA Probe OOD: SIGReg+SADL vs SIGReg"
+    },
+    {
+      "id": "HB6",
+      "family": "B_rejepa_sadl",
+      "arm": "3e_modarith_stepjepa_logcosh_sigreg_sadl",
+      "base": "3e_modarith_stepjepa_logcosh_sigreg",
+      "metric": "probe_ood",
+      "higher_is_better": true,
+      "desc": "ModArith Probe OOD: SIGReg+SADL vs SIGReg"
+    },
+    {
+      "id": "HB7",
+      "family": "B_rejepa_sadl",
+      "arm": "3e_prontoqa_stepjepa_logcosh_sigreg_sadl",
+      "base": "3e_prontoqa_stepjepa_logcosh_sigreg",
+      "metric": "ood_acc",
+      "higher_is_better": true,
+      "desc": "ProntoQA OOD Acc: SIGReg+SADL vs SIGReg"
+    },
+    {
+      "id": "HB8",
+      "family": "B_rejepa_sadl",
+      "arm": "3e_modarith_stepjepa_logcosh_sigreg_sadl",
+      "base": "3e_modarith_stepjepa_logcosh_sigreg",
+      "metric": "ood_acc",
+      "higher_is_better": true,
+      "desc": "ModArith OOD Acc: SIGReg+SADL vs SIGReg"
+    },
+    {
+      "id": "HC1",
+      "family": "C_strat",
+      "arm": "3e_prontoqa_strat_pure_cot",
+      "base": "3e_prontoqa_explicit_cot",
+      "metric": "ood_acc",
+      "higher_is_better": true,
+      "desc": "ProntoQA OOD Acc: Pure STRAT vs Explicit CoT"
+    },
+    {
+      "id": "HC2",
+      "family": "C_strat",
+      "arm": "3e_prontoqa_strat_alt_cot",
+      "base": "3e_prontoqa_explicit_cot",
+      "metric": "ood_acc",
+      "higher_is_better": true,
+      "desc": "ProntoQA OOD Acc: Alt STRAT vs Explicit CoT"
+    },
+    {
+      "id": "HC3",
+      "family": "C_strat",
+      "arm": "3e_modarith_strat_pure_cot",
+      "base": "3e_modarith_explicit_cot",
+      "metric": "id_acc",
+      "higher_is_better": true,
+      "desc": "ModArith ID Acc: Pure STRAT vs Explicit CoT"
+    },
+    {
+      "id": "HC4",
+      "family": "C_strat",
+      "arm": "3e_modarith_strat_alt_cot",
+      "base": "3e_modarith_explicit_cot",
+      "metric": "id_acc",
+      "higher_is_better": true,
+      "desc": "ModArith ID Acc: Alt STRAT vs Explicit CoT"
+    },
+    {
+      "id": "HC5",
+      "family": "C_strat",
+      "arm": "3e_lm_strat_alt",
+      "base": "3e_lm_mps_baseline",
+      "metric": "val_ppl",
+      "higher_is_better": false,
+      "desc": "WikiText-103 FP32 PPL: Alt STRAT vs MPS Baseline"
+    },
+    {
+      "id": "HC6",
+      "family": "C_strat",
+      "arm": "3e_lm_strat_alt",
+      "base": "3e_lm_mps_baseline",
+      "metric": "w4a8_ppl",
+      "higher_is_better": false,
+      "desc": "WikiText-103 W4A8 PPL: Alt STRAT vs MPS Baseline"
+    }
+  ]
+}
