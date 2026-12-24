@@ -1,0 +1,188 @@
+{
+  "run_name": "3h_window_only_s44",
+  "arm": "3h_window_only",
+  "seed": 44,
+  "steps": 600,
+  "batch_size": 24,
+  "lr_muon": 0.015,
+  "lr_adamw": 0.0025,
+  "weight_decay": 0.01,
+  "config": {
+    "vocab_size": 512,
+    "max_seq_len": 256,
+    "dim": 256,
+    "layers": 6,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 768,
+    "rope_theta": 10000.0,
+    "use_fwem": false,
+    "store_neurons": 768,
+    "store_banks": 32,
+    "use_forget_sparse": false,
+    "topk_neurons": 24,
+    "forget_init_bias": 2.0,
+    "use_verbatim_store": false,
+    "verbatim_slots": 256,
+    "gate_hidden": 128
+  },
+  "total_params": 4853760,
+  "backbone_params": 4853760,
+  "store_accounting": {
+    "store_floats": 0,
+    "fp32_mib": 0.0,
+    "fp16_mib": 0.0,
+    "int8_mib": 0.0,
+    "verbatim_kib": 0.0
+  },
+  "train_sec": 54.7,
+  "peak_vram_mib": 392.0,
+  "history": [
+    {
+      "step": 150,
+      "ce_loss": 3.3409,
+      "gate_loss": 0.0
+    },
+    {
+      "step": 300,
+      "ce_loss": 3.225,
+      "gate_loss": 0.0
+    },
+    {
+      "step": 450,
+      "ce_loss": 3.1614,
+      "gate_loss": 0.0
+    },
+    {
+      "step": 600,
+      "ce_loss": 3.2089,
+      "gate_loss": 0.0
+    }
+  ],
+  "verify_trained": {
+    "causality": {
+      "max_causal_leak": 0.0,
+      "max_key_causal_leak": 0.0,
+      "min_future_diff": 1.11898
+    },
+    "mem_off_purity": {
+      "mem_off_chunk_mutation_diff": 0.0,
+      "blank_store_w2_max": 0.0,
+      "slow_weight_mutation_diff": 0.0,
+      "mem_on_chunk_mutation_diff": 0.0,
+      "mem_on_vs_off_diff": 0.0
+    }
+  },
+  "eval_id4_on": {
+    "n_episodes": 256,
+    "n_chunks": 4,
+    "gist_static_acc": 0.1953,
+    "gist_overwrite_acc": 0.1953,
+    "gist_all_acc": 0.1953,
+    "stale_fact_rate": 0.1953,
+    "verbatim_tok_acc": 6.5755,
+    "verbatim_em_acc": 0.0,
+    "local_acc": 100.0,
+    "combined_acc": 0.0977,
+    "gate_acc": 20.0,
+    "gate_prec": 0.0,
+    "gate_rec": 0.0,
+    "gate_f1": 0.0,
+    "forget_mean": 0.0,
+    "write_gate_mean": 0.0
+  },
+  "eval_id4_off": {
+    "n_episodes": 256,
+    "n_chunks": 4,
+    "gist_static_acc": 0.1953,
+    "gist_overwrite_acc": 0.1953,
+    "gist_all_acc": 0.1953,
+    "stale_fact_rate": 0.1953,
+    "verbatim_tok_acc": 6.5755,
+    "verbatim_em_acc": 0.0,
+    "local_acc": 100.0,
+    "combined_acc": 0.0977,
+    "gate_acc": 20.0,
+    "gate_prec": 0.0,
+    "gate_rec": 0.0,
+    "gate_f1": 0.0,
+    "forget_mean": 0.0,
+    "write_gate_mean": 0.0
+  },
+  "eval_id4_deranged": {
+    "n_episodes": 256,
+    "n_chunks": 4,
+    "gist_static_acc": 0.1953,
+    "gist_overwrite_acc": 0.1953,
+    "gist_all_acc": 0.1953,
+    "stale_fact_rate": 0.1953,
+    "verbatim_tok_acc": 6.5755,
+    "verbatim_em_acc": 0.0,
+    "local_acc": 100.0,
+    "combined_acc": 0.0977,
+    "gate_acc": 20.0,
+    "gate_prec": 0.0,
+    "gate_rec": 0.0,
+    "gate_f1": 0.0,
+    "forget_mean": 0.0,
+    "write_gate_mean": 0.0
+  },
+  "eval_ood8_on": {
+    "n_episodes": 256,
+    "n_chunks": 8,
+    "gist_static_acc": 0.0,
+    "gist_overwrite_acc": 0.0,
+    "gist_all_acc": 0.0,
+    "stale_fact_rate": 0.0,
+    "verbatim_tok_acc": 6.7708,
+    "verbatim_em_acc": 0.0,
+    "local_acc": 100.0,
+    "combined_acc": 0.0,
+    "gate_acc": 20.0,
+    "gate_prec": 0.0,
+    "gate_rec": 0.0,
+    "gate_f1": 0.0,
+    "forget_mean": 0.0,
+    "write_gate_mean": 0.0
+  },
+  "eval_ood8_off": {
+    "n_episodes": 256,
+    "n_chunks": 8,
+    "gist_static_acc": 0.0,
+    "gist_overwrite_acc": 0.0,
+    "gist_all_acc": 0.0,
+    "stale_fact_rate": 0.0,
+    "verbatim_tok_acc": 6.7708,
+    "verbatim_em_acc": 0.0,
+    "local_acc": 100.0,
+    "combined_acc": 0.0,
+    "gate_acc": 20.0,
+    "gate_prec": 0.0,
+    "gate_rec": 0.0,
+    "gate_f1": 0.0,
+    "forget_mean": 0.0,
+    "write_gate_mean": 0.0
+  },
+  "quant_evals": {
+    "id4_backbone_w4a8": {
+      "n_episodes": 256,
+      "n_chunks": 4,
+      "gist_static_acc": 0.1953,
+      "gist_overwrite_acc": 0.0,
+      "gist_all_acc": 0.0977,
+      "stale_fact_rate": 0.0,
+      "verbatim_tok_acc": 6.5755,
+      "verbatim_em_acc": 0.0,
+      "local_acc": 100.0,
+      "combined_acc": 0.0488,
+      "gate_acc": 20.0,
+      "gate_prec": 0.0,
+      "gate_rec": 0.0,
+      "gate_f1": 0.0,
+      "forget_mean": 0.0,
+      "write_gate_mean": 0.0
+    }
+  },
+  "component_ablations": {}
+}

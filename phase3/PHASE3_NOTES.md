@@ -27,9 +27,18 @@
   - **High-TPP `4L` (`48M` tok):** `engram_narrow` hits **`39.736±0.071`** (`W4+RAM8=43.057`), **crushing iso-FLOP `4L` (`45.375`/`50.581`) by `-5.639` FP32 (`ph_all=0.00051`) & `-7.523` W4+RAM8** while cutting relative W4 nat gap (`p=0.048`). 32k facts: **`99.97%` vs `9.36%` dense** (`Off=0.04%`). Unified-RAM overhead ~0% (`1.84ms` vs `1.80ms` MPS).
   - **Caveats for 3F:** Unseen-2g OOD regresses `+0.022..+0.101` nats -> track OOD & sparse Adam (`engram_lr=3e-3` hit `41.490` on s42!) in 3F; eager gather needs fused kernel.
 
+## Gate 3H Summary (DONE on Win GTX 1650 — Audit `REVIEW_3H.md`: `PASS WITH CAVEATS`; `prereg SHA-256: 8da85c24f654...`, commit `5ea07ca`)
+- **10/15 family-Holm (`8/15` pooled) sig (`peak_vram≤2,756 MiB`, `0` leaks, `0.0%` `Mem-Off`, `0.5–0.9%` key-deranged):**
+  - **Core `FWEM` (`5.49M`, `1.50 MiB` FP32 -> `0.378 MiB` INT8 per-chunk lossless `Δ≤0.03pp`, 0 test-time grads):** Vanilla hits `99.25%` ID4 (`On-Off=+99.25, ph_pool=2.5e-5`; `M1`: `W1` recency drift) **but collapses to `72.10%` on 2× OOD8** & **`0.00%`** 6-tok VerbEM.
+  - **Upgrade A (`3h_fwem_forget_sparse`, top-24/768 + delta forget `β`):** Holds **`98.86%` OOD8 Gist (`+26.76pp, ph_pool=0.0499`)**, **`98.96%` OOD8 Ovw (`+24.09pp, ph_fam=0.041`)**, **`0.00%` ID4 stale (`3/3` seeds)**, `W4A8+INT8=99.12%`, `10.7ms/chunk` GPU `B=1`.
+  - **Upgrade C (`3h_fwem_plus_verbatim`, `+5 KiB` 256-slot eviction hash):** **`99.84%` ID4 / `99.64%` OOD8 Gist + `100.00%` VerbEM** (`768/768` vs `0/768`, `W4A8+INT8=99.80%/100%`, `100%` orthogonal ablation).
+  - **Upgrade B (`MaxRL` Read-Gate RL):** Pre-reg Fam-C `0/4` NS (`M2`: both RL arms always-read `F1=66.7%`, `Sup=0.92%` under `<no_mem>` shift); clean `MaxRL>GRPO` edge on `n=1` exploratory seed (`s43`, `+15.7pp P@4`) + anti-collapse -> weak **`CONDITIONAL`**.
+  - **Phase 5 Audit Caveats (`H1–H3, M3–M4`):** Remove `x0`-bigram/`step_0` bypass (`h_ctx_only=3.5%`), add intra-chunk delta updates (`51.6%` new/`48.4%` stale), short-circuit `gate=0` + `<no_mem>` dropout (fixes OOD8 local drop `-6pp`), & replace oracle `q_key_tokens`.
+
 ## Gate Status & Dual-Transfer Scorecard (`Target A ≤500M LLM` | `Target B bemtevi v2 ASR W4A8`)
 - **3A/3B/3B+ (`DONE`):** **`R=1 Folded Affine+Gate`** = **`PROMOTE`** | `CONDITIONAL`; `x0_resid`/`LOOM+AdaLN`/`SRP` = weak `COND`; rest = `DROP`.
 - **3C (`DONE`):** **`2:1 Local-SWA-RoPE + Global-NoPE Gated Attn`** = **`PROMOTE (strong default)`** | `CONDITIONAL`; `ParaTTT+NoPE` = weak `COND (≥12K)` | `DROP`; Pure `ParaTTT` = `DROP (revisit ≥16K)` | `DROP`.
 - **3D (`DONE`):** **`DeepSeek Engram` + `HashTrace` + `direct_ag`** = **`PROMOTE (RAM & OOD caveats)`** | `CONDITIONAL (weak decoder; DROP encoder)`.
-- **Active Now:** **3E** (`StepJEPA`+`ReJEPA`+`STRAT`, `RUNNING` on MacBook Pro M4 Pro `gate-3e`) || **3H** (`FWEM-Mini`+`MaxRL`, `RUNNING` on Windows GTX 1650).
+- **3H (`DONE`):** **`Forget-Sparse FWEM` (`0.38 MiB` INT8) + `5 KiB` Verbatim** = **`PROMOTE (w/ H1–H3 Phase 5 caveats)`** | `DROP`; **`MaxRL` Read-Gate** = weak **`CONDITIONAL`** | `DROP`.
+- **Active Now:** **3E** (`StepJEPA`+`ReJEPA`+`STRAT`, `RUNNING` on MacBook Pro M4 Pro `gate-3e`).
 - **Next Up:** **3F** (Composition Bake-Off: `2:1 SWA+NoPE` + `Engram narrow` + `R=1 direct_ag` + `3E` winners + `Q=4/16` MQAR + OOD!) → **3G** (`GSQ-RCO` + Row-Scale Dynamic-KL PTQ).

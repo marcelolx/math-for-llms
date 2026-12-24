@@ -1,0 +1,771 @@
+{
+  "exploratory": true,
+  "frozen_diag": {
+    "s42": {
+      "evicted_correct_read_pct": 100.0,
+      "evicted_correct_skip_pct": 1.04,
+      "local_correct_read_pct": 98.05,
+      "local_correct_skip_pct": 22.92
+    },
+    "s43": {
+      "evicted_correct_read_pct": 100.0,
+      "evicted_correct_skip_pct": 1.82,
+      "local_correct_read_pct": 99.22,
+      "local_correct_skip_pct": 22.66
+    },
+    "s44": {
+      "evicted_correct_read_pct": 100.0,
+      "evicted_correct_skip_pct": 1.95,
+      "local_correct_read_pct": 99.48,
+      "local_correct_skip_pct": 13.54
+    }
+  },
+  "regimes": {
+    "K6": {
+      "arms": {
+        "sup": {
+          "mid_pass1_mean": 11.979,
+          "final_pass1_mean": 13.265,
+          "final_pass4_mean": 27.675,
+          "final_greedy_mean": 16.927,
+          "final_f1_mean": 65.163,
+          "final_wasted_mean": 22.483,
+          "seeds": [
+            {
+              "seed": 42,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.7578,
+                "pass_at_4": 6.822,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 50.0,
+                "gate_rec": 100.0,
+                "gate_f1": 66.6667,
+                "wasted_read_rate": 100.0
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 2.3193,
+                "pass_at_4": 8.9676,
+                "greedy_ep_acc": 2.7344,
+                "gate_prec": 61.0845,
+                "gate_rec": 49.8698,
+                "gate_f1": 54.9104,
+                "wasted_read_rate": 31.7708
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 2.4414,
+                "pass_at_4": 9.3443,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 60.2965,
+                "gate_rec": 47.6562,
+                "gate_f1": 53.2364,
+                "wasted_read_rate": 31.3802
+              }
+            },
+            {
+              "seed": 43,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.9531,
+                "pass_at_4": 7.5642,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 0.0,
+                "gate_rec": 0.0,
+                "gate_f1": 0.0,
+                "wasted_read_rate": 0.2604
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 31.4941,
+                "pass_at_4": 61.1397,
+                "greedy_ep_acc": 43.3594,
+                "gate_prec": 91.5954,
+                "gate_rec": 83.724,
+                "gate_f1": 87.483,
+                "wasted_read_rate": 7.6823
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 34.9121,
+                "pass_at_4": 64.3527,
+                "greedy_ep_acc": 45.7031,
+                "gate_prec": 94.9541,
+                "gate_rec": 80.8594,
+                "gate_f1": 87.3418,
+                "wasted_read_rate": 4.2969
+              }
+            },
+            {
+              "seed": 44,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.9043,
+                "pass_at_4": 7.3326,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 41.4286,
+                "gate_rec": 7.5521,
+                "gate_f1": 12.7753,
+                "wasted_read_rate": 10.6771
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 2.124,
+                "pass_at_4": 8.2478,
+                "greedy_ep_acc": 2.7344,
+                "gate_prec": 61.0845,
+                "gate_rec": 49.8698,
+                "gate_f1": 54.9104,
+                "wasted_read_rate": 31.7708
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 2.4414,
+                "pass_at_4": 9.3276,
+                "greedy_ep_acc": 2.7344,
+                "gate_prec": 61.0845,
+                "gate_rec": 49.8698,
+                "gate_f1": 54.9104,
+                "wasted_read_rate": 31.7708
+              }
+            }
+          ]
+        },
+        "grpo": {
+          "mid_pass1_mean": 12.996,
+          "final_pass1_mean": 15.584,
+          "final_pass4_mean": 21.691,
+          "final_greedy_mean": 15.625,
+          "final_f1_mean": 65.296,
+          "final_wasted_mean": 23.698,
+          "seeds": [
+            {
+              "seed": 42,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.7578,
+                "pass_at_4": 6.822,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 50.0,
+                "gate_rec": 100.0,
+                "gate_f1": 66.6667,
+                "wasted_read_rate": 100.0
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 2.3438,
+                "pass_at_4": 2.6367,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 60.2965,
+                "gate_rec": 47.6562,
+                "gate_f1": 53.2364,
+                "wasted_read_rate": 31.3802
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 2.7344,
+                "pass_at_4": 2.7344,
+                "greedy_ep_acc": 2.7344,
+                "gate_prec": 61.0845,
+                "gate_rec": 49.8698,
+                "gate_f1": 54.9104,
+                "wasted_read_rate": 31.7708
+              }
+            },
+            {
+              "seed": 43,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.9531,
+                "pass_at_4": 7.5642,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 0.0,
+                "gate_rec": 0.0,
+                "gate_f1": 0.0,
+                "wasted_read_rate": 0.2604
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 33.5449,
+                "pass_at_4": 52.2871,
+                "greedy_ep_acc": 36.3281,
+                "gate_prec": 86.0811,
+                "gate_rec": 82.9427,
+                "gate_f1": 84.4828,
+                "wasted_read_rate": 13.4115
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 40.6982,
+                "pass_at_4": 53.7288,
+                "greedy_ep_acc": 41.0156,
+                "gate_prec": 92.7162,
+                "gate_rec": 79.5573,
+                "gate_f1": 85.6342,
+                "wasted_read_rate": 6.25
+              }
+            },
+            {
+              "seed": 44,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.9043,
+                "pass_at_4": 7.3326,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 41.4286,
+                "gate_rec": 7.5521,
+                "gate_f1": 12.7753,
+                "wasted_read_rate": 10.6771
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 3.1006,
+                "pass_at_4": 7.5672,
+                "greedy_ep_acc": 2.7344,
+                "gate_prec": 61.0845,
+                "gate_rec": 49.8698,
+                "gate_f1": 54.9104,
+                "wasted_read_rate": 31.7708
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 3.3203,
+                "pass_at_4": 8.6109,
+                "greedy_ep_acc": 3.125,
+                "gate_prec": 60.6202,
+                "gate_rec": 50.9115,
+                "gate_f1": 55.3432,
+                "wasted_read_rate": 33.0729
+              }
+            }
+          ]
+        },
+        "maxrl": {
+          "mid_pass1_mean": 11.711,
+          "final_pass1_mean": 15.348,
+          "final_pass4_mean": 28.573,
+          "final_greedy_mean": 17.057,
+          "final_f1_mean": 65.882,
+          "final_wasted_mean": 23.437,
+          "seeds": [
+            {
+              "seed": 42,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.7578,
+                "pass_at_4": 6.822,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 50.0,
+                "gate_rec": 100.0,
+                "gate_f1": 66.6667,
+                "wasted_read_rate": 100.0
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 3.125,
+                "pass_at_4": 10.7675,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 60.2965,
+                "gate_rec": 47.6562,
+                "gate_f1": 53.2364,
+                "wasted_read_rate": 31.3802
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 3.2471,
+                "pass_at_4": 10.9802,
+                "greedy_ep_acc": 2.7344,
+                "gate_prec": 61.0845,
+                "gate_rec": 49.8698,
+                "gate_f1": 54.9104,
+                "wasted_read_rate": 31.7708
+              }
+            },
+            {
+              "seed": 43,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.9531,
+                "pass_at_4": 7.5642,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 0.0,
+                "gate_rec": 0.0,
+                "gate_f1": 0.0,
+                "wasted_read_rate": 0.2604
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 29.1016,
+                "pass_at_4": 56.6481,
+                "greedy_ep_acc": 42.5781,
+                "gate_prec": 84.3088,
+                "gate_rec": 88.151,
+                "gate_f1": 86.1871,
+                "wasted_read_rate": 16.4062
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 39.2578,
+                "pass_at_4": 62.9791,
+                "greedy_ep_acc": 45.7031,
+                "gate_prec": 92.5072,
+                "gate_rec": 83.5938,
+                "gate_f1": 87.8249,
+                "wasted_read_rate": 6.7708
+              }
+            },
+            {
+              "seed": 44,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 1.9043,
+                "pass_at_4": 7.3326,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 41.4286,
+                "gate_rec": 7.5521,
+                "gate_f1": 12.7753,
+                "wasted_read_rate": 10.6771
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 2.9053,
+                "pass_at_4": 10.1996,
+                "greedy_ep_acc": 2.7344,
+                "gate_prec": 61.0845,
+                "gate_rec": 49.8698,
+                "gate_f1": 54.9104,
+                "wasted_read_rate": 31.7708
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 3.54,
+                "pass_at_4": 11.7602,
+                "greedy_ep_acc": 2.7344,
+                "gate_prec": 61.0845,
+                "gate_rec": 49.8698,
+                "gate_f1": 54.9104,
+                "wasted_read_rate": 31.7708
+              }
+            }
+          ]
+        }
+      },
+      "maxrl_vs_grpo": {
+        "mid_pass1": {
+          "a_mean": 11.710633333333334,
+          "a_std": 15.061419528827066,
+          "b_mean": 12.996433333333334,
+          "b_std": 17.79951680027672,
+          "delta_mean": -1.285799999999999,
+          "delta_std": 2.7777225833405303,
+          "t_stat": -0.8017614652121783,
+          "p_raw": 0.5068134004580274
+        },
+        "final_pass1": {
+          "a_mean": 15.348300000000002,
+          "a_std": 20.70675228735786,
+          "b_mean": 15.5843,
+          "b_std": 21.751248231078605,
+          "delta_mean": -0.23599999999999888,
+          "delta_std": 1.053279056091023,
+          "t_stat": -0.38808707742018206,
+          "p_raw": 0.7353644458416412
+        },
+        "final_pass4": {
+          "a_mean": 28.573166666666665,
+          "a_std": 29.798964518978398,
+          "b_mean": 21.691366666666667,
+          "b_std": 27.900379280635835,
+          "delta_mean": 6.881800000000001,
+          "delta_std": 3.271226413747604,
+          "t_stat": 3.6437793475359164,
+          "p_raw": 0.06775253253127764
+        },
+        "final_f1": {
+          "a_mean": 65.8819,
+          "a_std": 19.003195435241935,
+          "b_mean": 65.29593333333334,
+          "b_std": 17.61478490397579,
+          "delta_mean": 0.5859666666666641,
+          "delta_std": 1.406487029209058,
+          "t_stat": 0.7216021315029006,
+          "p_raw": 0.545497374249871
+        }
+      }
+    },
+    "K8": {
+      "arms": {
+        "sup": {
+          "mid_pass1_mean": 6.112,
+          "final_pass1_mean": 8.069,
+          "final_pass4_mean": 18.605,
+          "final_greedy_mean": 13.932,
+          "final_f1_mean": 66.495,
+          "final_wasted_mean": 22.038,
+          "seeds": [
+            {
+              "seed": 42,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.354,
+                "pass_at_4": 1.4113,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 50.0,
+                "gate_rec": 100.0,
+                "gate_f1": 66.6667,
+                "wasted_read_rate": 100.0
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 0.6592,
+                "pass_at_4": 2.5945,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 0.5249,
+                "pass_at_4": 2.0713,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              }
+            },
+            {
+              "seed": 43,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.4639,
+                "pass_at_4": 1.8507,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 0.0,
+                "gate_rec": 0.0,
+                "gate_f1": 0.0,
+                "wasted_read_rate": 0.293
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 17.1265,
+                "pass_at_4": 41.9,
+                "greedy_ep_acc": 30.8594,
+                "gate_prec": 94.0707,
+                "gate_rec": 80.5664,
+                "gate_f1": 86.7964,
+                "wasted_read_rate": 5.0781
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 23.0957,
+                "pass_at_4": 51.4272,
+                "greedy_ep_acc": 37.1094,
+                "gate_prec": 93.8312,
+                "gate_rec": 84.668,
+                "gate_f1": 89.0144,
+                "wasted_read_rate": 5.5664
+              }
+            },
+            {
+              "seed": 44,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.4395,
+                "pass_at_4": 1.7484,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 42.0091,
+                "gate_rec": 8.9844,
+                "gate_f1": 14.8029,
+                "wasted_read_rate": 12.4023
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 0.5493,
+                "pass_at_4": 2.1642,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 0.5859,
+                "pass_at_4": 2.3154,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              }
+            }
+          ]
+        },
+        "grpo": {
+          "mid_pass1_mean": 7.235,
+          "final_pass1_mean": 11.035,
+          "final_pass4_mean": 18.286,
+          "final_greedy_mean": 12.76,
+          "final_f1_mean": 66.056,
+          "final_wasted_mean": 24.284,
+          "seeds": [
+            {
+              "seed": 42,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.354,
+                "pass_at_4": 1.4113,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 50.0,
+                "gate_rec": 100.0,
+                "gate_f1": 66.6667,
+                "wasted_read_rate": 100.0
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 1.1963,
+                "pass_at_4": 3.8688,
+                "greedy_ep_acc": 1.9531,
+                "gate_prec": 62.142,
+                "gate_rec": 48.7305,
+                "gate_f1": 54.6251,
+                "wasted_read_rate": 29.6875
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 1.4038,
+                "pass_at_4": 4.1951,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              }
+            },
+            {
+              "seed": 43,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.4639,
+                "pass_at_4": 1.8507,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 0.0,
+                "gate_rec": 0.0,
+                "gate_f1": 0.0,
+                "wasted_read_rate": 0.293
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 19.2139,
+                "pass_at_4": 36.1381,
+                "greedy_ep_acc": 23.0469,
+                "gate_prec": 85.9794,
+                "gate_rec": 81.4453,
+                "gate_f1": 83.651,
+                "wasted_read_rate": 13.2812
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 30.0781,
+                "pass_at_4": 46.4063,
+                "greedy_ep_acc": 33.5938,
+                "gate_prec": 87.6953,
+                "gate_rec": 87.6953,
+                "gate_f1": 87.6953,
+                "wasted_read_rate": 12.3047
+              }
+            },
+            {
+              "seed": 44,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.4395,
+                "pass_at_4": 1.7484,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 42.0091,
+                "gate_rec": 8.9844,
+                "gate_f1": 14.8029,
+                "wasted_read_rate": 12.4023
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 1.2939,
+                "pass_at_4": 4.121,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 1.6235,
+                "pass_at_4": 4.2578,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              }
+            }
+          ]
+        },
+        "maxrl": {
+          "mid_pass1_mean": 6.673,
+          "final_pass1_mean": 9.355,
+          "final_pass4_mean": 18.728,
+          "final_greedy_mean": 13.151,
+          "final_f1_mean": 66.232,
+          "final_wasted_mean": 21.452,
+          "seeds": [
+            {
+              "seed": 42,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.354,
+                "pass_at_4": 1.4113,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 50.0,
+                "gate_rec": 100.0,
+                "gate_f1": 66.6667,
+                "wasted_read_rate": 100.0
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 1.0742,
+                "pass_at_4": 3.604,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 1.0986,
+                "pass_at_4": 3.571,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              }
+            },
+            {
+              "seed": 43,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.4639,
+                "pass_at_4": 1.8507,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 0.0,
+                "gate_rec": 0.0,
+                "gate_f1": 0.0,
+                "wasted_read_rate": 0.293
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 17.9688,
+                "pass_at_4": 38.3982,
+                "greedy_ep_acc": 24.6094,
+                "gate_prec": 94.6667,
+                "gate_rec": 76.2695,
+                "gate_f1": 84.4781,
+                "wasted_read_rate": 4.2969
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 25.9399,
+                "pass_at_4": 48.9925,
+                "greedy_ep_acc": 34.7656,
+                "gate_prec": 95.5581,
+                "gate_rec": 81.9336,
+                "gate_f1": 88.2229,
+                "wasted_read_rate": 3.8086
+              }
+            },
+            {
+              "seed": 44,
+              "init": {
+                "n_episodes": 256,
+                "pass_at_1": 0.4395,
+                "pass_at_4": 1.7484,
+                "greedy_ep_acc": 0.0,
+                "gate_prec": 42.0091,
+                "gate_rec": 8.9844,
+                "gate_f1": 14.8029,
+                "wasted_read_rate": 12.4023
+              },
+              "mid": {
+                "n_episodes": 256,
+                "pass_at_1": 0.9766,
+                "pass_at_4": 3.5881,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              },
+              "final": {
+                "n_episodes": 256,
+                "pass_at_1": 1.0254,
+                "pass_at_4": 3.6195,
+                "greedy_ep_acc": 2.3438,
+                "gate_prec": 62.149,
+                "gate_rec": 49.707,
+                "gate_f1": 55.236,
+                "wasted_read_rate": 30.2734
+              }
+            }
+          ]
+        }
+      },
+      "maxrl_vs_grpo": {
+        "mid_pass1": {
+          "a_mean": 6.673200000000001,
+          "a_std": 9.782398272407438,
+          "b_mean": 7.2347,
+          "b_std": 10.374406292410182,
+          "delta_mean": -0.5614999999999991,
+          "delta_std": 0.6000062333009535,
+          "t_stat": -1.6208940415492474,
+          "p_raw": 0.2464867127408833
+        },
+        "final_pass1": {
+          "a_mean": 9.354633333333334,
+          "a_std": 14.363308893264582,
+          "b_mean": 11.035133333333334,
+          "b_std": 16.492058744236065,
+          "delta_mean": -1.6804999999999992,
+          "delta_std": 2.1334630463169484,
+          "t_stat": -1.3643130060979176,
+          "p_raw": 0.3057043629204802
+        },
+        "final_pass4": {
+          "a_mean": 18.727666666666668,
+          "a_std": 26.210125726202335,
+          "b_mean": 18.2864,
+          "b_std": 24.352567930918497,
+          "delta_mean": 0.4412666666666662,
+          "delta_std": 1.8575803248670915,
+          "t_stat": 0.4114472338674833,
+          "p_raw": 0.7206456378501984
+        },
+        "final_f1": {
+          "a_mean": 66.23163333333333,
+          "a_std": 19.044995594731265,
+          "b_mean": 66.05576666666666,
+          "b_std": 18.740385592706822,
+          "delta_mean": 0.17586666666666417,
+          "delta_std": 0.3046100020244422,
+          "t_stat": 1.0,
+          "p_raw": 0.42264973081037416
+        }
+      }
+    }
+  }
+}

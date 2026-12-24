@@ -22,10 +22,20 @@ import torch
 from scipy import stats
 
 from math_for_llms.phase3.eval_suite import setup_cuda_guardrail, sync_device
-from math_for_llms.phase3.models_3h import Phase3HConfig, Phase3HLM
+from math_for_llms.phase3.models_3h import Phase3HConfig, Phase3HLM, reset_read_gate_name_seeded
 from math_for_llms.phase3.run_gate3h import OUT_DIR, load_verified_prereg
-from math_for_llms.phase3.tasks_3h import batch_to_tensors, generate_episode_batch
-from math_for_llms.phase3.train_3h import CKPT_DIR
+from math_for_llms.phase3.tasks_3h import (
+    DEFAULT_QUERY_MIX,
+    QTYPE_LOCAL_NOMEM,
+    batch_to_tensors,
+    generate_episode_batch,
+)
+from math_for_llms.phase3.train_3h import (
+    CKPT_DIR,
+    _build_rl_dataset_cache,
+    _compute_binary_episode_reward,
+    eval_read_gate_rl,
+)
 
 
 def _get_nested(d: dict, path: str) -> float:
@@ -332,12 +342,163 @@ def run_analysis(skip_latency: bool = False) -> dict:
     return analysis
 
 
+def run_exploratory_3h2b_clean_rl(seeds: list[int] = [42, 43, 44]) -> dict:
+    """Explicitly NON-CONFIRMATORY post-hoc diagnostic for Family C (mirroring Gate 3D 32k-fact).
+
+    1. Measures exact `correct_skip` / `correct_read` on frozen 3H.1 `3h_fwem_forget_sparse`
+       checkpoints to diagnose why pre-registered `3h_gate_sup` collapsed to 0.9% Pass@1.
+    2. Briefly adapts `no_mem_tok` + backbone with 50% random gate dropout on local turns (60 st)
+       so `correct_skip -> ~100%` on local turns while keeping `correct_skip = 0%` on evicted turns.
+    3. Re-runs `sup`, `grpo`, and `maxrl` from identical fresh `gate_fc1/gate_fc2` on BOTH
+       `K=6` (`p_0 ~ 1.56%`, G=16) and `K=8` (`p_0 ~ 0.39%`, G=32) mixed turns!
+    """
+    import torch.nn.functional as F
+
+    device = setup_cuda_guardrail(0.78)
+    diag_frozen = {}
+    exp_results = {"K6": {"sup": [], "grpo": [], "maxrl": []}, "K8": {"sup": [], "grpo": [], "maxrl": []}}
+
+    for seed in seeds:
+        ckpt = torch.load(CKPT_DIR / f"3h_fwem_forget_sparse_s{seed}.pt", map_location=device, weights_only=False)
+        cfg = Phase3HConfig(**ckpt["config"])
+        model = Phase3HLM(cfg).to(device)
+        model.load_state_dict(ckpt["state_dict"])
+
+        # 1. Measure frozen correct_skip / correct_read on ID4 mixed 6-turn eval cache
+        c_frozen = _build_rl_dataset_cache(model, device, 256, 32, n_chunks=4, k_turns=6, seed=950400)
+        cr_ev, cs_ev, cr_lo, cs_lo = [], [], [], []
+        for _, cr, cs, nm in c_frozen:
+            ev = nm > 0.5
+            lo = ~ev
+            cr_ev.append(float(cr[ev].mean().item()))
+            cs_ev.append(float(cs[ev].mean().item()))
+            cr_lo.append(float(cr[lo].mean().item()))
+            cs_lo.append(float(cs[lo].mean().item()))
+        diag_frozen[f"s{seed}"] = {
+            "evicted_correct_read_pct": round(100.0 * float(np.mean(cr_ev)), 2),
+            "evicted_correct_skip_pct": round(100.0 * float(np.mean(cs_ev)), 2),
+            "local_correct_read_pct": round(100.0 * float(np.mean(cr_lo)), 2),
+            "local_correct_skip_pct": round(100.0 * float(np.mean(cs_lo)), 2),
+        }
+        print(f"[3H.2b Frozen Diag s{seed}] {diag_frozen[f's{seed}']}", flush=True)
+
+        # 2. Brief 60-step gate-dropout adaptation so `no_mem_tok` solves local turns cleanly (~100%!)
+        for p in model.parameters():
+            p.requires_grad_(True)
+        opt_ad = torch.optim.AdamW(model.parameters(), lr=5e-4, weight_decay=0.01)
+        ad_rng = np.random.default_rng(seed + 30000)
+        model.train()
+        for _ in range(60):
+            b = generate_episode_batch(24, 4, "train", ad_rng, query_mix=DEFAULT_QUERY_MIX)
+            t = batch_to_tensors(b, device)
+            # Force gate_action = q_needs_mem (exact 0 on local -> teaches no_mem_tok cleanly, 1 on evicted!)
+            opt_ad.zero_grad(set_to_none=True)
+            store = model.write_all_chunks(t["chunks"], mem_enabled=True)
+            out = model.forward_queries(t["q_prefix"], t["q_ans_in"], store=store, q_key_tokens=t["q_key_tokens"], gate_action=t["q_needs_mem"])
+            tok_ce = F.cross_entropy(out["ans_logits"].reshape(-1, cfg.vocab_size), t["q_targets"].reshape(-1), ignore_index=-100, reduction="none").view(t["q_targets"].shape)
+            valid = (t["q_targets"] != -100).float()
+            loss = ((tok_ce * valid).sum(dim=-1) / valid.sum(dim=-1).clamp(min=1.0)).mean()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt_ad.step()
+        model.eval()
+
+        # Check post-adaptation local_correct_skip
+        c_post = _build_rl_dataset_cache(model, device, 256, 32, n_chunks=4, k_turns=6, seed=950400)
+        cs_lo2 = [float(cs[nm < 0.5].mean().item()) for _, _, cs, nm in c_post]
+        cr_ev2 = [float(cr[nm > 0.5].mean().item()) for _, cr, _, nm in c_post]
+        print(f"  [After 60st no_mem_tok adapt s{seed}] evicted_read={100*np.mean(cr_ev2):.2f}% | local_skip={100*np.mean(cs_lo2):.2f}%", flush=True)
+
+        # Freeze everything except gate_fc1, gate_fc2
+        for n, p in model.named_parameters():
+            p.requires_grad_(n.startswith("gate_fc1.") or n.startswith("gate_fc2."))
+        gate_params = [p for p in model.parameters() if p.requires_grad]
+
+        for tag, k_turns, n_roll, steps in [("K6", 6, 16, 250), ("K8", 8, 32, 250)]:
+            tr_cache = _build_rl_dataset_cache(model, device, 1024, 32, n_chunks=4, k_turns=k_turns, seed=seed + 60000 + k_turns)
+            ev_cache = _build_rl_dataset_cache(model, device, 256, 32, n_chunks=4, k_turns=k_turns, seed=960000 + k_turns)
+            for arm in ("sup", "grpo", "maxrl"):
+                reset_read_gate_name_seeded(model, seed=seed)
+                opt = torch.optim.AdamW(gate_params, lr=2e-3, weight_decay=0.01)
+                idx_rng = np.random.default_rng(seed + 8888)
+                samp_gen = torch.Generator(device=device).manual_seed(seed + 9999)
+                init_ev = eval_read_gate_rl(model, ev_cache, n_rollouts=n_roll)
+                mid_ev = None
+                eps = 1e-6
+                for step in range(1, steps + 1):
+                    model.train()
+                    h_ans, c_read, c_skip, needs_mem = tr_cache[int(idx_rng.integers(0, len(tr_cache)))]
+                    B, K, _ = h_ans.shape
+                    opt.zero_grad(set_to_none=True)
+                    logits = model.compute_read_gate_logits(h_ans)
+                    if arm == "sup":
+                        loss = F.binary_cross_entropy_with_logits(logits, needs_mem)
+                    else:
+                        probs = torch.sigmoid(logits).detach()
+                        acts = (torch.rand((B, n_roll, K), generator=samp_gen, device=device) < probs.unsqueeze(1)).float()
+                        r = _compute_binary_episode_reward(acts, c_read, c_skip)
+                        mean_r = r.mean(dim=1, keepdim=True)
+                        if arm == "grpo":
+                            std_r = r.std(dim=1, unbiased=False, keepdim=True)
+                            adv = (r - mean_r) / (std_r + eps)
+                        else:
+                            adv = (r - mean_r) / (mean_r + eps)
+                        log_p = (acts * F.logsigmoid(logits.unsqueeze(1)) + (1.0 - acts) * F.logsigmoid(-logits.unsqueeze(1))).sum(dim=-1)
+                        loss = -(adv.detach() * log_p).mean()
+                    loss.backward()
+                    torch.nn.utils.clip_grad_norm_(gate_params, 1.0)
+                    opt.step()
+                    if step == steps // 2:
+                        mid_ev = eval_read_gate_rl(model, ev_cache, n_rollouts=n_roll)
+                fin_ev = eval_read_gate_rl(model, ev_cache, n_rollouts=n_roll)
+                exp_results[tag][arm].append({"seed": seed, "init": init_ev, "mid": mid_ev, "final": fin_ev})
+                print(
+                    f"  [3H.2b {tag} {arm:5s} s{seed}] Init={init_ev['pass_at_1']:4.1f}% -> Mid={mid_ev['pass_at_1']:5.1f}% -> "
+                    f"Final P@1={fin_ev['pass_at_1']:5.1f}% P@4={fin_ev['pass_at_4']:5.1f}% Greedy={fin_ev['greedy_ep_acc']:5.1f}% "
+                    f"F1={fin_ev['gate_f1']:5.1f}% Wasted={fin_ev['wasted_read_rate']:4.1f}%",
+                    flush=True,
+                )
+        del model
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
+    # Paired stats MaxRL vs GRPO on K6 & K8 (explicitly exploratory!)
+    summary = {"exploratory": True, "frozen_diag": diag_frozen, "regimes": {}}
+    for tag in ("K6", "K8"):
+        reg = {"arms": {}, "maxrl_vs_grpo": {}}
+        for arm in ("sup", "grpo", "maxrl"):
+            items = exp_results[tag][arm]
+            reg["arms"][arm] = {
+                "mid_pass1_mean": round(float(np.mean([x["mid"]["pass_at_1"] for x in items])), 3),
+                "final_pass1_mean": round(float(np.mean([x["final"]["pass_at_1"] for x in items])), 3),
+                "final_pass4_mean": round(float(np.mean([x["final"]["pass_at_4"] for x in items])), 3),
+                "final_greedy_mean": round(float(np.mean([x["final"]["greedy_ep_acc"] for x in items])), 3),
+                "final_f1_mean": round(float(np.mean([x["final"]["gate_f1"] for x in items])), 3),
+                "final_wasted_mean": round(float(np.mean([x["final"]["wasted_read_rate"] for x in items])), 3),
+                "seeds": items,
+            }
+        for mk, path in [("mid_pass1", ("mid", "pass_at_1")), ("final_pass1", ("final", "pass_at_1")), ("final_pass4", ("final", "pass_at_4")), ("final_f1", ("final", "gate_f1"))]:
+            va = [x[path[0]][path[1]] for x in exp_results[tag]["maxrl"]]
+            vb = [x[path[0]][path[1]] for x in exp_results[tag]["grpo"]]
+            reg["maxrl_vs_grpo"][mk] = paired_t_float64(va, vb)
+        summary["regimes"][tag] = reg
+
+    out_p = OUT_DIR / "exp_3h2b_exploratory_maxrl.json"
+    out_p.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"\n[Exploratory 3H.2b Saved] {out_p}", flush=True)
+    return summary
+
+
 def main() -> None:
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-latency", action="store_true")
+    parser.add_argument("--run-exploratory-3h2b", action="store_true")
     args = parser.parse_args()
-    run_analysis(skip_latency=args.skip_latency)
+    if args.run_exploratory_3h2b:
+        run_exploratory_3h2b_clean_rl()
+    else:
+        run_analysis(skip_latency=args.skip_latency)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,113 @@
+{
+  "run_name": "3h_gate_sup_s42",
+  "arm": "3h_gate_sup",
+  "base_arm": "3h_fwem_forget_sparse",
+  "seed": 42,
+  "steps": 200,
+  "mid_step": 100,
+  "batch_size": 32,
+  "k_turns": 6,
+  "n_rollouts": 16,
+  "lr": 0.002,
+  "train_sec": 0.45,
+  "peak_vram_mib": 332.0,
+  "mean_active_prompt_frac": 1.0,
+  "init_eval_id4": {
+    "n_episodes": 256,
+    "pass_at_1": 1.9043,
+    "pass_at_4": 7.3856,
+    "greedy_ep_acc": 41.4062,
+    "gate_prec": 50.0,
+    "gate_rec": 100.0,
+    "gate_f1": 66.6667,
+    "wasted_read_rate": 100.0
+  },
+  "mid_eval_id4": {
+    "n_episodes": 256,
+    "pass_at_1": 1.0498,
+    "pass_at_4": 4.1211,
+    "greedy_ep_acc": 0.7812,
+    "gate_prec": 61.1963,
+    "gate_rec": 51.9531,
+    "gate_f1": 56.1972,
+    "wasted_read_rate": 57.0652
+  },
+  "final_eval_id4": {
+    "step": 200,
+    "n_episodes": 256,
+    "pass_at_1": 0.9033,
+    "pass_at_4": 3.5575,
+    "greedy_ep_acc": 0.7812,
+    "gate_prec": 61.1963,
+    "gate_rec": 51.9531,
+    "gate_f1": 56.1972,
+    "wasted_read_rate": 57.0652
+  },
+  "final_eval_ood8": {
+    "n_episodes": 256,
+    "pass_at_1": 0.7812,
+    "pass_at_4": 3.0859,
+    "greedy_ep_acc": 0.3906,
+    "gate_prec": 61.5987,
+    "gate_rec": 51.1719,
+    "gate_f1": 55.9033,
+    "wasted_read_rate": 57.8378
+  },
+  "learning_curve_id4": [
+    {
+      "step": 0,
+      "n_episodes": 256,
+      "pass_at_1": 1.9043,
+      "pass_at_4": 7.3856,
+      "greedy_ep_acc": 41.4062,
+      "gate_prec": 50.0,
+      "gate_rec": 100.0,
+      "gate_f1": 66.6667,
+      "wasted_read_rate": 100.0
+    },
+    {
+      "step": 50,
+      "n_episodes": 256,
+      "pass_at_1": 1.2451,
+      "pass_at_4": 4.8661,
+      "greedy_ep_acc": 0.7812,
+      "gate_prec": 61.1963,
+      "gate_rec": 51.9531,
+      "gate_f1": 56.1972,
+      "wasted_read_rate": 57.0652
+    },
+    {
+      "step": 100,
+      "n_episodes": 256,
+      "pass_at_1": 1.0498,
+      "pass_at_4": 4.1211,
+      "greedy_ep_acc": 0.7812,
+      "gate_prec": 61.1963,
+      "gate_rec": 51.9531,
+      "gate_f1": 56.1972,
+      "wasted_read_rate": 57.0652
+    },
+    {
+      "step": 150,
+      "n_episodes": 256,
+      "pass_at_1": 1.2451,
+      "pass_at_4": 4.9023,
+      "greedy_ep_acc": 0.7812,
+      "gate_prec": 61.1963,
+      "gate_rec": 51.9531,
+      "gate_f1": 56.1972,
+      "wasted_read_rate": 57.0652
+    },
+    {
+      "step": 200,
+      "n_episodes": 256,
+      "pass_at_1": 0.9033,
+      "pass_at_4": 3.5575,
+      "greedy_ep_acc": 0.7812,
+      "gate_prec": 61.1963,
+      "gate_rec": 51.9531,
+      "gate_f1": 56.1972,
+      "wasted_read_rate": 57.0652
+    }
+  ]
+}
