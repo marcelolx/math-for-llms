@@ -39,6 +39,11 @@
 ## Gate 3H Summary (DONE on Win GTX 1650 — Audit `REVIEW_3H.md`: `PASS WITH CAVEATS`; `prereg SHA-256: 8da85c24f654...`)
 - **10/15 family-Holm (`8/15` pooled) sig (`0.378 MiB` INT8 lossless):** **`Forget-Sparse FWEM`** (`98.86%` OOD8 Gist, `+26.76pp` vs Vanilla, `0%` inter-chunk stale) + **`5 KiB` Verbatim** (`100%` VerbEM, `99.84%/99.64%` Gist) -> **`PROMOTE (w/ H1–H3 Phase 5 caveats)`** | `DROP`. `MaxRL` Read-Gate = weak **`CONDITIONAL`** (`0/4` confirmatory; `n=1` exploratory seed).
 
+## Gate 3F Summary — GRAND COMPOSITION FINALE (DONE on M4 Pro MPS — Audit `REVIEW_3F.md`: `PASS WITH CAVEATS`; `prereg SHA-256: c645a76e0ad3...`, `6d02278`)
+- **18/21 pooled Holm sig (`ph_pool≤0.0192`, `39` runs, `0.00` leak, `≤2.77e-5` streaming/INT8/fold diff, `282,624` val / `323,584` `test.bin`):**
+- **`3f_champion`** (`2:1 SWA64+NoPE + Engram 65k×32 SparseAdam + R=1 folded direct_ag`, `12.81M` act / `15.34 MiB` W4+R4, **sub-FLOP `0.9988×` MACs**, `2.91×` smaller 4K KV): **`40.899±0.081` val (`-2.328` vs iso-FLOP `43.227`, `ph=0.00048`)**, **`39.586` test (`-2.461`, `ph=0.0086`)**, **`W4-all=42.244` (`-2.638`, `wfW4=42.228`, `E8=41.697`)**; **reverses unseen-2g/rare-2g OOD regressions into net gains (`-0.013/-0.020`)**! `3f_champion_large` (`262k×32`) hits **`40.722` val / `41.990` W4R8** (matches `22M 12L` dense `41.987` at `0.57×` FLOPs & `5.81×` smaller 4K KV). `3f_swa_nope_g6` cuts W4A8 `-0.527` (`43.702`; verify w/ Engram before locking).
+- **MQAR & HTPP & 4K:** Fixed `Q=4/16` MQAR hits **`100.00%` ID/2× & `99.80%` 4× OOD (`0.00%` derOld, `EngOff=99.80%`; H1: Full-RoPE `6.41%` ID)**; High-TPP `4L` crushes iso-FLOP **`-5.292` FP32 / `-7.426` W4-all** (`40.175` vs `45.467`, cap Engram `≤3×` active); `0%` dead SwiGLU, `0.0` multimodal patch leak/bypass; `1.60×` MPS / `1.49×` CPU faster @4K `B=32` (eager `B=1` pays `1.16–1.65×` dispatch tax until fused).
+
 ## Gate Status & Dual-Transfer Scorecard (`Target A ≤500M LLM` | `Target B bemtevi v2 ASR W4A8`)
 - **3A–3B+ (`DONE`):** **`R=1 Folded Affine+Gate`** = **`PROMOTE`** | `CONDITIONAL`; rest = weak `COND` / `DROP`.
 - **3C (`DONE`):** **`2:1 Local-SWA-RoPE + Global-NoPE Gated Attn`** = **`PROMOTE`** | `CONDITIONAL`; `ParaTTT` = weak `COND`/`DROP`.
@@ -46,4 +51,4 @@
 - **3E (`DONE`):** `StepJEPA` / `ReJEPA` / `STRAT` = `DROP` | `DROP`; `SIGReg+SADL` = weak `COND (research)` | `DROP`. (0 promoted to 3F.)
 - **3G (`DONE`):** **`Zero-Byte Mult. Row-Scale FKL`** (`+E8` orthogonal!) = **`PROMOTE (w/ caveats)`** | `CONDITIONAL (PTQ/sub-4b)`; **`2-Stage Blockwise GSQ`** = **`PROMOTE (plain scalar 2–3b)`** | **`CONDITIONAL ({2,4,8}-bit ORT)`**; **`Exact DP MCKP`** = **`PROMOTE`** | **`PROMOTE ({2,4,8}-bit)`**; `RCO` (`N≤500`) / `CoreQ` = `DROP`.
 - **3H (`DONE`):** **`Forget-Sparse FWEM` + `5 KiB` Verbatim** = **`PROMOTE (H1–H3 caveats)`** | `DROP`; `MaxRL` = weak `COND` | `DROP`.
-- **Active (Final Gate 9/9):** **3F** (`RUNNING` on MacBook Pro M4 Pro `gate-3f` — Grand Composition Bake-Off combining `3B+`, `3C`, `3D`!).
+- **3F (`DONE` — PHASE 3 COMPLETE 9/9!):** **Target A (`≤500M` LLM):** **`PROMOTE` full `3f_champion` triple stack** (+ verify `g6` w/ Engram, fuse Engram kernels, cap table `≤3×` active, + `3G` Rel-FKL/`E8`/`MCKP` + `3H` `FWEM`). **Target B (`bemtevi v2` ASR):** Keep **Bidir Hankel STU + Conformer**; cherry-pick **`3G` `{2,4,8}`-bit Exact DP MCKP + QAT** (`PROMOTE`) & test `g6` Gated Attn + folded `direct_ag` (`COND`).

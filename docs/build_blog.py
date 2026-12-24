@@ -30,6 +30,7 @@ def main() -> None:
     g3c = json.loads((RESULTS_DIR / "phase3_gate3c" / "analysis_gate3c.json").read_text(encoding="utf-8"))
     g3d = json.loads((RESULTS_DIR / "phase3_gate3d" / "summary_gate3d.json").read_text(encoding="utf-8"))
     g3e = json.loads((RESULTS_DIR / "phase3_gate3e" / "analysis_gate3e.json").read_text(encoding="utf-8"))
+    g3f = json.loads((RESULTS_DIR / "phase3_gate3f" / "summary_gate3f.json").read_text(encoding="utf-8"))
     g3g_a = json.loads((RESULTS_DIR / "phase3_gate3g" / "analysis_gate3g.json").read_text(encoding="utf-8"))
     g3g_b = json.loads((RESULTS_DIR / "phase3_gate3g" / "exp_3g1b_exploratory_mechanistic.json").read_text(encoding="utf-8"))
     g3g_v = json.loads((RESULTS_DIR / "phase3_gate3g" / "audit_verification_3g.json").read_text(encoding="utf-8"))
@@ -45,6 +46,10 @@ def main() -> None:
             "g3c": g3c["lm_summary"],
             "g3d": g3d["arm_summaries"],
             "g3e": g3e["lm_summary"],
+            "g3f": {
+                "lm": g3f["lm_arms"],
+                "mqar": g3f["mqar_arms"],
+            },
             "g3g": {
                 "prereg": g3g_a["micro_lm_arm_summary"],
                 "explor": g3g_b["summary"],
@@ -564,7 +569,7 @@ def main() -> None:
         <span><strong>Suite 1:</strong> 54.9M weights &middot; 385 FLEURS-val clips</span>
         <span><strong>Suite 2:</strong> 43 Micro-LM runs &middot; 282k full val split</span>
         <span><strong>Suite 3:</strong> 2,418 native Cactus CPU clips &middot; 10k cluster bootstrap</span>
-        <span><strong>Phase 3 (8 of 9 Gates Done: 3A&ndash;3E, 3G&ndash;3H):</strong> 300+ audited runs &middot; 3 seeds + Holm-Bonferroni &middot; Final Gate 3F running</span>
+        <span><strong>Phase 3 COMPLETE (All 9 Gates 3A&ndash;3H Audited):</strong> 350+ runs &middot; 3 seeds + Holm-Bonferroni &middot; Sub-FLOP Champion (&minus;2.33 to &minus;5.29 PPL)</span>
       </div>
     </section>
 
@@ -572,7 +577,7 @@ def main() -> None:
       <div class="controls">
         <input id="searchInput" class="search-input" type="search" placeholder="Filter findings (press / to focus, Esc to clear)..." aria-label="Filter findings" />
         <div class="filter-group" role="group" aria-label="Filter by outcome">
-          <button class="filter-btn" data-filter="all" aria-pressed="true">All (14)</button>
+          <button class="filter-btn" data-filter="all" aria-pressed="true">All (15)</button>
           <button class="filter-btn" data-filter="verified" aria-pressed="false">Verified</button>
           <button class="filter-btn" data-filter="nuanced" aria-pressed="false">Nuanced</button>
           <button class="filter-btn" data-filter="negative" aria-pressed="false">Negative</button>
@@ -834,6 +839,28 @@ def main() -> None:
             <span class="status-note">STRAT/ReJEPA/StepJEPA dropped; SIGReg+SADL research</span>
           </div>
         </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 15 &middot; PHASE 3 FINALE (GATE 3F) &middot; GRAND COMPOSITION CHAMPION</div>
+            <h3 class="row-title"><a href="#phase3-finale">Sub-FLOP Triple-Stack Champion (SWA+NoPE + Engram + Folded AG) wins 18/21 pooled-Holm, hits 40.90 val / 39.59 test, and cures Engram OOD</a></h3>
+            <p class="row-summary">
+              Composing our 3 promoted winners at <strong>0.9988&times; base active FLOPs</strong> (<code>15.34 MiB</code> W4+R4,
+              <code>2.91&times;</code> smaller 4K KV) cuts <strong>&minus;2.328 val PPL</strong> (<code>40.899</code> vs conservative
+              iso-FLOP <code>43.227, ph = 0.00048</code>), <strong>&minus;2.461 disjoint <code>test.bin</code></strong>
+              (<code>39.586</code>), <strong>&minus;2.638 W4-all</strong> (<code>42.244</code>), reverses standalone Engram's
+              unseen-2g OOD penalty into net gains (<code>&minus;0.013/&minus;0.020</code>), hits <strong>100.0% ID/2&times; &amp;
+              99.80% 4&times; OOD</strong> zero-shortcut MQAR (<code>0.00%</code> key-deranged), crushes High-TPP 4L by
+              <strong>&minus;5.29 FP32 / &minus;7.43 W4-all</strong>, and runs <code>1.60&times;</code> MPS / <code>1.49&times;</code>
+              CPU faster @4K <code>B=32</code> (<code>3f_champion_large</code> matches <code>22M 12L</code> dense W4 at
+              <code>0.57&times;</code> FLOPs &amp; <code>5.81&times;</code> smaller KV!).
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Champion &middot; 18/21 Holm</span>
+            <span class="status-note">40.90 val &middot; 39.59 test &middot; 99.8% 4&times; MQAR</span>
+          </div>
+        </li>
       </ol>
       <p id="noResults" style="display:none; color:var(--muted); margin-top:16px;">No findings match that filter. Press <code>Esc</code> or click <em>All</em> to reset.</p>
     </section>
@@ -851,7 +878,8 @@ def main() -> None:
           <li><a href="#phase3-mixers">6. Phase 3: Mixers &amp; Engram</a></li>
           <li><a href="#phase3-fwem">7. Phase 3: Live Memory (3H)</a></li>
           <li><a href="#phase3-compression">8. Phase 3: Compression &amp; Reasoning (3G, 3E)</a></li>
-          <li><a href="#prior-art">9. Prior art &amp; code</a></li>
+          <li><a href="#phase3-finale">9. Phase 3 Finale: Champion (3F)</a></li>
+          <li><a href="#prior-art">10. Prior art &amp; code</a></li>
         </ul>
       </aside>
 
@@ -1325,16 +1353,73 @@ R1 = rs_signs[:, None] * H_128        # w_rot = w_group @ R1 == WHT(w_group * rs
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3G_REPORT.md">GATE3G_REPORT.md</a> &middot;
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3G.md">REVIEW_3G.md</a> &middot;
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3E_REPORT.md">GATE3E_REPORT.md</a> &middot;
-            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3E.md">REVIEW_3E.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3E.md">REVIEW_3E.md</a>.
+          </p>
+        </section>
+
+        <section id="phase3-finale">
+          <h2>9. Phase 3 Finale (Gate 3F): Grand Composition Bake-Off &amp; Verified Blueprint</h2>
+          <p class="lead-serif">
+            To close Phase 3, Gate 3F composed our <strong>three independently promoted orthogonal winners</strong> &mdash;
+            <code>2:1 Local-SWA64-RoPE + Global-NoPE Gated Attention</code> (Gate 3C), <code>DeepSeek Engram (L1&ndash;L2,
+            2g+3g) + HashTrace Tall-Narrow</code> with <code>SparseAdam</code> (Gate 3D), and <code>R=1</code> algebraically
+            weight-folded <code>direct_ag</code> (Gate 3B+) &mdash; across <strong>39 confirmatory 3-seed runs</strong> on M4 Pro
+            MPS (independent audit <code>REVIEW_3F.md</code>: <code>PASS WITH CAVEATS</code>; <strong>18/21 hypotheses clear
+            global pooled Holm at <code>p_holm_pooled &le; 0.0192</code></strong>; <code>0.00</code> causal leak;
+            <code>&le; 2.77e-5</code> streaming KV/SWA/INT8/weight-fold parity).
+          </p>
+          <ul>
+            <li><strong>Sub-FLOP Flagship Champion (<code>3f_champion</code>, <code>0.9988&times;</code> base MACs,
+              <code>15.34 MiB</code> W4+R4, <code>2.91&times;</code> smaller 4K KV):</strong> Reaches
+              <strong>40.899 &plusmn; 0.081 val PPL</strong> (<code>&minus;2.328</code> vs conservative <code>1,523</code>-step
+              iso-FLOP dense <code>43.227</code>, <code>p_holm_pooled = 0.00048</code>; <code>&minus;2.677</code> vs
+              <code>3f_base</code>), generalizes zero-shot to disjoint <code>323,584</code>-tok <strong><code>test.bin</code>
+              at 39.586</strong> (<code>&minus;2.461, ph = 0.0086</code>), and reaches <strong>42.244 W4-all</strong>
+              (<code>&minus;2.638, wfW4 = 42.228, E8 = 41.697</code>). Scaling host-RAM rows 4&times;
+              (<code>3f_champion_large</code>, <code>0</code> extra active FLOPs) hits <strong>40.722 val / 39.364 test /
+              41.990 W4+RAM8</strong> &mdash; matching our locked <code>22.03M 12L</code> dense model (<code>41.987</code> W4A8)
+              at <strong>0.57&times; active FLOPs and 5.81&times; smaller 4K KV</strong>!</li>
+            <li><strong>Composition Cures Standalone Engram&rsquo;s OOD Regression:</strong> Whereas standalone
+              <code>3f_engram</code> still degrades real <code>t &gt; 0</code> unseen-2g (<code>+0.020</code> val /
+              <code>+0.023</code> test), the full triple stack <strong>reverses unseen-2g (<code>&minus;0.013</code> val /
+              <code>&minus;0.020</code> test) and rare-2g (<code>&minus;0.016</code> / <code>&minus;0.018</code>) into net
+              gains</strong>. At High-TPP <code>4L</code> (48M tok), <code>3f_htpp_champion</code> crushes conservative iso-FLOP
+              dense by <strong>&minus;5.292 FP32 / &minus;7.426 W4-all</strong> (<code>40.175</code> vs <code>45.467</code>,
+              <code>ph &le; 0.0063</code>; keep Engram table-to-active ratio <code>&le; 3&times;</code> to prevent small-backbone
+              OOD collisions).</li>
+            <li><strong>Zero-Shortcut <code>Q=4/16</code> MQAR, Health, Multimodal &amp; 4K Speed:</strong>
+              <code>3f_mqar_champion</code> hits <strong>100.00% ID (<code>T=256</code>), 100.00% 2&times;, and 99.80% 4&times;
+              OOD (<code>T=1024</code>)</strong> with <code>0.00%</code> <code>key_deranged_old</code> and <code>99.78%</code>
+              <code>deranged_new</code> (<code>Engram-Off = 99.80%</code>; caveat <code>H1</code>: Full-RoPE stayed at
+              <code>6.41%</code> ID under <code>AdamW</code>). <code>weight-xray</code> confirms <code>0.00%</code> dead SwiGLU
+              units; continuous <code>[4,64,384]</code> multimodal patches pass prefill with <code>0.0</code> leak &amp;
+              <code>0.0</code> Engram bypass; and folded <code>3f_champion</code> runs <strong>1.60&times; MPS (<code>11,007</code>
+              tok/s) and 1.49&times; CPU (<code>4,824</code> tok/s) faster @4K <code>B=32</code></strong> (eager <code>B=1</code>
+              pays a <code>1.16&times;&ndash;1.65&times;</code> dispatch tax until fused). Bonus: all-6-layer gated
+              <code>3f_swa_nope_g6</code> cut W4A8 by <code>&minus;0.527</code> (<code>43.702</code>; verify combined w/ Engram).</li>
+          </ul>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 11.</strong> Gate 3F Grand Composition Factorial (6L left, High-TPP 4L right; n=3 seeds, exact 282k val &amp; 323k test). Every promoted component stacks cleanly: sub-FLOP <code>3f_champion</code> beats conservative iso-FLOP dense by <code>&minus;2.33</code> FP32 / <code>&minus;2.64</code> W4-all (and <code>&minus;5.29 / &minus;7.43</code> at High-TPP 4L).</figcaption>
+            <div id="chart-phase3-3f" style="height:390px;"></div>
+          </figure>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 12.</strong> Gate 3F fixed zero-shortcut <code>MQAR (Q=4/16)</code> associative recall across <code>T=256</code> (ID), <code>T=512</code> (2&times;), and <code>T=1024</code> (4&times; OOD) with mandatory cyclic <code>key_deranged_old</code> control (n=3 seeds). Both <code>SWA+NoPE</code> and <code>3f_champion</code> lock <code>99.5%&ndash;100.0%</code> genuine key-bound recall with exact <code>0.00%</code> key-blind leakage.</figcaption>
+            <div id="chart-phase3-3f-mqar" style="height:355px;"></div>
+          </figure>
+
+          <p style="font-size:14px; color:var(--muted);">
+            Full audited Phase 3 Finale reports &amp; complete 136-row ledger:
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3F_REPORT.md">GATE3F_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3F.md">REVIEW_3F.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/PHASE3_NOTES.md">PHASE3_NOTES.md</a> &middot;
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/results.tsv">results.tsv</a>.
-            <em>Final Gate (9/9) running now on M4 Pro:</em> Gate 3F Grand Composition Bake-Off combining our 3 orthogonal
-            <code>PROMOTE</code> winners (<code>2:1 SWA-RoPE + Global-NoPE</code> + <code>DeepSeek Engram</code> +
-            <code>R=1 Folded Affine+Gate</code>)!
           </p>
         </section>
 
         <section id="prior-art">
-          <h2>9. Prior art &amp; reproducibility</h2>
+          <h2>10. Prior art &amp; reproducibility</h2>
           <ul>
             <li><strong>Muon / Moonlight / Polar Express:</strong> Jordan et al. (2024); Liu et al. (2025); Amsel et al. (2025).</li>
             <li><strong>Randomized Hadamard &amp; E8 LLM Quantization:</strong> QuIP# (Tseng et al., ICML 2024); QuaRot (Ashkboos et al., 2024); SpinQuant (Liu et al., 2024).</li>
@@ -1703,6 +1788,76 @@ python -m math_for_llms.run_suite2_v2 --steps 1500</pre>
       yaxis: {{ ...baseLayout.yaxis, title: 'W*A8 Val Perplexity (lower=better)', range: [38, 114] }},
       legend: {{ orientation: 'h', y: 1.18 }},
       margin: {{ l: 52, r: 16, t: 48, b: 64 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 11: Gate 3F Grand Composition Bake-Off (6L Factorial + High-TPP 4L, n=3)
+    const f3lm = DATA.phase3.g3f.lm;
+    const f3Items = [
+      ['6L Base<br>(1,500 st)', '3f_base', SAGE],
+      ['6L Iso-FLOP<br>(1,523 st)', '3f_dense_isoflop', SAGE_LIGHT],
+      ['2:1 SWA+NoPE<br>(g2)', '3f_swa_nope', OCHRE],
+      ['2:1 SWA+NoPE<br>(All-6L g6)', '3f_swa_nope_g6', OCHRE],
+      ['Engram 65k<br>(SparseAdam)', '3f_engram', VIOLET],
+      ['SWA+NoPE<br>+ Engram', '3f_swa_engram', GREEN_LIGHT],
+      ['3F Champion<br>(Sub-FLOP)', '3f_champion', GREEN],
+      ['3F Champion<br>Large (262k)', '3f_champion_large', GREEN],
+      ['HTPP 4L<br>Iso-FLOP', '3f_htpp_dense_isoflop', CLAY],
+      ['HTPP 4L<br>Champion', '3f_htpp_champion', VIOLET],
+    ];
+    Plotly.newPlot('chart-phase3-3f', [
+      {{
+        type: 'bar', name: 'FP32 Val PPL (n=3)',
+        x: f3Items.map(i => i[0]),
+        y: f3Items.map(i => f3lm[i[1]].val_ppl_mean),
+        error_y: {{ type: 'data', array: f3Items.map(i => f3lm[i[1]].val_ppl_std), visible: true, color: '#24352f', thickness: 1.3 }},
+        marker: {{ color: f3Items.map(i => i[2]) }},
+        text: f3Items.map(i => f3lm[i[1]].val_ppl_mean.toFixed(2)),
+        textposition: 'outside',
+      }},
+      {{
+        type: 'scatter', mode: 'markers', name: 'Zero-Shot W4-All / W4A8 PPL',
+        x: f3Items.map(i => i[0]),
+        y: f3Items.map(i => f3lm[i[1]].w4a8_all_mean ?? f3lm[i[1]].w4a8_ram8_mean),
+        marker: {{ color: '#24352f', size: 7, symbol: 'diamond-open', line: {{ width: 1.8 }} }},
+      }},
+      {{
+        type: 'scatter', mode: 'markers', name: 'Disjoint test.bin FP32 PPL',
+        x: f3Items.map(i => i[0]),
+        y: f3Items.map(i => f3lm[i[1]].test_ppl_mean),
+        marker: {{ color: '#285d49', size: 7, symbol: 'circle', line: {{ width: 1, color: '#fffefa' }} }},
+      }},
+    ], {{
+      ...baseLayout,
+      yaxis: {{ ...baseLayout.yaxis, title: 'Perplexity (lower=better)', range: [38, 53] }},
+      legend: {{ orientation: 'h', y: 1.15 }},
+      margin: {{ l: 52, r: 16, t: 40, b: 86 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 12: Gate 3F Zero-Shortcut MQAR (Q=4/16) + Key-Deranged Control (n=3)
+    const f3m = DATA.phase3.g3f.mqar;
+    const mArms = [
+      ['6L Full-RoPE Base', '3f_mqar_base'],
+      ['2:1 SWA-RoPE + Global-NoPE', '3f_mqar_swa_nope'],
+      ['3F Triple-Stack Champion', '3f_mqar_champion'],
+    ];
+    const mBars = [
+      ['ID T=256 (%)', a => f3m[a].T256.acc_mean, SAGE],
+      ['2× OOD T=512 (%)', a => f3m[a].T512.acc_mean, GREEN_LIGHT],
+      ['4× OOD T=1024 (%)', a => f3m[a].T1024.acc_mean, GREEN],
+      ['Key-Deranged Old @1024 (%)', a => f3m[a].T1024.deranged_old_mean, CLAY],
+    ];
+    Plotly.newPlot('chart-phase3-3f-mqar', mBars.map(s => ({{
+      type: 'bar', name: s[0],
+      x: mArms.map(i => i[0]),
+      y: mArms.map(i => s[1](i[1])),
+      marker: {{ color: s[2] }},
+      text: mArms.map(i => s[1](i[1]).toFixed(1) + '%'),
+      textposition: 'outside',
+    }})), {{
+      ...baseLayout, barmode: 'group',
+      yaxis: {{ ...baseLayout.yaxis, title: 'Zero-Shortcut Q=4/16 Recall (%)', range: [0, 114] }},
+      legend: {{ orientation: 'h', y: 1.15 }},
+      margin: {{ l: 52, r: 16, t: 36, b: 56 }},
     }}, {{ responsive: true, displayModeBar: false }});
   </script>
 </body>
