@@ -1,0 +1,1704 @@
+{
+  "arch": "3c_hybrid_swa_nope_ag",
+  "seed": 43,
+  "ckpt_path": "C:\\Users\\marce\\projects\\math-for-llms\\results\\phase3_gate3c\\ckpts\\3c_hybrid_swa_nope_ag_s43.pt",
+  "prereg_sha256": "1c9afe3285a0be5c19226f1917a7184e334ac8313980f7f3228113294ce914d0",
+  "elapsed_sec": 1430.66,
+  "peak_vram_mib": 2856.0,
+  "sensitivity_summary": {
+    "profile_sec": 31.07,
+    "names": [
+      "tok_emb",
+      "blocks.0.mlp.w_gate",
+      "blocks.0.mlp.w_up",
+      "blocks.0.mlp.w_down",
+      "blocks.0.attn.q_proj",
+      "blocks.0.attn.k_proj",
+      "blocks.0.attn.v_proj",
+      "blocks.0.attn.o_proj",
+      "blocks.1.mlp.w_gate",
+      "blocks.1.mlp.w_up",
+      "blocks.1.mlp.w_down",
+      "blocks.1.attn.q_proj",
+      "blocks.1.attn.k_proj",
+      "blocks.1.attn.v_proj",
+      "blocks.1.attn.o_proj",
+      "blocks.2.mlp.w_gate",
+      "blocks.2.mlp.w_up",
+      "blocks.2.mlp.w_down",
+      "blocks.2.attn.q_proj",
+      "blocks.2.attn.k_proj",
+      "blocks.2.attn.v_proj",
+      "blocks.2.attn.o_proj",
+      "blocks.2.attn.g_proj",
+      "blocks.3.mlp.w_gate",
+      "blocks.3.mlp.w_up",
+      "blocks.3.mlp.w_down",
+      "blocks.3.attn.q_proj",
+      "blocks.3.attn.k_proj",
+      "blocks.3.attn.v_proj",
+      "blocks.3.attn.o_proj",
+      "blocks.4.mlp.w_gate",
+      "blocks.4.mlp.w_up",
+      "blocks.4.mlp.w_down",
+      "blocks.4.attn.q_proj",
+      "blocks.4.attn.k_proj",
+      "blocks.4.attn.v_proj",
+      "blocks.4.attn.o_proj",
+      "blocks.5.mlp.w_gate",
+      "blocks.5.mlp.w_up",
+      "blocks.5.mlp.w_down",
+      "blocks.5.attn.q_proj",
+      "blocks.5.attn.k_proj",
+      "blocks.5.attn.v_proj",
+      "blocks.5.attn.o_proj",
+      "blocks.5.attn.g_proj"
+    ],
+    "bit_choices": [
+      2,
+      3,
+      4,
+      8
+    ],
+    "kl_matrix": [
+      [
+        0.203684,
+        0.033447,
+        0.01006,
+        3.1e-05
+      ],
+      [
+        0.003185,
+        0.000663,
+        0.000217,
+        1e-06
+      ],
+      [
+        0.002785,
+        0.000549,
+        0.000172,
+        1e-06
+      ],
+      [
+        0.009624,
+        0.002044,
+        0.000655,
+        2e-06
+      ],
+      [
+        0.002753,
+        0.000421,
+        0.000123,
+        0.0
+      ],
+      [
+        0.002218,
+        0.000364,
+        9.3e-05,
+        0.0
+      ],
+      [
+        0.04085,
+        0.007147,
+        0.002247,
+        6e-06
+      ],
+      [
+        0.032606,
+        0.006355,
+        0.002025,
+        6e-06
+      ],
+      [
+        0.004523,
+        0.000985,
+        0.000316,
+        1e-06
+      ],
+      [
+        0.003065,
+        0.00073,
+        0.000236,
+        1e-06
+      ],
+      [
+        0.004013,
+        0.000923,
+        0.000283,
+        1e-06
+      ],
+      [
+        0.001543,
+        0.000259,
+        9e-05,
+        0.0
+      ],
+      [
+        0.000999,
+        0.000204,
+        5.9e-05,
+        0.0
+      ],
+      [
+        0.01031,
+        0.002458,
+        0.00079,
+        3e-06
+      ],
+      [
+        0.017141,
+        0.003452,
+        0.001058,
+        3e-06
+      ],
+      [
+        0.005241,
+        0.001137,
+        0.000365,
+        1e-06
+      ],
+      [
+        0.003508,
+        0.000832,
+        0.000256,
+        1e-06
+      ],
+      [
+        0.005442,
+        0.001239,
+        0.000382,
+        1e-06
+      ],
+      [
+        0.00127,
+        0.000347,
+        0.000109,
+        0.0
+      ],
+      [
+        0.004399,
+        0.000652,
+        0.000212,
+        1e-06
+      ],
+      [
+        0.005221,
+        0.001396,
+        0.00048,
+        1e-06
+      ],
+      [
+        0.002211,
+        0.000506,
+        0.000154,
+        0.0
+      ],
+      [
+        0.000859,
+        0.000179,
+        5.1e-05,
+        0.0
+      ],
+      [
+        0.004967,
+        0.001115,
+        0.000353,
+        1e-06
+      ],
+      [
+        0.003692,
+        0.000828,
+        0.000268,
+        1e-06
+      ],
+      [
+        0.004756,
+        0.001082,
+        0.000342,
+        1e-06
+      ],
+      [
+        0.001535,
+        0.000325,
+        0.000103,
+        0.0
+      ],
+      [
+        0.001043,
+        0.00023,
+        6.6e-05,
+        0.0
+      ],
+      [
+        0.005542,
+        0.001138,
+        0.000393,
+        1e-06
+      ],
+      [
+        0.006012,
+        0.001342,
+        0.000425,
+        1e-06
+      ],
+      [
+        0.00498,
+        0.001115,
+        0.000361,
+        1e-06
+      ],
+      [
+        0.003777,
+        0.000876,
+        0.000279,
+        1e-06
+      ],
+      [
+        0.005224,
+        0.001187,
+        0.000369,
+        1e-06
+      ],
+      [
+        0.00148,
+        0.000302,
+        9.8e-05,
+        0.0
+      ],
+      [
+        0.001138,
+        0.00027,
+        7.3e-05,
+        0.0
+      ],
+      [
+        0.003153,
+        0.000907,
+        0.000268,
+        1e-06
+      ],
+      [
+        0.003301,
+        0.00076,
+        0.000238,
+        1e-06
+      ],
+      [
+        0.005639,
+        0.001329,
+        0.000426,
+        1e-06
+      ],
+      [
+        0.005166,
+        0.001118,
+        0.000345,
+        1e-06
+      ],
+      [
+        0.00937,
+        0.002228,
+        0.000688,
+        2e-06
+      ],
+      [
+        0.000999,
+        0.000211,
+        6.6e-05,
+        0.0
+      ],
+      [
+        0.001042,
+        0.000253,
+        7.3e-05,
+        0.0
+      ],
+      [
+        0.002359,
+        0.000505,
+        0.000154,
+        0.0
+      ],
+      [
+        0.00285,
+        0.00061,
+        0.000203,
+        1e-06
+      ],
+      [
+        0.000768,
+        0.000188,
+        5.3e-05,
+        0.0
+      ]
+    ],
+    "byte_matrix": [
+      [
+        835584,
+        1228800,
+        1622016,
+        3194880
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        612,
+        900,
+        1188,
+        2340
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        104448,
+        153600,
+        202752,
+        399360
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        13056,
+        19200,
+        25344,
+        49920
+      ],
+      [
+        39168,
+        57600,
+        76032,
+        149760
+      ],
+      [
+        612,
+        900,
+        1188,
+        2340
+      ]
+    ]
+  },
+  "arms": {
+    "fp32": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.75106,
+          "val_ppl": 42.566,
+          "val_bpb": 1.33809,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.75166,
+          "val_ppl": 42.592,
+          "val_bpb": 1.3383,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "total_mib": 48.092,
+        "effective_quant_bpw": 32.0
+      }
+    },
+    "rtn_w4": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.78902,
+          "val_ppl": 44.213,
+          "val_bpb": 1.35162,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.78958,
+          "val_ppl": 44.238,
+          "val_bpb": 1.35182,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 6293760,
+        "scale_bytes": 196680,
+        "quant_bytes": 6490440,
+        "unquant_bytes": 39192,
+        "total_bytes": 6529632,
+        "quant_mib": 6.1898,
+        "total_mib": 6.2271,
+        "avg_code_bpw": 4.0,
+        "effective_quant_bpw": 4.125,
+        "effective_total_bpw": 4.1435
+      }
+    },
+    "rs1_cq4": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.77683,
+          "val_ppl": 43.677,
+          "val_bpb": 1.34727,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.77747,
+          "val_ppl": 43.705,
+          "val_bpb": 1.34751,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 6293760,
+        "scale_bytes": 196680,
+        "quant_bytes": 6490440,
+        "unquant_bytes": 39192,
+        "total_bytes": 6529632,
+        "quant_mib": 6.1898,
+        "total_mib": 6.2271,
+        "avg_code_bpw": 4.0,
+        "effective_quant_bpw": 4.125,
+        "effective_total_bpw": 4.1435
+      }
+    },
+    "e8_4bit": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.77323,
+          "val_ppl": 43.521,
+          "val_bpb": 1.34599,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.77387,
+          "val_ppl": 43.548,
+          "val_bpb": 1.34622,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 6293760,
+        "scale_bytes": 196680,
+        "quant_bytes": 6490440,
+        "unquant_bytes": 39192,
+        "total_bytes": 6529632,
+        "quant_mib": 6.1898,
+        "total_mib": 6.2271,
+        "avg_code_bpw": 4.0,
+        "effective_quant_bpw": 4.125,
+        "effective_total_bpw": 4.1435,
+        "beta_e8": 3.1708
+      }
+    },
+    "fpmse_w4": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.78749,
+          "val_ppl": 44.146,
+          "val_bpb": 1.35108,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.78802,
+          "val_ppl": 44.169,
+          "val_bpb": 1.35127,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 6293760,
+        "scale_bytes": 196680,
+        "quant_bytes": 6490440,
+        "unquant_bytes": 39192,
+        "total_bytes": 6529632,
+        "quant_mib": 6.1898,
+        "total_mib": 6.2271,
+        "avg_code_bpw": 4.0,
+        "effective_quant_bpw": 4.125,
+        "effective_total_bpw": 4.1435,
+        "calib_sec": 0.88,
+        "mismatch_corrected": false
+      }
+    },
+    "coreq_w4": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.78761,
+          "val_ppl": 44.151,
+          "val_bpb": 1.35112,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.78817,
+          "val_ppl": 44.175,
+          "val_bpb": 1.35132,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 6293760,
+        "scale_bytes": 196680,
+        "quant_bytes": 6490440,
+        "unquant_bytes": 39192,
+        "total_bytes": 6529632,
+        "quant_mib": 6.1898,
+        "total_mib": 6.2271,
+        "avg_code_bpw": 4.0,
+        "effective_quant_bpw": 4.125,
+        "effective_total_bpw": 4.1435,
+        "calib_sec": 0.99,
+        "mismatch_corrected": true
+      }
+    },
+    "rs_fkl_w4": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.78636,
+          "val_ppl": 44.096,
+          "val_bpb": 1.35068,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.7869,
+          "val_ppl": 44.119,
+          "val_bpb": 1.35087,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 6293760,
+        "scale_bytes": 196680,
+        "quant_bytes": 6490440,
+        "unquant_bytes": 39192,
+        "total_bytes": 6529632,
+        "quant_mib": 6.1898,
+        "total_mib": 6.2271,
+        "avg_code_bpw": 4.0,
+        "effective_quant_bpw": 4.125,
+        "effective_total_bpw": 4.1435,
+        "train_sec": 40.94,
+        "steps": 200,
+        "kl_mode": "forward",
+        "trainable_scale_params": 98340,
+        "kl_first10": 0.16373,
+        "kl_last10": 0.01747,
+        "peak_vram_mib": 2852.0
+      }
+    },
+    "rs_dkl_w4": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.79273,
+          "val_ppl": 44.378,
+          "val_bpb": 1.35295,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.79326,
+          "val_ppl": 44.401,
+          "val_bpb": 1.35314,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 6293760,
+        "scale_bytes": 196680,
+        "quant_bytes": 6490440,
+        "unquant_bytes": 39192,
+        "total_bytes": 6529632,
+        "quant_mib": 6.1898,
+        "total_mib": 6.2271,
+        "avg_code_bpw": 4.0,
+        "effective_quant_bpw": 4.125,
+        "effective_total_bpw": 4.1435,
+        "train_sec": 41.04,
+        "steps": 200,
+        "kl_mode": "dynamic",
+        "trainable_scale_params": 98340,
+        "kl_first10": 0.18141,
+        "kl_last10": 0.0187,
+        "peak_vram_mib": 2852.0
+      }
+    },
+    "coreq_rs_dkl_w4": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.79037,
+          "val_ppl": 44.273,
+          "val_bpb": 1.35211,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.79087,
+          "val_ppl": 44.295,
+          "val_bpb": 1.35229,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 6293760,
+        "scale_bytes": 196680,
+        "quant_bytes": 6490440,
+        "unquant_bytes": 39192,
+        "total_bytes": 6529632,
+        "quant_mib": 6.1898,
+        "total_mib": 6.2271,
+        "avg_code_bpw": 4.0,
+        "effective_quant_bpw": 4.125,
+        "effective_total_bpw": 4.1435,
+        "train_sec": 41.02,
+        "steps": 200,
+        "kl_mode": "dynamic",
+        "trainable_scale_params": 98340,
+        "kl_first10": 0.17631,
+        "kl_last10": 0.01942,
+        "peak_vram_mib": 2852.0
+      }
+    },
+    "rtn_w3": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.87961,
+          "val_ppl": 48.405,
+          "val_bpb": 1.38394,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.87992,
+          "val_ppl": 48.421,
+          "val_bpb": 1.38405,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 4720320,
+        "scale_bytes": 196680,
+        "quant_bytes": 4917000,
+        "unquant_bytes": 39192,
+        "total_bytes": 4956192,
+        "quant_mib": 4.6892,
+        "total_mib": 4.7266,
+        "avg_code_bpw": 3.0,
+        "effective_quant_bpw": 3.125,
+        "effective_total_bpw": 3.145
+      }
+    },
+    "rs1_cq3": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.8602,
+          "val_ppl": 47.475,
+          "val_bpb": 1.37702,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.86079,
+          "val_ppl": 47.503,
+          "val_bpb": 1.37723,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 4720320,
+        "scale_bytes": 196680,
+        "quant_bytes": 4917000,
+        "unquant_bytes": 39192,
+        "total_bytes": 4956192,
+        "quant_mib": 4.6892,
+        "total_mib": 4.7266,
+        "avg_code_bpw": 3.0,
+        "effective_quant_bpw": 3.125,
+        "effective_total_bpw": 3.145
+      }
+    },
+    "e8_3bit": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.83839,
+          "val_ppl": 46.45,
+          "val_bpb": 1.36924,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.83887,
+          "val_ppl": 46.473,
+          "val_bpb": 1.36941,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 4720320,
+        "scale_bytes": 196680,
+        "quant_bytes": 4917000,
+        "unquant_bytes": 39192,
+        "total_bytes": 4956192,
+        "quant_mib": 4.6892,
+        "total_mib": 4.7266,
+        "avg_code_bpw": 3.0,
+        "effective_quant_bpw": 3.125,
+        "effective_total_bpw": 3.145,
+        "beta_e8": 1.7198
+      }
+    },
+    "rs_dkl_w3": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.84183,
+          "val_ppl": 46.611,
+          "val_bpb": 1.37046,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.84239,
+          "val_ppl": 46.637,
+          "val_bpb": 1.37066,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 4720320,
+        "scale_bytes": 196680,
+        "quant_bytes": 4917000,
+        "unquant_bytes": 39192,
+        "total_bytes": 4956192,
+        "quant_mib": 4.6892,
+        "total_mib": 4.7266,
+        "avg_code_bpw": 3.0,
+        "effective_quant_bpw": 3.125,
+        "effective_total_bpw": 3.145,
+        "train_sec": 41.01,
+        "steps": 200,
+        "kl_mode": "dynamic",
+        "trainable_scale_params": 98340,
+        "kl_first10": 0.13146,
+        "kl_last10": 0.04616,
+        "peak_vram_mib": 2852.0
+      }
+    },
+    "gsq_dkl_w3": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.90133,
+          "val_ppl": 49.468,
+          "val_bpb": 1.39169,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.90178,
+          "val_ppl": 49.491,
+          "val_bpb": 1.39185,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 4720320,
+        "scale_bytes": 196680,
+        "quant_bytes": 4917000,
+        "unquant_bytes": 39192,
+        "total_bytes": 4956192,
+        "quant_mib": 4.6892,
+        "total_mib": 4.7266,
+        "avg_code_bpw": 3.0,
+        "effective_quant_bpw": 3.125,
+        "effective_total_bpw": 3.145,
+        "train_sec": 225.07,
+        "steps": 300,
+        "kl_mode": "dynamic",
+        "code_flip_pct": 14.64,
+        "kl_first10": 0.37952,
+        "kl_last10": 0.04787,
+        "peak_vram_mib": 2852.0
+      }
+    },
+    "rtn_w2": {
+      "eval": {
+        "w_only": {
+          "val_loss": 4.66021,
+          "val_ppl": 105.658,
+          "val_bpb": 1.6624,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 4.66135,
+          "val_ppl": 105.779,
+          "val_bpb": 1.6628,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 3146880,
+        "scale_bytes": 196680,
+        "quant_bytes": 3343560,
+        "unquant_bytes": 39192,
+        "total_bytes": 3382752,
+        "quant_mib": 3.1887,
+        "total_mib": 3.226,
+        "avg_code_bpw": 2.0,
+        "effective_quant_bpw": 2.125,
+        "effective_total_bpw": 2.1466
+      }
+    },
+    "rs1_cq2": {
+      "eval": {
+        "w_only": {
+          "val_loss": 4.32031,
+          "val_ppl": 75.212,
+          "val_bpb": 1.54115,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 4.32104,
+          "val_ppl": 75.267,
+          "val_bpb": 1.54141,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 3146880,
+        "scale_bytes": 196680,
+        "quant_bytes": 3343560,
+        "unquant_bytes": 39192,
+        "total_bytes": 3382752,
+        "quant_mib": 3.1887,
+        "total_mib": 3.226,
+        "avg_code_bpw": 2.0,
+        "effective_quant_bpw": 2.125,
+        "effective_total_bpw": 2.1466
+      }
+    },
+    "e8_2bit": {
+      "eval": {
+        "w_only": {
+          "val_loss": 4.18456,
+          "val_ppl": 65.665,
+          "val_bpb": 1.49272,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 4.18514,
+          "val_ppl": 65.703,
+          "val_bpb": 1.49293,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 3146880,
+        "scale_bytes": 196680,
+        "quant_bytes": 3343560,
+        "unquant_bytes": 39192,
+        "total_bytes": 3382752,
+        "quant_mib": 3.1887,
+        "total_mib": 3.226,
+        "avg_code_bpw": 2.0,
+        "effective_quant_bpw": 2.125,
+        "effective_total_bpw": 2.1466,
+        "beta_e8": 0.99068
+      }
+    },
+    "rs_dkl_w2": {
+      "eval": {
+        "w_only": {
+          "val_loss": 4.20978,
+          "val_ppl": 67.342,
+          "val_bpb": 1.50172,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 4.21061,
+          "val_ppl": 67.397,
+          "val_bpb": 1.50201,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 3146880,
+        "scale_bytes": 196680,
+        "quant_bytes": 3343560,
+        "unquant_bytes": 39192,
+        "total_bytes": 3382752,
+        "quant_mib": 3.1887,
+        "total_mib": 3.226,
+        "avg_code_bpw": 2.0,
+        "effective_quant_bpw": 2.125,
+        "effective_total_bpw": 2.1466,
+        "train_sec": 40.99,
+        "steps": 200,
+        "kl_mode": "dynamic",
+        "trainable_scale_params": 98340,
+        "kl_first10": 0.78847,
+        "kl_last10": 0.31358,
+        "peak_vram_mib": 2856.0
+      }
+    },
+    "gsq_dkl_w2": {
+      "eval": {
+        "w_only": {
+          "val_loss": 4.22924,
+          "val_ppl": 68.665,
+          "val_bpb": 1.50866,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 4.22957,
+          "val_ppl": 68.688,
+          "val_bpb": 1.50878,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 3146880,
+        "scale_bytes": 196680,
+        "quant_bytes": 3343560,
+        "unquant_bytes": 39192,
+        "total_bytes": 3382752,
+        "quant_mib": 3.1887,
+        "total_mib": 3.226,
+        "avg_code_bpw": 2.0,
+        "effective_quant_bpw": 2.125,
+        "effective_total_bpw": 2.1466,
+        "train_sec": 161.0,
+        "steps": 300,
+        "kl_mode": "dynamic",
+        "code_flip_pct": 15.65,
+        "kl_first10": 1.80175,
+        "kl_last10": 0.17352,
+        "peak_vram_mib": 2856.0
+      }
+    },
+    "mix_450_rtn": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.87629,
+          "val_ppl": 48.245,
+          "val_bpb": 1.38276,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.87684,
+          "val_ppl": 48.272,
+          "val_bpb": 1.38295,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 4482432,
+        "scale_bytes": 196680,
+        "quant_bytes": 4679112,
+        "unquant_bytes": 39192,
+        "total_bytes": 4718304,
+        "quant_mib": 4.4623,
+        "total_mib": 4.4997,
+        "avg_code_bpw": 2.8488,
+        "effective_quant_bpw": 2.9738,
+        "effective_total_bpw": 2.9941,
+        "allocation": {
+          "solver": "mckp",
+          "budget_mib": 4.5,
+          "predicted_kl": 0.08342,
+          "bit_counts": {
+            "2": 9,
+            "3": 24,
+            "4": 10,
+            "8": 2
+          },
+          "bits_map": {
+            "tok_emb": 3,
+            "blocks.0.mlp.w_gate": 2,
+            "blocks.0.mlp.w_up": 2,
+            "blocks.0.mlp.w_down": 3,
+            "blocks.0.attn.q_proj": 3,
+            "blocks.0.attn.k_proj": 4,
+            "blocks.0.attn.v_proj": 8,
+            "blocks.0.attn.o_proj": 4,
+            "blocks.1.mlp.w_gate": 3,
+            "blocks.1.mlp.w_up": 2,
+            "blocks.1.mlp.w_down": 3,
+            "blocks.1.attn.q_proj": 3,
+            "blocks.1.attn.k_proj": 3,
+            "blocks.1.attn.v_proj": 4,
+            "blocks.1.attn.o_proj": 4,
+            "blocks.2.mlp.w_gate": 3,
+            "blocks.2.mlp.w_up": 2,
+            "blocks.2.mlp.w_down": 3,
+            "blocks.2.attn.q_proj": 2,
+            "blocks.2.attn.k_proj": 4,
+            "blocks.2.attn.v_proj": 4,
+            "blocks.2.attn.o_proj": 3,
+            "blocks.2.attn.g_proj": 8,
+            "blocks.3.mlp.w_gate": 3,
+            "blocks.3.mlp.w_up": 2,
+            "blocks.3.mlp.w_down": 3,
+            "blocks.3.attn.q_proj": 3,
+            "blocks.3.attn.k_proj": 3,
+            "blocks.3.attn.v_proj": 4,
+            "blocks.3.attn.o_proj": 3,
+            "blocks.4.mlp.w_gate": 3,
+            "blocks.4.mlp.w_up": 2,
+            "blocks.4.mlp.w_down": 3,
+            "blocks.4.attn.q_proj": 2,
+            "blocks.4.attn.k_proj": 3,
+            "blocks.4.attn.v_proj": 4,
+            "blocks.4.attn.o_proj": 3,
+            "blocks.5.mlp.w_gate": 3,
+            "blocks.5.mlp.w_up": 3,
+            "blocks.5.mlp.w_down": 3,
+            "blocks.5.attn.q_proj": 2,
+            "blocks.5.attn.k_proj": 3,
+            "blocks.5.attn.v_proj": 4,
+            "blocks.5.attn.o_proj": 3,
+            "blocks.5.attn.g_proj": 4
+          }
+        }
+      }
+    },
+    "mix_450_gsq_dkl": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.9174,
+          "val_ppl": 50.27,
+          "val_bpb": 1.39742,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.91774,
+          "val_ppl": 50.287,
+          "val_bpb": 1.39754,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 4482432,
+        "scale_bytes": 196680,
+        "quant_bytes": 4679112,
+        "unquant_bytes": 39192,
+        "total_bytes": 4718304,
+        "quant_mib": 4.4623,
+        "total_mib": 4.4997,
+        "avg_code_bpw": 2.8488,
+        "effective_quant_bpw": 2.9738,
+        "effective_total_bpw": 2.9941,
+        "train_sec": 207.3,
+        "steps": 300,
+        "kl_mode": "dynamic",
+        "code_flip_pct": 15.44,
+        "kl_first10": 0.62825,
+        "kl_last10": 0.04848,
+        "peak_vram_mib": 2856.0,
+        "allocation": {
+          "solver": "mckp",
+          "budget_mib": 4.5,
+          "predicted_kl": 0.08342,
+          "bit_counts": {
+            "2": 9,
+            "3": 24,
+            "4": 10,
+            "8": 2
+          },
+          "bits_map": {
+            "tok_emb": 3,
+            "blocks.0.mlp.w_gate": 2,
+            "blocks.0.mlp.w_up": 2,
+            "blocks.0.mlp.w_down": 3,
+            "blocks.0.attn.q_proj": 3,
+            "blocks.0.attn.k_proj": 4,
+            "blocks.0.attn.v_proj": 8,
+            "blocks.0.attn.o_proj": 4,
+            "blocks.1.mlp.w_gate": 3,
+            "blocks.1.mlp.w_up": 2,
+            "blocks.1.mlp.w_down": 3,
+            "blocks.1.attn.q_proj": 3,
+            "blocks.1.attn.k_proj": 3,
+            "blocks.1.attn.v_proj": 4,
+            "blocks.1.attn.o_proj": 4,
+            "blocks.2.mlp.w_gate": 3,
+            "blocks.2.mlp.w_up": 2,
+            "blocks.2.mlp.w_down": 3,
+            "blocks.2.attn.q_proj": 2,
+            "blocks.2.attn.k_proj": 4,
+            "blocks.2.attn.v_proj": 4,
+            "blocks.2.attn.o_proj": 3,
+            "blocks.2.attn.g_proj": 8,
+            "blocks.3.mlp.w_gate": 3,
+            "blocks.3.mlp.w_up": 2,
+            "blocks.3.mlp.w_down": 3,
+            "blocks.3.attn.q_proj": 3,
+            "blocks.3.attn.k_proj": 3,
+            "blocks.3.attn.v_proj": 4,
+            "blocks.3.attn.o_proj": 3,
+            "blocks.4.mlp.w_gate": 3,
+            "blocks.4.mlp.w_up": 2,
+            "blocks.4.mlp.w_down": 3,
+            "blocks.4.attn.q_proj": 2,
+            "blocks.4.attn.k_proj": 3,
+            "blocks.4.attn.v_proj": 4,
+            "blocks.4.attn.o_proj": 3,
+            "blocks.5.mlp.w_gate": 3,
+            "blocks.5.mlp.w_up": 3,
+            "blocks.5.mlp.w_down": 3,
+            "blocks.5.attn.q_proj": 2,
+            "blocks.5.attn.k_proj": 3,
+            "blocks.5.attn.v_proj": 4,
+            "blocks.5.attn.o_proj": 3,
+            "blocks.5.attn.g_proj": 4
+          }
+        }
+      }
+    },
+    "mix_450_rco_dkl": {
+      "eval": {
+        "w_only": {
+          "val_loss": 3.93064,
+          "val_ppl": 50.94,
+          "val_bpb": 1.40214,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 3.93101,
+          "val_ppl": 50.958,
+          "val_bpb": 1.40228,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 4482432,
+        "scale_bytes": 196680,
+        "quant_bytes": 4679112,
+        "unquant_bytes": 39192,
+        "total_bytes": 4718304,
+        "quant_mib": 4.4623,
+        "total_mib": 4.4997,
+        "avg_code_bpw": 2.8488,
+        "effective_quant_bpw": 2.9738,
+        "effective_total_bpw": 2.9941,
+        "train_sec": 170.03,
+        "steps": 300,
+        "kl_mode": "dynamic",
+        "code_flip_pct": 14.74,
+        "kl_first10": 0.74873,
+        "kl_last10": 0.05341,
+        "peak_vram_mib": 2856.0,
+        "allocation": {
+          "solver": "rco",
+          "budget_mib": 4.5,
+          "predicted_kl": 0.09662,
+          "bit_counts": {
+            "2": 21,
+            "3": 13,
+            "4": 9,
+            "8": 2
+          },
+          "bits_map": {
+            "tok_emb": 4,
+            "blocks.0.mlp.w_gate": 2,
+            "blocks.0.mlp.w_up": 2,
+            "blocks.0.mlp.w_down": 3,
+            "blocks.0.attn.q_proj": 3,
+            "blocks.0.attn.k_proj": 3,
+            "blocks.0.attn.v_proj": 8,
+            "blocks.0.attn.o_proj": 4,
+            "blocks.1.mlp.w_gate": 2,
+            "blocks.1.mlp.w_up": 2,
+            "blocks.1.mlp.w_down": 2,
+            "blocks.1.attn.q_proj": 2,
+            "blocks.1.attn.k_proj": 3,
+            "blocks.1.attn.v_proj": 4,
+            "blocks.1.attn.o_proj": 4,
+            "blocks.2.mlp.w_gate": 2,
+            "blocks.2.mlp.w_up": 2,
+            "blocks.2.mlp.w_down": 4,
+            "blocks.2.attn.q_proj": 2,
+            "blocks.2.attn.k_proj": 3,
+            "blocks.2.attn.v_proj": 4,
+            "blocks.2.attn.o_proj": 2,
+            "blocks.2.attn.g_proj": 4,
+            "blocks.3.mlp.w_gate": 2,
+            "blocks.3.mlp.w_up": 2,
+            "blocks.3.mlp.w_down": 2,
+            "blocks.3.attn.q_proj": 2,
+            "blocks.3.attn.k_proj": 3,
+            "blocks.3.attn.v_proj": 4,
+            "blocks.3.attn.o_proj": 3,
+            "blocks.4.mlp.w_gate": 2,
+            "blocks.4.mlp.w_up": 2,
+            "blocks.4.mlp.w_down": 2,
+            "blocks.4.attn.q_proj": 2,
+            "blocks.4.attn.k_proj": 3,
+            "blocks.4.attn.v_proj": 3,
+            "blocks.4.attn.o_proj": 3,
+            "blocks.5.mlp.w_gate": 4,
+            "blocks.5.mlp.w_up": 2,
+            "blocks.5.mlp.w_down": 3,
+            "blocks.5.attn.q_proj": 2,
+            "blocks.5.attn.k_proj": 3,
+            "blocks.5.attn.v_proj": 3,
+            "blocks.5.attn.o_proj": 2,
+            "blocks.5.attn.g_proj": 8
+          },
+          "rco_trace": [
+            {
+              "step": 0.0,
+              "expected_kl": 0.3032713070920455,
+              "expected_bytes": 4679400.000000001,
+              "budget_quant_bytes": 4679400.0,
+              "mean_max_prob": 0.37973161678985046
+            },
+            {
+              "step": 75.0,
+              "expected_kl": 0.1680663900713963,
+              "expected_bytes": 4679400.000000002,
+              "budget_quant_bytes": 4679400.0,
+              "mean_max_prob": 0.4197811345049335
+            },
+            {
+              "step": 150.0,
+              "expected_kl": 0.1259645187846153,
+              "expected_bytes": 4679400.0,
+              "budget_quant_bytes": 4679400.0,
+              "mean_max_prob": 0.4430605448153872
+            },
+            {
+              "step": 225.0,
+              "expected_kl": 0.1200611093728472,
+              "expected_bytes": 4679400.000000001,
+              "budget_quant_bytes": 4679400.0,
+              "mean_max_prob": 0.4438089328442987
+            },
+            {
+              "step": 299.0,
+              "expected_kl": 0.1162376152029477,
+              "expected_bytes": 4679400.000000001,
+              "budget_quant_bytes": 4679400.0,
+              "mean_max_prob": 0.4484900573312779
+            }
+          ]
+        }
+      }
+    },
+    "mix_350_gsq_dkl": {
+      "eval": {
+        "w_only": {
+          "val_loss": 4.10776,
+          "val_ppl": 60.81,
+          "val_bpb": 1.46533,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        },
+        "w_a8": {
+          "val_loss": 4.10823,
+          "val_ppl": 60.839,
+          "val_bpb": 1.4655,
+          "val_tokens": 282624,
+          "val_bytes": 1143021
+        }
+      },
+      "meta": {
+        "quant_params": 12587520,
+        "unquant_params": 19596,
+        "total_params": 12607116,
+        "code_bytes": 3432960,
+        "scale_bytes": 196680,
+        "quant_bytes": 3629640,
+        "unquant_bytes": 39192,
+        "total_bytes": 3668832,
+        "quant_mib": 3.4615,
+        "total_mib": 3.4989,
+        "avg_code_bpw": 2.1818,
+        "effective_quant_bpw": 2.3068,
+        "effective_total_bpw": 2.3281,
+        "train_sec": 169.11,
+        "steps": 300,
+        "kl_mode": "dynamic",
+        "code_flip_pct": 15.58,
+        "kl_first10": 1.00501,
+        "kl_last10": 0.11355,
+        "peak_vram_mib": 2856.0,
+        "allocation": {
+          "solver": "mckp",
+          "budget_mib": 3.5,
+          "predicted_kl": 0.3088,
+          "bit_counts": {
+            "2": 26,
+            "3": 12,
+            "4": 5,
+            "8": 2
+          },
+          "bits_map": {
+            "tok_emb": 2,
+            "blocks.0.mlp.w_gate": 2,
+            "blocks.0.mlp.w_up": 2,
+            "blocks.0.mlp.w_down": 3,
+            "blocks.0.attn.q_proj": 2,
+            "blocks.0.attn.k_proj": 3,
+            "blocks.0.attn.v_proj": 4,
+            "blocks.0.attn.o_proj": 4,
+            "blocks.1.mlp.w_gate": 2,
+            "blocks.1.mlp.w_up": 2,
+            "blocks.1.mlp.w_down": 2,
+            "blocks.1.attn.q_proj": 2,
+            "blocks.1.attn.k_proj": 2,
+            "blocks.1.attn.v_proj": 4,
+            "blocks.1.attn.o_proj": 3,
+            "blocks.2.mlp.w_gate": 2,
+            "blocks.2.mlp.w_up": 2,
+            "blocks.2.mlp.w_down": 2,
+            "blocks.2.attn.q_proj": 2,
+            "blocks.2.attn.k_proj": 3,
+            "blocks.2.attn.v_proj": 4,
+            "blocks.2.attn.o_proj": 2,
+            "blocks.2.attn.g_proj": 8,
+            "blocks.3.mlp.w_gate": 2,
+            "blocks.3.mlp.w_up": 2,
+            "blocks.3.mlp.w_down": 2,
+            "blocks.3.attn.q_proj": 2,
+            "blocks.3.attn.k_proj": 3,
+            "blocks.3.attn.v_proj": 3,
+            "blocks.3.attn.o_proj": 3,
+            "blocks.4.mlp.w_gate": 2,
+            "blocks.4.mlp.w_up": 2,
+            "blocks.4.mlp.w_down": 2,
+            "blocks.4.attn.q_proj": 2,
+            "blocks.4.attn.k_proj": 3,
+            "blocks.4.attn.v_proj": 3,
+            "blocks.4.attn.o_proj": 3,
+            "blocks.5.mlp.w_gate": 2,
+            "blocks.5.mlp.w_up": 2,
+            "blocks.5.mlp.w_down": 3,
+            "blocks.5.attn.q_proj": 2,
+            "blocks.5.attn.k_proj": 4,
+            "blocks.5.attn.v_proj": 3,
+            "blocks.5.attn.o_proj": 2,
+            "blocks.5.attn.g_proj": 8
+          }
+        }
+      }
+    }
+  }
+}

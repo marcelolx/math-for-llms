@@ -3,7 +3,7 @@
 *Keep this file strictly ≤60 lines of crisp, verified facts for clean-refresh handoffs between Gates 3A–3H.*
 
 ## Environment & Locked Baseline Anchors
-- **Repo:** `C:\Users\marce\projects\math-for-llms` (`src/math_for_llms/phase3/`; `results/phase3_gate3{a,b,b_plus,c,d}/`).
+- **Repo:** `C:\Users\marce\projects\math-for-llms` (`src/math_for_llms/phase3/`; `results/phase3_gate3{a..h}/`).
 - **Python (Win CUDA):** `C:\Users\marce\projects\math-for-llms\.venv\Scripts\python.exe` (`torch 2.14.1+cu126`, GTX 1650 4 GB pure FP32, `mem_frac=0.78` -> `<3.2 GB`). **(Mac MPS):** `/Users/marcelolx/projects/math-for-llms/.venv/bin/python` (`torch 2.16.0`, M4 Pro 24 GB; matches CUDA within `0.016` PPL!).
 - **Locked Dense Anchors (3 seeds `42,43,44`, `1,500` st = `12.29M` tok, exact `282,624`-tok / `1,143,021`-byte `val.bin`):**
   - `3b_dense_3L` (`7.867M`): FP32 `47.866±0.064` | `W4A8=49.923`.
@@ -15,30 +15,29 @@
 - **3B+:** **`R=1` Folded Affine+Gate** (`direct_ag` `43.355`, `ph_A=0.0475`, M4 rep `43.357, ph_all=0.0069`; `adaln_r1` `43.256`, weight-fold `+16.1k` FP biases, `1.00×` lat) = **`PROMOTE (Target A)` / `CONDITIONAL (Target B)`**. `CLR`/`U-MoLT`/`FLM` = `DROP`; `SRP (k1u)` = weak `CONDITIONAL / DROP`.
 
 ## Gate 3C Summary (DONE — Audit `REVIEW_3C.md`: `PASS WITH CAVEATS`; `prereg SHA-256: b116063e16b9...`)
-- **`3c_hybrid_swa_nope`** (`4` SWA64-RoPE `[0,1,3,4]` + `2` Global-NoPE Gated `[2,5]`, `12.593M`, `-1.6%` MACs): **`42.567±0.137`** (**`Δ=-0.998, ph_pool=0.0169` SIG_POOL!**) | **`W4A8=44.163` (`Δ=-1.040, ph=0.0009`, gap `+1.596`)** | `RS1=43.787` | `E8=43.490` | `2.91×` smaller 4K KV (`4224 KiB`), `2.65×` GPU / `2.17×` CPU `B=32` speedup @4K (`enable_gqa=True`). Composes w/ `direct_ag` -> **`42.382±0.160`** (`W4=44.014`, `-1.082` vs `dense_ag`, `ph=0.025`).
-- **`ParaTTT (N=2)` (unit-L2 `q/k` + NLMS stabilized):** Passes all 4 `TTT-On − Off` guardrails (`Δ=-219` to `-245` PPL, `ph_pool≤0.0125`) & holds flat `384 KiB` state + `18.19–18.49%` 4× token-set tracking (vs `0.44%` RoPE; H1 caveat: key-blind elimination shortcut -> fix MQAR `Q=4/16` + deranged ctrl in 3F), **but** loses short LM (`hybrid 43.853`, `pure 47.939` vs iso-FLOP `41.516`) & widens W4A8 gap `+0.87–0.88` (`ph≤0.041`).
+- **`3c_hybrid_swa_nope`** (`4` SWA64-RoPE `[0,1,3,4]` + `2` Global-NoPE Gated `[2,5]`, `12.593M`, `-1.6%` MACs): **`42.567±0.137`** (**`Δ=-0.998, ph_pool=0.0169` SIG_POOL!**) | **`W4A8=44.163` (`Δ=-1.040, ph=0.0009`)** | `2.91×` smaller 4K KV (`4224 KiB`), `2.65×` GPU / `2.17×` CPU `B=32` speedup @4K. Composes w/ `direct_ag` -> **`42.382±0.160`** (`W4A8=44.014`, `RS1=43.470`, `E8=43.315`).
+- **`ParaTTT (N=2)`:** Passes `TTT-On−Off` (`Δ=-219..-245`, `ph_pool≤0.0125`) & flat `384 KiB` state, but loses short LM & widens W4A8 gap `+0.87–0.88` -> weak `CONDITIONAL (≥12K)` / `DROP`.
 
 ## Gate 3D Summary (DONE on M4 Pro MPS — Audit `REVIEW_3D.md`: `PASS WITH CAVEATS`; `prereg SHA-256: 700cfc2d01b5...`)
 - **All 11/11 LM pre-reg hypotheses pass pooled Holm (`ph_lm≤0.015`, `ph_all≤0.044`):**
-  - **`3d_engram_narrow`** (`L1–L2`, `2g+3g`, `65,536×32`, `12.79M` active, `15.29 MiB` W4+RAM4): **`41.739±0.065`** (**`-1.486` vs iso-FLOP `43.225`, `ph_all=0.0069`**), `W4+RAM8=43.061` / `W4-all=43.074`, `On-Off=-13.425`.
-  - **`HashTrace` law confirmed:** `narrow` beats iso-table-byte `wide` (`16,384×128`, `42.284`) by **`-0.545` PPL (`ph_lm=0.0146`)** w/ `4×` fewer active proj params.
-  - **`3d_engram_large`** (`262,144×32`, `42.29 MiB` W4+RAM4, `0` extra FLOPs): **`40.939±0.107`** (`W4+RAM8=42.141`, `On-Off=-18.479`, 89% of `6L→12L` gap).
-  - **Additive w/ `direct_ag`:** `3d_engram_narrow_plus_ag` = **`41.518±0.069`** (`-0.221` over `narrow`, `ph_all=0.023`; `W4+RAM8=42.813`).
-  - **High-TPP `4L` (`48M` tok):** `engram_narrow` hits **`39.736±0.071`** (`W4+RAM8=43.057`), **crushing iso-FLOP `4L` (`45.375`/`50.581`) by `-5.639` FP32 (`ph_all=0.00051`) & `-7.523` W4+RAM8** while cutting relative W4 nat gap (`p=0.048`). 32k facts: **`99.97%` vs `9.36%` dense** (`Off=0.04%`). Unified-RAM overhead ~0% (`1.84ms` vs `1.80ms` MPS).
-  - **Caveats for 3F:** Unseen-2g OOD regresses `+0.022..+0.101` nats -> track OOD & sparse Adam (`engram_lr=3e-3` hit `41.490` on s42!) in 3F; eager gather needs fused kernel.
+  - **`3d_engram_narrow`** (`65,536×32`, `12.79M` active, `15.29 MiB` W4+RAM4): **`41.739±0.065`** (**`-1.486` vs iso-FLOP `43.225`, `ph_all=0.0069`**), beats iso-byte `wide` (`42.284`) by `-0.545` (`ph_lm=0.0146`), scales to **`40.939`** (`262k×32`), composes w/ `direct_ag` (**`41.518`**), crushes High-TPP `4L` by **`-5.64` FP32 / `-7.52` W4R8**, & jumps 32k facts `9.36%→99.97%` (~0% unified-RAM overhead). Caveats: unseen-2g OOD regress `+0.022..+0.101` nats; sparse Adam in 3F.
 
-## Gate 3H Summary (DONE on Win GTX 1650 — Audit `REVIEW_3H.md`: `PASS WITH CAVEATS`; `prereg SHA-256: 8da85c24f654...`, commit `5ea07ca`)
-- **10/15 family-Holm (`8/15` pooled) sig (`peak_vram≤2,756 MiB`, `0` leaks, `0.0%` `Mem-Off`, `0.5–0.9%` key-deranged):**
-  - **Core `FWEM` (`5.49M`, `1.50 MiB` FP32 -> `0.378 MiB` INT8 per-chunk lossless `Δ≤0.03pp`, 0 test-time grads):** Vanilla hits `99.25%` ID4 (`On-Off=+99.25, ph_pool=2.5e-5`; `M1`: `W1` recency drift) **but collapses to `72.10%` on 2× OOD8** & **`0.00%`** 6-tok VerbEM.
-  - **Upgrade A (`3h_fwem_forget_sparse`, top-24/768 + delta forget `β`):** Holds **`98.86%` OOD8 Gist (`+26.76pp, ph_pool=0.0499`)**, **`98.96%` OOD8 Ovw (`+24.09pp, ph_fam=0.041`)**, **`0.00%` ID4 stale (`3/3` seeds)**, `W4A8+INT8=99.12%`, `10.7ms/chunk` GPU `B=1`.
-  - **Upgrade C (`3h_fwem_plus_verbatim`, `+5 KiB` 256-slot eviction hash):** **`99.84%` ID4 / `99.64%` OOD8 Gist + `100.00%` VerbEM** (`768/768` vs `0/768`, `W4A8+INT8=99.80%/100%`, `100%` orthogonal ablation).
-  - **Upgrade B (`MaxRL` Read-Gate RL):** Pre-reg Fam-C `0/4` NS (`M2`: both RL arms always-read `F1=66.7%`, `Sup=0.92%` under `<no_mem>` shift); clean `MaxRL>GRPO` edge on `n=1` exploratory seed (`s43`, `+15.7pp P@4`) + anti-collapse -> weak **`CONDITIONAL`**.
-  - **Phase 5 Audit Caveats (`H1–H3, M3–M4`):** Remove `x0`-bigram/`step_0` bypass (`h_ctx_only=3.5%`), add intra-chunk delta updates (`51.6%` new/`48.4%` stale), short-circuit `gate=0` + `<no_mem>` dropout (fixes OOD8 local drop `-6pp`), & replace oracle `q_key_tokens`.
+## Gate 3G Summary (DONE on Win GTX 1650 — Audit `REVIEW_3G.md`: `PASS WITH CAVEATS`; `prereg SHA-256: 1c9afe3285a0...`, `151c8c9`)
+- **Clean-room (`0` AGPL, `bemtevi` read-only `0` diffs, exact `int8`+`fp16` scales, `peak_vram≤3,194 MiB`, `0.000e+00` stat diff):**
+- **Pre-reg `3G.1` (`2/12` pooled-Holm sig: `H_B4`, `H_C3`):** Additive `lr=2e-3` overshot 4-bit scales (`44.107` vs RTN `44.014`); end-to-end `GSQ` overfit recycled `65k` tok (`49.414` 3b vs frozen `rs_dkl_w3 46.422`; `rs_dkl_w2` cut `103.67→67.46`).
+- **Exploratory `3G.1b` + Post-Audit Calibrated `E8` Control (`409k` streaming tok, mult `s_g=s_init*clamp(m_g)`, Forward-KL default per `M3`):**
+  - **4-bit (`6.227 MiB`, 0 extra B):** Plain scalar **`rel_fkl_w4=43.425`** (`-0.590` vs RTN, `p=0.0069`; `top1 86.81%→90.05%`); orthogonal **`e8_4bit_rel_fkl=42.982`** (`+0.577` from FP32, `-0.443` vs scalar, `p=0.00034`!).
+  - **3-bit (`4.727 MiB`) & 2-bit (`3.226 MiB`):** 2-stage Blockwise `GSQ` + Rel-FKL hits **`45.112`** (3b) & **`55.801`** (2b) in plain scalar INT (closing `68–73%` gap to cal-`E8`), while apples-to-apples **`e8+rel_fkl`** still wins (**`44.544`** 3b `p=0.0014`, **`52.326`** 2b `p=0.00058`, `H3`!). Mixed MCKP: `4.50 MiB = 45.273`, `3.50 MiB = 52.197`.
+  - **`H2` (`RCO`):** Default `lr=0.15` under-converged (`max_p=0.45`); tuned `lr=5.0,st=1000` closes `92–100%` KL gap, but Exact DP MCKP stays default (`<10ms`, tuning-free for `N≤500`). `CoreQ` = null/hurts (`cond=2.3e13`).
+- **`bemtevi v1.0` (`3G.2`, protocol-amended post-`151c8c9`, `H1`):** Post-QAT 4-bit Row-Scale KL = **NULL** (`2,418`-clip `16.38%` vs `16.28%`, `4/4 ns`). **MCKP `32.00 MiB` (`57` grp: `8b=JointNet`, `4b=L8–12+LSTM`) + Blockwise `GSQ` + Rel-DKL** crushes larger `W3A8` (`-2.26/-2.40 pp, p=0.0`) & hits `16.83%` 4-bench WER (`+0.55 pp`), **but** degrades `3/4` CER (CV17 `+0.76*`) & ORT `1.32.0` lacks 3-bit `MatMulNBits` (`H4` -> use `{2,4,8}`-bit + QAT in `v2`!).
+
+## Gate 3H Summary (DONE on Win GTX 1650 — Audit `REVIEW_3H.md`: `PASS WITH CAVEATS`; `prereg SHA-256: 8da85c24f654...`)
+- **10/15 family-Holm (`8/15` pooled) sig (`0.378 MiB` INT8 lossless):** **`Forget-Sparse FWEM`** (`98.86%` OOD8 Gist, `+26.76pp` vs Vanilla, `0%` inter-chunk stale) + **`5 KiB` Verbatim** (`100%` VerbEM, `99.84%/99.64%` Gist) -> **`PROMOTE (w/ H1–H3 Phase 5 caveats)`** | `DROP`. `MaxRL` Read-Gate = weak **`CONDITIONAL`** (`0/4` confirmatory; `n=1` exploratory seed).
 
 ## Gate Status & Dual-Transfer Scorecard (`Target A ≤500M LLM` | `Target B bemtevi v2 ASR W4A8`)
-- **3A/3B/3B+ (`DONE`):** **`R=1 Folded Affine+Gate`** = **`PROMOTE`** | `CONDITIONAL`; `x0_resid`/`LOOM+AdaLN`/`SRP` = weak `COND`; rest = `DROP`.
-- **3C (`DONE`):** **`2:1 Local-SWA-RoPE + Global-NoPE Gated Attn`** = **`PROMOTE (strong default)`** | `CONDITIONAL`; `ParaTTT+NoPE` = weak `COND (≥12K)` | `DROP`; Pure `ParaTTT` = `DROP (revisit ≥16K)` | `DROP`.
-- **3D (`DONE`):** **`DeepSeek Engram` + `HashTrace` + `direct_ag`** = **`PROMOTE (RAM & OOD caveats)`** | `CONDITIONAL (weak decoder; DROP encoder)`.
-- **3H (`DONE`):** **`Forget-Sparse FWEM` (`0.38 MiB` INT8) + `5 KiB` Verbatim** = **`PROMOTE (w/ H1–H3 Phase 5 caveats)`** | `DROP`; **`MaxRL` Read-Gate** = weak **`CONDITIONAL`** | `DROP`.
-- **Active Now:** **3E** (`StepJEPA`+`ReJEPA`+`STRAT`, `RUNNING` on MacBook Pro M4 Pro `gate-3e`).
-- **Next Up:** **3F** (Composition Bake-Off: `2:1 SWA+NoPE` + `Engram narrow` + `R=1 direct_ag` + `3E` winners + `Q=4/16` MQAR + OOD!) → **3G** (`GSQ-RCO` + Row-Scale Dynamic-KL PTQ).
+- **3A–3B+ (`DONE`):** **`R=1 Folded Affine+Gate`** = **`PROMOTE`** | `CONDITIONAL`; rest = weak `COND` / `DROP`.
+- **3C (`DONE`):** **`2:1 Local-SWA-RoPE + Global-NoPE Gated Attn`** = **`PROMOTE`** | `CONDITIONAL`; `ParaTTT` = weak `COND`/`DROP`.
+- **3D (`DONE`):** **`DeepSeek Engram` + `HashTrace` + `direct_ag`** = **`PROMOTE (RAM/OOD caveats)`** | `CONDITIONAL (weak dec)`.
+- **3G (`DONE`):** **`Zero-Byte Mult. Row-Scale FKL`** (`+E8` orthogonal!) = **`PROMOTE (w/ caveats)`** | `CONDITIONAL (PTQ/sub-4b)`; **`2-Stage Blockwise GSQ`** = **`PROMOTE (plain scalar 2–3b)`** | **`CONDITIONAL (`{2,4,8}`-bit ORT)`**; **`Exact DP MCKP`** = **`PROMOTE`** | **`PROMOTE (`{2,4,8}`-bit)`**; `RCO` (`N≤500`) / `CoreQ` = `DROP`.
+- **3H (`DONE`):** **`Forget-Sparse FWEM` + `5 KiB` Verbatim** = **`PROMOTE (H1–H3 caveats)`** | `DROP`; `MaxRL` = weak `COND` | `DROP`.
+- **Active / Next:** **3E** (`RUNNING` on MacBook Pro M4 Pro `gate-3e`) -> **3F** (Composition Bake-Off combining all `PROMOTE` winners!).

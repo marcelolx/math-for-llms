@@ -108,19 +108,24 @@ def run_micro_lm_seed(
     bits4 = {n: 4 for n in names}
     q4_rtn, s4_rtn, w4_rtn, b4_rtn = build_rtn_quant_state(model, bits4, group_size=128, style="sym")
     _record("rtn_w4", w4_rtn, b4_rtn)
+    del w4_rtn
 
     if full_suite:
         w_rs1_4, b_rs1_4 = build_lattice_weight_map(model, "rs1_cq", 4, device)
         _record("rs1_cq4", w_rs1_4, b_rs1_4)
+        del w_rs1_4
         w_e8_4, b_e8_4 = build_lattice_weight_map(model, "e8", 4, device)
         _record("e8_4bit", w_e8_4, b_e8_4)
+        del w_e8_4
 
         # Standard FP-MSE scale calibration control vs CoreQ mismatch-corrected dual-activation calibration
         _, _, w4_fpmse, b4_fpmse = run_coreq_micro_lm(model, bits4, calib_seqs, device, mismatch_corrected=False, n_calib_seqs=64, batch_size=16)
         _record("fpmse_w4", w4_fpmse, b4_fpmse)
+        del w4_fpmse
 
         q4_cq, s4_cq, w4_cq, b4_cq = run_coreq_micro_lm(model, bits4, calib_seqs, device, mismatch_corrected=True, n_calib_seqs=64, batch_size=16)
         _record("coreq_w4", w4_cq, b4_cq)
+        del w4_cq
 
         # Row-Scale-Only Forward-KL control vs Dynamic-KL (Right On Q)
         _, _, w4_fkl, b4_fkl = run_row_scale_kl_micro_lm(
@@ -128,12 +133,14 @@ def run_micro_lm_seed(
             init_q_map=q4_rtn, init_s_map=s4_rtn, seed=seed,
         )
         _record("rs_fkl_w4", w4_fkl, b4_fkl)
+        del w4_fkl
 
     _, _, w4_dkl, b4_dkl = run_row_scale_kl_micro_lm(
         model, bits4, calib_seqs, device, kl_mode="dynamic", steps=200, batch_size=8, lr=2e-3,
         init_q_map=q4_rtn, init_s_map=s4_rtn, seed=seed,
     )
     _record("rs_dkl_w4", w4_dkl, b4_dkl)
+    del w4_dkl, q4_rtn, s4_rtn
 
     if full_suite:
         _, _, w4_cq_dkl, b4_cq_dkl = run_row_scale_kl_micro_lm(
@@ -141,54 +148,74 @@ def run_micro_lm_seed(
             init_q_map=q4_cq, init_s_map=s4_cq, seed=seed,
         )
         _record("coreq_rs_dkl_w4", w4_cq_dkl, b4_cq_dkl)
+        del w4_cq_dkl, q4_cq, s4_cq
 
     # 2. 3-bit Tier (~3.125 bpw, 4.74 MiB)
     bits3 = {n: 3 for n in names}
     q3_rtn, s3_rtn, w3_rtn, b3_rtn = build_rtn_quant_state(model, bits3, group_size=128, style="sym")
     _record("rtn_w3", w3_rtn, b3_rtn)
+    del w3_rtn
 
     if full_suite:
         w_rs1_3, b_rs1_3 = build_lattice_weight_map(model, "rs1_cq", 3, device)
         _record("rs1_cq3", w_rs1_3, b_rs1_3)
+        del w_rs1_3
         w_e8_3, b_e8_3 = build_lattice_weight_map(model, "e8", 3, device)
         _record("e8_3bit", w_e8_3, b_e8_3)
+        del w_e8_3
 
         _, _, w3_dkl, b3_dkl = run_row_scale_kl_micro_lm(
             model, bits3, calib_seqs, device, kl_mode="dynamic", steps=200, batch_size=8, lr=2e-3,
             init_q_map=q3_rtn, init_s_map=s3_rtn, seed=seed,
         )
         _record("rs_dkl_w3", w3_dkl, b3_dkl)
+        del w3_dkl
+    del q3_rtn, s3_rtn
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
 
     _, _, w3_gsq, b3_gsq = run_gsq_micro_lm(
         model, bits3, calib_seqs, device, kl_mode="dynamic", steps=300, batch_size=8,
         lr_logits=8e-2, lr_scales=2e-3, seed=seed,
     )
     _record("gsq_dkl_w3", w3_gsq, b3_gsq)
+    del w3_gsq
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
 
     # 3. 2-bit Tier (~2.125 bpw, 3.25 MiB)
     if full_suite:
         bits2 = {n: 2 for n in names}
         q2_rtn, s2_rtn, w2_rtn, b2_rtn = build_rtn_quant_state(model, bits2, group_size=128, style="sym")
         _record("rtn_w2", w2_rtn, b2_rtn)
+        del w2_rtn
 
         w_rs1_2, b_rs1_2 = build_lattice_weight_map(model, "rs1_cq", 2, device)
         _record("rs1_cq2", w_rs1_2, b_rs1_2)
+        del w_rs1_2
         w_e8_2, b_e8_2 = build_lattice_weight_map(model, "e8", 2, device)
         _record("e8_2bit", w_e8_2, b_e8_2)
+        del w_e8_2
 
         _, _, w2_dkl, b2_dkl = run_row_scale_kl_micro_lm(
             model, bits2, calib_seqs, device, kl_mode="dynamic", steps=200, batch_size=8, lr=2e-3,
             init_q_map=q2_rtn, init_s_map=s2_rtn, seed=seed,
         )
         _record("rs_dkl_w2", w2_dkl, b2_dkl)
+        del w2_dkl, q2_rtn, s2_rtn
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
 
         _, _, w2_gsq, b2_gsq = run_gsq_micro_lm(
             model, bits2, calib_seqs, device, kl_mode="dynamic", steps=300, batch_size=8,
             lr_logits=8e-2, lr_scales=2e-3, seed=seed,
         )
         _record("gsq_dkl_w2", w2_gsq, b2_gsq)
+        del w2_gsq
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
 
-    # 4. Exact-MiB Mixed-Precision Frontier (4.50 MiB & 3.20 MiB)
+    # 4. Exact-MiB Mixed-Precision Frontier (4.50 MiB & 3.50 MiB)
     sens = measure_kl_sensitivity_micro_lm(model, calib_seqs, device, bit_choices=(2, 3, 4, 8), n_seqs=24, batch_size=8)
 
     alloc_450_mckp = allocate_mixed_precision_micro_lm(sens, budget_total_mib=4.50, solver="mckp")
@@ -201,6 +228,9 @@ def run_micro_lm_seed(
         "bits_map": alloc_450_mckp.bits_map,
     }
     _record("mix_450_rtn", w_m450_rtn, b_m450_rtn)
+    del w_m450_rtn
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
 
     _, _, w_m450_gsq, b_m450_gsq = run_gsq_micro_lm(
         model, alloc_450_mckp.bits_map, calib_seqs, device, kl_mode="dynamic", steps=300, batch_size=8,
@@ -208,6 +238,9 @@ def run_micro_lm_seed(
     )
     b_m450_gsq["allocation"] = b_m450_rtn["allocation"]
     _record("mix_450_gsq_dkl", w_m450_gsq, b_m450_gsq)
+    del w_m450_gsq
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
 
     if full_suite:
         # Compare RCO Riemannian solver head-to-head against Exact MCKP at 4.50 MiB
@@ -225,6 +258,9 @@ def run_micro_lm_seed(
             "rco_trace": alloc_450_rco.rco_trace,
         }
         _record("mix_450_rco_dkl", w_m450_rco, b_m450_rco)
+        del w_m450_rco
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
 
         # Exact <= 3.50 MiB mixed-precision cap (~2.30 bpw, -43.8% smaller than W4A8 6.23 MiB!)
         cap_low_mib = 3.50
@@ -241,6 +277,9 @@ def run_micro_lm_seed(
             "bits_map": alloc_low.bits_map,
         }
         _record("mix_350_gsq_dkl", w_mlow_gsq, b_mlow_gsq)
+        del w_mlow_gsq
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
 
     payload = {
         "arch": arch_tag,
@@ -330,7 +369,7 @@ def run_bemtevi_experiments(device: torch.device, force: bool = False) -> dict[s
     results["part_a_s1_fp32"]["coreq_w4a8"] = {**ev_s1_cq, "bytes": b4_s1_cq}
 
     _, _, w4_s1_dkl, b4_s1_dkl = run_row_scale_kl_bemtevi(
-        m_s1, bits4_s1, calib_rows, device, kl_mode="dynamic", steps=120, batch_size=4, lr=1.5e-3,
+        m_s1, bits4_s1, calib_rows, device, kl_mode="dynamic", steps=120, batch_size=4, lr=5e-3,
         init_q_map=q4_s1, init_s_map=s4_s1, seed=42,
     )
     ev_s1_dkl, uc_s1_dkl, us_s1_dkl = _eval_quant_wmap_val(m_s1, w4_s1_dkl, "s1_rs_dkl_w4a8")
@@ -364,19 +403,19 @@ def run_bemtevi_experiments(device: torch.device, force: bool = False) -> dict[s
     results["part_a_s2_qat"]["coreq_w4a8"] = {**ev_s2_cq, "bytes": b4_s2_cq}
     del w4_s2_cq
 
-    _, _, w4_s2_dkl, b4_s2_dkl = run_row_scale_kl_bemtevi(
-        m_s2, bits4_s2, calib_rows, device, kl_mode="dynamic", steps=120, batch_size=4, lr=1.5e-3,
+    q4_s2_dkl, s4_s2_dkl, w4_s2_dkl, b4_s2_dkl = run_row_scale_kl_bemtevi(
+        m_s2, bits4_s2, calib_rows, device, kl_mode="dynamic", steps=120, batch_size=4, lr=5e-3,
         init_q_map=q4_s2, init_s_map=s4_s2, seed=42,
     )
     w4_s2_dkl_cpu = {k: v.cpu() for k, v in w4_s2_dkl.items()}
     del w4_s2, w4_s2_dkl
     ev_s2_dkl, uc_s2_dkl, us_s2_dkl = _eval_quant_wmap_val(m_s2, w4_s2_dkl_cpu, "s2_rs_dkl_w4a8")
-    # Real ONNX MatMulNBits export verification (written strictly inside math-for-llms/results/phase3_gate3g/!)
+    # Real ORT MatMulNBits bit-exact round-trip verification across all 79.4M weights!
     m_s2_dkl_cpu = apply_quant_weights_to_bemtevi(m_s2.cpu(), w4_s2_dkl_cpu, a8_active=False, target_device=torch.device("cpu"))
-    onnx_verify = export_bemtevi_onnx_w4a8_verify(m_s2_dkl_cpu, OUT_DIR / "onnx_verify_s2_rs_dkl")
-    del m_s2_dkl_cpu
+    onnx_verify = export_bemtevi_onnx_w4a8_verify(m_s2_dkl_cpu, OUT_DIR / "onnx_verify_s2_rs_dkl", q_map=q4_s2_dkl, s_map=s4_s2_dkl)
+    del m_s2_dkl_cpu, q4_s2_dkl, s4_s2_dkl
     m_s2.to(device)
-    print(f"  [ONNX VERIFY] Real MatMulNBits W4A8 bundle = {onnx_verify['bundle_w4a8_mib']:.3f} MiB (smoke={onnx_verify['ort_smoke_pass']})", flush=True)
+    print(f"  [ORT VERIFY] {json.dumps(onnx_verify)}", flush=True)
     results["part_a_s2_qat"]["rs_dkl_w4a8"] = {
         **ev_s2_dkl,
         "bytes": b4_s2_dkl,
@@ -423,15 +462,15 @@ def run_bemtevi_experiments(device: torch.device, force: bool = False) -> dict[s
     results["part_b_s2_mixed32"]["mix32_rtn"] = {**ev_m32_rtn, "bytes": bm_rtn}
     del qm_rtn, sm_rtn, wm_rtn
 
-    # 2. Mixed 32 MiB CoreQ + Row-Scale Dynamic-KL
-    qm_cq, sm_cq, wm_cq, bm_cq = run_coreq_bemtevi(m_s2, tbits32_mckp, calib_rows, device, mismatch_corrected=True, n_clips=64)
+    # 2. Mixed 32 MiB Row-Scale Dynamic-KL (from RTN init — avoids CoreQ ASR noise!)
+    qm_rs0, sm_rs0, _, _ = build_bemtevi_rtn_state(m_s2, tbits32_mckp, style="ort", fp16_scale=True)
     _, _, wm_rs_dkl, bm_rs_dkl = run_row_scale_kl_bemtevi(
-        m_s2, tbits32_mckp, calib_rows, device, kl_mode="dynamic", steps=120, batch_size=4, lr=1.5e-3,
-        init_q_map=qm_cq, init_s_map=sm_cq, seed=42,
+        m_s2, tbits32_mckp, calib_rows, device, kl_mode="dynamic", steps=120, batch_size=4, lr=1.0e-2,
+        init_q_map=qm_rs0, init_s_map=sm_rs0, seed=42,
     )
     wm_rs_dkl_cpu = {k: v.cpu() for k, v in wm_rs_dkl.items()}
-    del qm_cq, sm_cq, wm_cq, wm_rs_dkl
-    ev_m32_rs, uc_m32_rs, us_m32_rs = _eval_quant_wmap_val(m_s2, wm_rs_dkl_cpu, "s2_mix32_coreq_rs_dkl")
+    del qm_rs0, sm_rs0, wm_rs_dkl
+    ev_m32_rs, uc_m32_rs, us_m32_rs = _eval_quant_wmap_val(m_s2, wm_rs_dkl_cpu, "s2_mix32_rs_dkl")
     results["part_b_s2_mixed32"]["mix32_coreq_rs_dkl"] = {
         **ev_m32_rs,
         "bytes": bm_rs_dkl,
@@ -444,7 +483,7 @@ def run_bemtevi_experiments(device: torch.device, force: bool = False) -> dict[s
         m_s2, tbits32_mckp, calib_rows, device, steps_per_block=80, n_clips=64, batch_size=8, seed=42
     )
     _, _, wm_gsq_dkl, bm_gsq_dkl = run_row_scale_kl_bemtevi(
-        m_s2, tbits32_mckp, calib_rows, device, kl_mode="dynamic", steps=120, batch_size=4, lr=1.5e-3,
+        m_s2, tbits32_mckp, calib_rows, device, kl_mode="dynamic", steps=120, batch_size=4, lr=1.0e-2,
         init_q_map=qm_gsq, init_s_map=sm_gsq, seed=42,
     )
     wm_gsq_dkl_cpu = {k: v.cpu() for k, v in wm_gsq_dkl.items()}
