@@ -1,0 +1,251 @@
+{
+  "gate": "3F",
+  "title": "Grand Composition Bake-Off: 2:1 SWA-RoPE/Global-NoPE + DeepSeek Engram/HashTrace + R=1 Folded Affine+Gate",
+  "branch": "gate-3f",
+  "hardware": "Apple M4 Pro MacBook Pro (MPS, 24 GB unified memory)",
+  "seeds": [42, 43, 44],
+  "engram_lr": 0.003,
+  "engram_optimizer": "SparseAdam(betas=(0.9, 0.95), eps=1e-8, wd=0.0)",
+  "uniform_eval": {
+    "val_split": "data/wikitext103_8k/val.bin",
+    "eval_batch_size": 16,
+    "val_tokens": 282624,
+    "val_bytes": 1143021,
+    "test_split": "data/wikitext103_8k/test.bin",
+    "test_tokens": 323584
+  },
+  "iso_flop_controls": {
+    "3f_dense_isoflop_steps": 1523,
+    "3f_dense_isoflop_note": "Exact iso-train-FLOP for 3f_engram (+1.522% MACs); strictly conservative (+1.646% MORE FLOPs) against 3f_champion and 3f_champion_large (which are sub-FLOP at 0.99878x base MACs).",
+    "3f_htpp_dense_isoflop_steps": 6029,
+    "3f_htpp_dense_isoflop_note": "Exact conservative non-head iso-train-FLOP for 4L 3f_htpp_champion (global_layers=(1,3), +2.909% non-head MACs; exceeds total-MAC iso-FLOP 5945st by +1.4%)."
+  },
+  "mqar_config": {
+    "protocol": "Zero-shortcut MQAR (K=16 pairs, query answers masked with 0 in input; held-out eval strictly Q=4/16 at T=256/512/1024 + mandatory cyclic key_deranged_acc control)",
+    "steps": 2000,
+    "eval_every": 500,
+    "batch_size": 32,
+    "lr": 0.001,
+    "lr_muon": 0.025,
+    "wd": 0.01,
+    "dim": 192,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "mlp_hidden": 512
+  },
+  "alpha": 0.05,
+  "holm_method": "exact_float64_family_and_pooled_nan_to_1",
+  "hypotheses": [
+    {
+      "id": "H1.1",
+      "family": "A_LM_6L",
+      "arm": "3f_swa_nope",
+      "base": "3f_base",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Replicate Gate 3C 2:1 SWA64-RoPE + Global-NoPE Gated win over 6L baseline on M4 Pro MPS"
+    },
+    {
+      "id": "H1.2",
+      "family": "A_LM_6L",
+      "arm": "3f_swa_nope_g6",
+      "base": "3f_swa_nope",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "two_sided",
+      "desc": "Gate 3C REVIEW_3C M1 ablation: all-6-layer g_proj gating vs global-only 2-layer gating"
+    },
+    {
+      "id": "H1.3",
+      "family": "A_LM_6L",
+      "arm": "3f_engram",
+      "base": "3f_dense_isoflop",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Gate 3D Engram narrow (65k x 32, lr=3e-3, SparseAdam) beats exact iso-FLOP dense (1523st)"
+    },
+    {
+      "id": "H1.4",
+      "family": "A_LM_6L",
+      "arm": "3f_swa_engram",
+      "base": "3f_swa_nope",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Pairwise composition: adding Engram narrow onto 2:1 SWA+NoPE improves val_ppl"
+    },
+    {
+      "id": "H1.5",
+      "family": "A_LM_6L",
+      "arm": "3f_swa_engram",
+      "base": "3f_engram",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Pairwise composition: adding 2:1 SWA+NoPE onto Engram narrow improves val_ppl"
+    },
+    {
+      "id": "H1.6",
+      "family": "A_LM_6L",
+      "arm": "3f_champion",
+      "base": "3f_swa_engram",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Triple stack: adding R=1 folded direct_ag onto SWA+NoPE+Engram improves val_ppl"
+    },
+    {
+      "id": "H1.7",
+      "family": "A_LM_6L",
+      "arm": "3f_champion",
+      "base": "3f_dense_isoflop",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Flagship triple-stack Champion beats conservative iso-FLOP dense (1523st) at fewer active MACs"
+    },
+    {
+      "id": "H1.8",
+      "family": "A_LM_6L",
+      "arm": "3f_champion_large",
+      "base": "3f_champion",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "RAM-for-FLOPs scaling: Engram large (262k x 32, 0 extra FLOPs) beats narrow Champion"
+    },
+    {
+      "id": "H1.9",
+      "family": "A_LM_6L",
+      "arm": "3f_champion_large",
+      "base": "3f_dense_isoflop",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Flagship Large Champion beats conservative iso-FLOP dense (1523st)"
+    },
+    {
+      "id": "H1.10",
+      "family": "A_LM_6L",
+      "arm": "3f_champion",
+      "base": "3f_champion",
+      "arm_metric": "val_ppl",
+      "base_metric": "engram_off_ppl",
+      "direction": "lower",
+      "desc": "Mandatory Engram-On minus Engram-Off utilization guardrail on 3f_champion"
+    },
+    {
+      "id": "H1.11",
+      "family": "A_LM_6L",
+      "arm": "3f_champion",
+      "base": "3f_base",
+      "arm_metric": "test_ppl",
+      "base_metric": "test_ppl",
+      "direction": "lower",
+      "desc": "Zero-shot held-out OOD generalization on disjoint WikiText-103 test.bin (323,584 tok)"
+    },
+    {
+      "id": "H2.1",
+      "family": "B_PTQ_6L",
+      "arm": "3f_champion",
+      "base": "3f_dense_isoflop",
+      "arm_metric": "ptq:w4a8_ram8",
+      "base_metric": "ptq:w4a8",
+      "direction": "lower",
+      "desc": "Zero-shot W4A8+RAM8 Champion beats iso-FLOP dense W4A8"
+    },
+    {
+      "id": "H2.2",
+      "family": "B_PTQ_6L",
+      "arm": "3f_champion",
+      "base": "3f_dense_isoflop",
+      "arm_metric": "ptq:w4a8_all",
+      "base_metric": "ptq:w4a8",
+      "direction": "lower",
+      "desc": "Zero-shot W4A8-all (INT4 tables) Champion beats iso-FLOP dense W4A8"
+    },
+    {
+      "id": "H2.3",
+      "family": "B_PTQ_6L",
+      "arm": "3f_champion_large",
+      "base": "3f_dense_isoflop",
+      "arm_metric": "ptq:w4a8_all",
+      "base_metric": "ptq:w4a8",
+      "direction": "lower",
+      "desc": "Zero-shot W4A8-all (INT4 tables) Large Champion beats iso-FLOP dense W4A8"
+    },
+    {
+      "id": "H2.4",
+      "family": "B_PTQ_6L",
+      "arm": "3f_swa_nope",
+      "base": "3f_base",
+      "arm_metric": "ptq:w4a8",
+      "base_metric": "ptq:w4a8",
+      "direction": "lower",
+      "desc": "Replicate Gate 3C W4A8 win of 2:1 SWA+NoPE over 6L baseline on M4 Pro MPS"
+    },
+    {
+      "id": "H3.1",
+      "family": "C_MQAR",
+      "arm": "3f_mqar_champion",
+      "base": "3f_mqar_champion",
+      "arm_metric": "mqar_acc:256",
+      "base_metric": "mqar_deranged:256",
+      "direction": "higher",
+      "desc": "True associative k->v binding guardrail: 3f_mqar_champion normal_acc >> key_deranged_acc at T=256"
+    },
+    {
+      "id": "H3.2",
+      "family": "C_MQAR",
+      "arm": "3f_mqar_swa_nope",
+      "base": "3f_mqar_base",
+      "arm_metric": "mqar_acc:1024",
+      "base_metric": "mqar_acc:1024",
+      "direction": "higher",
+      "desc": "4x context length OOD recall (T=1024, Q=4/16): 2:1 SWA+NoPE beats 6L Full-RoPE"
+    },
+    {
+      "id": "H3.3",
+      "family": "C_MQAR",
+      "arm": "3f_mqar_champion",
+      "base": "3f_mqar_base",
+      "arm_metric": "mqar_acc:1024",
+      "base_metric": "mqar_acc:1024",
+      "direction": "higher",
+      "desc": "4x context length OOD recall (T=1024, Q=4/16): Triple-stack Champion beats 6L Full-RoPE"
+    },
+    {
+      "id": "H4.1",
+      "family": "D_HTPP_4L",
+      "arm": "3f_htpp_champion",
+      "base": "3f_htpp_dense_isoflop",
+      "arm_metric": "val_ppl",
+      "base_metric": "val_ppl",
+      "direction": "lower",
+      "desc": "High-TPP 4L (48M tok, exact 282,624 val tok): Champion beats conservative non-head iso-FLOP dense (6029st)"
+    },
+    {
+      "id": "H4.2",
+      "family": "D_HTPP_4L",
+      "arm": "3f_htpp_champion",
+      "base": "3f_htpp_dense_isoflop",
+      "arm_metric": "ptq:w4a8_all",
+      "base_metric": "ptq:w4a8",
+      "direction": "lower",
+      "desc": "High-TPP 4L zero-shot W4A8-all Champion beats dense iso-FLOP W4A8"
+    },
+    {
+      "id": "H4.3",
+      "family": "D_HTPP_4L",
+      "arm": "3f_htpp_champion",
+      "base": "3f_htpp_champion",
+      "arm_metric": "val_ppl",
+      "base_metric": "engram_off_ppl",
+      "direction": "lower",
+      "desc": "Mandatory High-TPP Engram-On minus Engram-Off utilization guardrail"
+    }
+  ]
+}

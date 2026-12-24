@@ -1,0 +1,354 @@
+{
+  "run_name": "3f_champion_large_s43",
+  "arm": "3f_champion_large",
+  "device": "mps",
+  "seed": 43,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 6,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "arch": "hybrid_swa_nope",
+    "global_layers": [
+      2,
+      5
+    ],
+    "swa_window": 64,
+    "attn_gate_mode": "global",
+    "use_direct_ag": true,
+    "use_engram": true,
+    "engram_layers": [
+      1,
+      2
+    ],
+    "engram_orders": [
+      2,
+      3
+    ],
+    "engram_heads": 2,
+    "engram_num_rows": 262144,
+    "engram_table_dim": 32,
+    "engram_conv_kernel": 4,
+    "engram_zero_init_scale": true,
+    "engram_sparse": true
+  },
+  "optimizer": {
+    "lr": 0.003,
+    "lr_muon": 0.025,
+    "wd": 0.05,
+    "engram_lr": 0.003,
+    "engram_wd": 0.0,
+    "engram_opt": "sparse_adam"
+  },
+  "total_params": 79918734,
+  "total_params_m": 79.9187,
+  "active_params": 12809870,
+  "active_params_m": 12.8099,
+  "non_emb_active_params": 9664142,
+  "engram_table_params": 67108864,
+  "engram_table_params_m": 67.1089,
+  "engram_proj_params": 202754,
+  "deployed_bytes": {
+    "backbone_w4_exact_mib": 6.34,
+    "total_w4_ram4_mib": 42.34,
+    "total_w4_ram8_mib": 74.34
+  },
+  "steps": 1500,
+  "batch_size": 16,
+  "eval_batch_size": 16,
+  "grad_accum": 2,
+  "total_tokens": 12288000,
+  "unique_token_pool": 40000000,
+  "equiv_epochs": 0.307,
+  "accounting": {
+    "n_global_kv_layers": 2,
+    "n_swa_kv_layers": 4,
+    "n_gated_attn_layers": 2,
+    "blocks_train_fwd_macs": 9810432.0,
+    "engram_fwd_macs": 200448.0,
+    "lm_head_fwd_macs": 3145728.0,
+    "total_train_fwd_no_head_macs": 10010880.0,
+    "total_train_fwd_macs": 13156608.0,
+    "lm_head_frac": 0.2391,
+    "train_macs_per_tok": 39469824.0,
+    "decode_macs_with_head_t256": 13377792.0,
+    "decode_macs_with_head_t4096": 19276032.0,
+    "engram_total_tables": 8,
+    "engram_total_rows": 2097152,
+    "engram_table_params": 67108864,
+    "engram_table_mib_fp32": 256.0,
+    "engram_table_mib_fp16": 128.0,
+    "engram_table_mib_int8": 68.0,
+    "engram_table_mib_int4": 36.0,
+    "folded_ag_bias_params": 16128,
+    "folded_ag_bias_fp16_kib": 31.5,
+    "state_by_T": {
+      "256": {
+        "global_kv_fp16_bytes": 262144,
+        "swa_kv_fp16_bytes": 131072,
+        "engram_state_fp16_bytes": 4624,
+        "total_state_fp16_bytes": 397840,
+        "total_state_fp16_kib": 388.52
+      },
+      "1024": {
+        "global_kv_fp16_bytes": 1048576,
+        "swa_kv_fp16_bytes": 131072,
+        "engram_state_fp16_bytes": 4624,
+        "total_state_fp16_bytes": 1184272,
+        "total_state_fp16_kib": 1156.52
+      },
+      "4096": {
+        "global_kv_fp16_bytes": 4194304,
+        "swa_kv_fp16_bytes": 131072,
+        "engram_state_fp16_bytes": 4624,
+        "total_state_fp16_bytes": 4330000,
+        "total_state_fp16_kib": 4228.52
+      }
+    }
+  },
+  "total_train_gmacs": 485005.2,
+  "train_sec": 509.8,
+  "train_tok_s": 24104.0,
+  "peak_vram_mib": 3184.8,
+  "verify_init": {
+    "seq_len": 64,
+    "splits_checked": 5,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 0.989,
+    "max_kv_decode_diff": 2.384e-06,
+    "max_cpu_offload_decode_diff": 0.0,
+    "max_weight_fold_diff": 0.0
+  },
+  "verify_trained": {
+    "seq_len": 256,
+    "splits_checked": 7,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 9.2723,
+    "max_kv_decode_diff": 2.289e-05,
+    "max_cpu_offload_decode_diff": 2.289e-05,
+    "max_weight_fold_diff": 2.193e-05
+  },
+  "val_loss": 3.70834,
+  "val_ppl": 40.786,
+  "val_bpb": 1.32284,
+  "val_tokens": 282624,
+  "val_bytes": 1143021,
+  "ptq": {
+    "none": {
+      "val_loss": 3.70834,
+      "val_ppl": 40.786,
+      "val_bpb": 1.32284,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8_ram8": {
+      "val_loss": 3.73786,
+      "val_ppl": 42.008,
+      "val_bpb": 1.33338,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8_all": {
+      "val_loss": 3.73821,
+      "val_ppl": 42.023,
+      "val_bpb": 1.3335,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4": {
+      "val_loss": 3.73173,
+      "val_ppl": 41.751,
+      "val_bpb": 1.33119,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "rs1_cq4_all4": {
+      "val_loss": 3.73206,
+      "val_ppl": 41.765,
+      "val_bpb": 1.33131,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit": {
+      "val_loss": 3.72799,
+      "val_ppl": 41.595,
+      "val_bpb": 1.32985,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "e8_4bit_all4": {
+      "val_loss": 3.72828,
+      "val_ppl": 41.607,
+      "val_bpb": 1.32996,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    },
+    "w4a8": {
+      "val_loss": 3.73786,
+      "val_ppl": 42.008,
+      "val_bpb": 1.33338,
+      "val_tokens": 282624,
+      "val_bytes": 1143021
+    }
+  },
+  "weight_fold_eval": {
+    "folded_params": 79921038,
+    "added_fp16_biases": 16128,
+    "added_fp16_bias_kib": 31.5,
+    "ptq_bias_fp16": {
+      "none": {
+        "val_loss": 3.70834,
+        "val_ppl": 40.786,
+        "val_bpb": 1.32284,
+        "val_tokens": 282624,
+        "val_bytes": 1143021
+      },
+      "w4a8_ram8": {
+        "val_loss": 3.73778,
+        "val_ppl": 42.005,
+        "val_bpb": 1.33335,
+        "val_tokens": 282624,
+        "val_bytes": 1143021
+      },
+      "w4a8_all": {
+        "val_loss": 3.73811,
+        "val_ppl": 42.019,
+        "val_bpb": 1.33346,
+        "val_tokens": 282624,
+        "val_bytes": 1143021
+      }
+    }
+  },
+  "engram_ablation": {
+    "engram_on_ppl": 40.786,
+    "engram_on_bpb": 1.32284,
+    "engram_off_ppl": 54.336,
+    "engram_off_bpb": 1.42517,
+    "delta_on_minus_off_ppl": -13.55,
+    "delta_on_minus_off_bpb": -0.10233
+  },
+  "test_eval": {
+    "fp32": {
+      "val_loss": 3.67538,
+      "val_ppl": 39.464,
+      "val_bpb": 1.33554,
+      "val_tokens": 323584,
+      "val_bytes": 1284713
+    },
+    "engram_off": {
+      "val_loss": 3.95444,
+      "val_ppl": 52.166,
+      "val_bpb": 1.43695,
+      "val_tokens": 323584,
+      "val_bytes": 1284713
+    },
+    "delta_on_minus_off_ppl": -12.702
+  },
+  "weight_xray": {},
+  "arch_diag": {
+    "direct_ag_g1_mean": [
+      -0.0092,
+      -0.0239,
+      0.1487,
+      -0.0036,
+      -0.0022,
+      0.1369
+    ],
+    "direct_ag_g2_mean": [
+      -0.104,
+      -0.1263,
+      -0.0895,
+      -0.0724,
+      -0.0652,
+      -0.0652
+    ],
+    "direct_ag_rms": [
+      0.1247,
+      0.1234,
+      0.1253,
+      0.0904,
+      0.0834,
+      0.1085
+    ],
+    "attn_gate": {
+      "L2_bias_mean": 0.0058,
+      "L2_w_rms": 0.05349,
+      "L5_bias_mean": -0.0071,
+      "L5_w_rms": 0.0637
+    },
+    "engram": {
+      "L1": {
+        "out_scale_rms": 0.75478,
+        "out_scale_abs_mean": 0.69669,
+        "gate_bias": 0.6114,
+        "w_k_rms": 0.07156,
+        "w_v_rms": 0.06997,
+        "conv_rms": 0.35348,
+        "table_rms": [
+          0.02359,
+          0.02359,
+          0.02374,
+          0.02376
+        ]
+      },
+      "L2": {
+        "out_scale_rms": 0.83065,
+        "out_scale_abs_mean": 0.77692,
+        "gate_bias": 0.5211,
+        "w_k_rms": 0.07162,
+        "w_v_rms": 0.06988,
+        "conv_rms": 0.38066,
+        "table_rms": [
+          0.02363,
+          0.02362,
+          0.02373,
+          0.02373
+        ]
+      }
+    },
+    "val_gates": {
+      "L1_gate_mean": 0.6922,
+      "L1_gate_std": 0.342,
+      "L2_gate_mean": 0.6979,
+      "L2_gate_std": 0.3411
+    }
+  },
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "train_loss": 5.1834,
+      "val_loss": 4.23266,
+      "val_ppl": 68.9,
+      "val_bpb": 1.53795,
+      "sec": 168.6,
+      "tok_s": 24300.0
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_loss": 4.0464,
+      "val_loss": 3.82057,
+      "val_ppl": 45.63,
+      "val_bpb": 1.38821,
+      "sec": 338.6,
+      "tok_s": 24196.0
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_loss": 3.7195,
+      "val_loss": 3.70834,
+      "val_ppl": 40.786,
+      "val_bpb": 1.32284,
+      "sec": 509.8,
+      "tok_s": 24104.0
+    }
+  ]
+}

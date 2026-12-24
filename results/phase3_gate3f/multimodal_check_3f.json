@@ -1,0 +1,20 @@
+{
+  "checkpoint": "3f_champion_s42.pt",
+  "shape": {
+    "B": 4,
+    "P_continuous_patches": 64,
+    "T_text_tokens": 64,
+    "D": 384
+  },
+  "loss": 3.2956,
+  "patch_grad_finite": true,
+  "patch_grad_rms": 5.697e-05,
+  "backbone_grad_norm_mean": 0.1478,
+  "nan_param_grads": 0,
+  "engram_table_grads_sparse": true,
+  "mixed_sequence_patch_prefix_leak": 0.0,
+  "patch_engram_bypass_diff": 0.0,
+  "text_engram_active_max_diff": 11.8712,
+  "mixed_text_ppl_engram_on": 26.994,
+  "mixed_text_ppl_engram_off": 31.147
+}
