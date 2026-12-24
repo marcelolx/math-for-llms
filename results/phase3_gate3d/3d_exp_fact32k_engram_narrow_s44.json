@@ -1,0 +1,88 @@
+{
+  "run_name": "3d_exp_fact32k_engram_narrow_s44",
+  "arm": "3d_exp_fact32k_engram_narrow",
+  "exploratory": true,
+  "seed": 44,
+  "n_facts": 32768,
+  "steps": 1500,
+  "total_tokens": 12288000,
+  "config": {
+    "vocab_size": 8192,
+    "seq_len": 256,
+    "dim": 160,
+    "layers": 4,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 40,
+    "mlp_hidden": 448,
+    "rope_theta": 10000.0,
+    "use_direct_ag": false,
+    "use_engram": true,
+    "engram_layers": [
+      1,
+      2
+    ],
+    "engram_orders": [
+      2,
+      3
+    ],
+    "engram_heads": 2,
+    "engram_num_rows": 65536,
+    "engram_table_dim": 32,
+    "engram_conv_kernel": 4,
+    "engram_zero_init_scale": true
+  },
+  "active_params": 2564322,
+  "engram_table_params": 16777216,
+  "accounting": {
+    "blocks_fwd_macs": 1331200.0,
+    "engram_fwd_macs": 83520.0,
+    "lm_head_fwd_macs": 1310720.0,
+    "infer_decode_macs_no_head": 1414720.0,
+    "infer_decode_macs_with_head": 2725440.0,
+    "total_fwd_macs": 2725440.0,
+    "lm_head_frac": 0.4809,
+    "engram_mac_overhead_pct": 3.161,
+    "train_macs_per_tok": 8176320.0,
+    "kv_bytes_per_tok_fp16": 1280.0,
+    "engram_state_bytes_per_seq_fp16": 1928.0,
+    "engram_total_tables": 8.0,
+    "engram_total_rows": 524288.0,
+    "engram_table_params": 16777216.0,
+    "engram_table_mib_fp32": 64.0,
+    "engram_table_mib_fp16": 32.0,
+    "engram_table_mib_int8": 17.0,
+    "engram_table_mib_int4": 9.0
+  },
+  "train_sec": 144.4,
+  "peak_vram_mib": 2185.8,
+  "verify_trained": {
+    "seq_len": 256,
+    "splits_checked": 5,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 16.6429,
+    "max_kv_decode_diff": 2.283e-05,
+    "max_cpu_offload_decode_diff": 2.283e-05
+  },
+  "fact_exact_match_acc": 99.985,
+  "fact_nll": 0.0574,
+  "fact_w4a8_ram8": {
+    "n_facts": 32768,
+    "fact_exact_match_acc": 99.948,
+    "fact_nll": 0.1003
+  },
+  "fact_w4a8_all": {
+    "n_facts": 32768,
+    "fact_exact_match_acc": 99.951,
+    "fact_nll": 0.1057
+  },
+  "fact_engram_off": {
+    "n_facts": 32768,
+    "fact_exact_match_acc": 0.031,
+    "fact_nll": 12.9708
+  },
+  "wikitext_val_ppl": 345.631,
+  "wikitext_val_bpb": 2.08517,
+  "val_tokens": 282624,
+  "val_bytes": 1143021
+}

@@ -1,0 +1,145 @@
+{
+  "gate": "3D",
+  "title": "DeepSeek Engram + HashTrace External Conditional Memory on M4 Pro MPS",
+  "hardware": "Apple M4 Pro MPS (24 GB unified memory, FP32)",
+  "seeds": [42, 43, 44],
+  "val_split": {
+    "file": "data/wikitext103_8k/val.bin",
+    "val_tokens": 282624,
+    "val_bytes": 1143021
+  },
+  "optimizer_recipe": {
+    "backbone_2d": {"opt": "HybridMuon", "lr": 0.025, "wd": 0.05},
+    "tok_emb_1d_direct_ag": {"opt": "AdamW", "lr": 0.003, "wd": 0.05},
+    "engram_proj": {"opt": "AdamW", "lr": 0.003, "wd": 0.05},
+    "engram_tables": {"opt": "AdamW", "lr": 0.01, "wd": 0.0},
+    "pilot_justification": "Pre-flight 200-step s42 pilot confirmed engram_wd=0.0 + engram_lr=1e-2 (DeepSeek Engram sec 2.4 sparse-table LR rule) cut val PPL -6.38 vs -3.47 at lr=3e-3 with clean Engram-On - Off = -8.60; s42 lr=3e-3 sensitivity control logged separately."
+  },
+  "arms": {
+    "3d_mps_baseline": {
+      "family": "A",
+      "dim": 384, "layers": 6, "heads": 6, "kv_heads": 2, "mlp_hidden": 1024,
+      "steps": 1500, "batch_size": 16, "grad_accum": 2,
+      "use_direct_ag": false, "use_engram": false
+    },
+    "3d_mps_direct_ag": {
+      "family": "A",
+      "dim": 384, "layers": 6, "heads": 6, "kv_heads": 2, "mlp_hidden": 1024,
+      "steps": 1500, "batch_size": 16, "grad_accum": 2,
+      "use_direct_ag": true, "use_engram": false
+    },
+    "3d_dense_iso_active": {
+      "family": "A",
+      "dim": 384, "layers": 6, "heads": 6, "kv_heads": 2, "mlp_hidden": 1024,
+      "steps": 1523, "batch_size": 16, "grad_accum": 2,
+      "use_direct_ag": false, "use_engram": false,
+      "notes": "Exact iso-train-FLOP dense 6L control matching 1500 steps of 3d_engram_narrow and 3d_engram_large (+1.52% active MACs)"
+    },
+    "3d_engram_narrow": {
+      "family": "A",
+      "dim": 384, "layers": 6, "heads": 6, "kv_heads": 2, "mlp_hidden": 1024,
+      "steps": 1500, "batch_size": 16, "grad_accum": 2,
+      "use_direct_ag": false, "use_engram": true,
+      "engram_layers": [1, 2], "engram_orders": [2, 3], "engram_heads": 2,
+      "engram_num_rows": 65536, "engram_table_dim": 32, "engram_conv_kernel": 4
+    },
+    "3d_engram_wide": {
+      "family": "A",
+      "dim": 384, "layers": 6, "heads": 6, "kv_heads": 2, "mlp_hidden": 1024,
+      "steps": 1500, "batch_size": 16, "grad_accum": 2,
+      "use_direct_ag": false, "use_engram": true,
+      "engram_layers": [1, 2], "engram_orders": [2, 3], "engram_heads": 2,
+      "engram_num_rows": 16384, "engram_table_dim": 128, "engram_conv_kernel": 4,
+      "notes": "Exact iso-table-param (16.777M) HashTrace control: 4x fewer rows x 4x wider dim"
+    },
+    "3d_engram_large": {
+      "family": "A",
+      "dim": 384, "layers": 6, "heads": 6, "kv_heads": 2, "mlp_hidden": 1024,
+      "steps": 1500, "batch_size": 16, "grad_accum": 2,
+      "use_direct_ag": false, "use_engram": true,
+      "engram_layers": [1, 2], "engram_orders": [2, 3], "engram_heads": 2,
+      "engram_num_rows": 262144, "engram_table_dim": 32, "engram_conv_kernel": 4,
+      "notes": "4x host-RAM capacity scaling (67.109M table params) at identical active FLOPs to engram_narrow"
+    },
+    "3d_engram_narrow_plus_ag": {
+      "family": "A",
+      "dim": 384, "layers": 6, "heads": 6, "kv_heads": 2, "mlp_hidden": 1024,
+      "steps": 1500, "batch_size": 16, "grad_accum": 2,
+      "use_direct_ag": true, "use_engram": true,
+      "engram_layers": [1, 2], "engram_orders": [2, 3], "engram_heads": 2,
+      "engram_num_rows": 65536, "engram_table_dim": 32, "engram_conv_kernel": 4,
+      "notes": "Composition test: Engram_narrow + promoted Gate 3B+ R=1 direct_ag"
+    },
+    "3d_htpp_dense_4L_isotok": {
+      "family": "B",
+      "dim": 160, "layers": 4, "heads": 4, "kv_heads": 2, "mlp_hidden": 448,
+      "steps": 5859, "batch_size": 32, "grad_accum": 1,
+      "use_direct_ag": false, "use_engram": false
+    },
+    "3d_htpp_dense_4L_isoflop": {
+      "family": "B",
+      "dim": 160, "layers": 4, "heads": 4, "kv_heads": 2, "mlp_hidden": 448,
+      "steps": 6044, "batch_size": 32, "grad_accum": 1,
+      "use_direct_ag": false, "use_engram": false,
+      "notes": "Exact iso-train-FLOP 4L d=160 control matching 5859 steps of 3d_htpp_engram_narrow (+3.16% active MACs)"
+    },
+    "3d_htpp_engram_narrow": {
+      "family": "B",
+      "dim": 160, "layers": 4, "heads": 4, "kv_heads": 2, "mlp_hidden": 448,
+      "steps": 5859, "batch_size": 32, "grad_accum": 1,
+      "use_direct_ag": false, "use_engram": true,
+      "engram_layers": [1, 2], "engram_orders": [2, 3], "engram_heads": 2,
+      "engram_num_rows": 65536, "engram_table_dim": 32, "engram_conv_kernel": 4
+    },
+    "3d_fact_dense_4L": {
+      "family": "C",
+      "dim": 160, "layers": 4, "heads": 4, "kv_heads": 2, "mlp_hidden": 448,
+      "steps": 1000, "batch_size": 32, "grad_accum": 1,
+      "n_facts": 4096, "facts_per_seq": 8,
+      "use_engram": false
+    },
+    "3d_fact_engram_narrow": {
+      "family": "C",
+      "dim": 160, "layers": 4, "heads": 4, "kv_heads": 2, "mlp_hidden": 448,
+      "steps": 1000, "batch_size": 32, "grad_accum": 1,
+      "n_facts": 4096, "facts_per_seq": 8,
+      "use_engram": true,
+      "engram_layers": [1, 2], "engram_orders": [2, 3], "engram_heads": 2,
+      "engram_num_rows": 16384, "engram_table_dim": 32, "engram_conv_kernel": 4
+    },
+    "3d_fact_engram_wide": {
+      "family": "C",
+      "dim": 160, "layers": 4, "heads": 4, "kv_heads": 2, "mlp_hidden": 448,
+      "steps": 1000, "batch_size": 32, "grad_accum": 1,
+      "n_facts": 4096, "facts_per_seq": 8,
+      "use_engram": true,
+      "engram_layers": [1, 2], "engram_orders": [2, 3], "engram_heads": 2,
+      "engram_num_rows": 4096, "engram_table_dim": 128, "engram_conv_kernel": 4
+    }
+  },
+  "confirmatory_families": {
+    "A_main_6L": [
+      {"id": "H0.1_direct_ag_vs_base", "arm": "3d_mps_direct_ag", "ref": "3d_mps_baseline", "metric": "val_ppl"},
+      {"id": "H1.1_engram_narrow_vs_base", "arm": "3d_engram_narrow", "ref": "3d_mps_baseline", "metric": "val_ppl"},
+      {"id": "H1.2_engram_narrow_vs_isoflop", "arm": "3d_engram_narrow", "ref": "3d_dense_iso_active", "metric": "val_ppl"},
+      {"id": "H1.3_engram_wide_vs_base", "arm": "3d_engram_wide", "ref": "3d_mps_baseline", "metric": "val_ppl"},
+      {"id": "H1.4_hashtrace_narrow_vs_wide", "arm": "3d_engram_narrow", "ref": "3d_engram_wide", "metric": "val_ppl"},
+      {"id": "H1.5_engram_large_vs_narrow", "arm": "3d_engram_large", "ref": "3d_engram_narrow", "metric": "val_ppl"},
+      {"id": "H1.6_engram_large_vs_isoflop", "arm": "3d_engram_large", "ref": "3d_dense_iso_active", "metric": "val_ppl"},
+      {"id": "H1.7_engram_plus_ag_vs_direct_ag", "arm": "3d_engram_narrow_plus_ag", "ref": "3d_mps_direct_ag", "metric": "val_ppl"},
+      {"id": "H1.8_engram_plus_ag_vs_narrow", "arm": "3d_engram_narrow_plus_ag", "ref": "3d_engram_narrow", "metric": "val_ppl"}
+    ],
+    "B_htpp_4L": [
+      {"id": "H2.1_htpp_engram_vs_isotok", "arm": "3d_htpp_engram_narrow", "ref": "3d_htpp_dense_4L_isotok", "metric": "val_ppl"},
+      {"id": "H2.2_htpp_engram_vs_isoflop", "arm": "3d_htpp_engram_narrow", "ref": "3d_htpp_dense_4L_isoflop", "metric": "val_ppl"}
+    ],
+    "C_entity_fact_recall": [
+      {"id": "H3.1_fact_engram_narrow_vs_dense", "arm": "3d_fact_engram_narrow", "ref": "3d_fact_dense_4L", "metric": "fact_exact_match_acc"},
+      {"id": "H3.2_fact_hashtrace_narrow_vs_wide", "arm": "3d_fact_engram_narrow", "ref": "3d_fact_engram_wide", "metric": "fact_exact_match_acc"}
+    ]
+  },
+  "exploratory_controls": [
+    "3d_engram_narrow_lr3e3_s42",
+    "3d_dense_iso_wide_s42"
+  ]
+}
