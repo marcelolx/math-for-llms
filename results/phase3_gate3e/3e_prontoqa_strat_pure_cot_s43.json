@@ -1,0 +1,120 @@
+{
+  "mode": "reasoning",
+  "run_name": "3e_prontoqa_strat_pure_cot_s43",
+  "task": "prontoqa",
+  "arm": "strat_pure_cot",
+  "seed": 43,
+  "config": {
+    "vocab_size": 256,
+    "seq_len": 256,
+    "dim": 256,
+    "layers": 6,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1152,
+    "rope_theta": 10000.0,
+    "layer_mode": "strat_pure",
+    "strat_mlp_type_hidden": 0,
+    "strat_mlp_data_hidden": 0,
+    "use_stepjepa": false,
+    "latent_slots": 4,
+    "jepa_loss_type": "none",
+    "jepa_weight": 1.0,
+    "sigreg_weight": 0.0,
+    "sadl_weight": 0.0,
+    "teacher_aux_weight": 0.5,
+    "halt_weight": 0.5,
+    "ema_decay": 0.99,
+    "max_rope_len": 384
+  },
+  "params": 6556928,
+  "params_m": 6.5569,
+  "non_emb_params": 6491392,
+  "macs_per_tok": {
+    "blocks_fwd_macs": 6684672.0,
+    "lm_head_fwd_macs": 65536.0,
+    "base_fwd_macs": 6750208.0,
+    "train_macs_per_tok": 20250624.0,
+    "kv_bytes_per_tok_fp16": 1536.0
+  },
+  "steps": 1500,
+  "batch_size": 64,
+  "train_sec": 151.9,
+  "peak_mem_mib": 2210.7,
+  "val_id_fp32": {
+    "accuracy": 0.4189,
+    "per_step_acc": {
+      "3": 0.38,
+      "4": 0.5133,
+      "5": 0.3633
+    },
+    "eot_completion_rate": 1.0,
+    "mean_forward_passes": 16.42,
+    "ms_per_example": 1.005
+  },
+  "test_ood_fp32": {
+    "accuracy": 0.4911,
+    "per_step_acc": {
+      "7": 0.48,
+      "8": 0.5,
+      "9": 0.4933
+    },
+    "eot_completion_rate": 1.0,
+    "mean_forward_passes": 17.13,
+    "ms_per_example": 1.021
+  },
+  "val_id_w4a8": {
+    "accuracy": 0.4689,
+    "per_step_acc": {
+      "3": 0.42,
+      "4": 0.57,
+      "5": 0.4167
+    },
+    "eot_completion_rate": 1.0,
+    "mean_forward_passes": 16.64,
+    "ms_per_example": 2.159
+  },
+  "test_ood_w4a8": {
+    "accuracy": 0.4922,
+    "per_step_acc": {
+      "7": 0.4933,
+      "8": 0.4933,
+      "9": 0.49
+    },
+    "eot_completion_rate": 1.0,
+    "mean_forward_passes": 17.24,
+    "ms_per_example": 2.392
+  },
+  "frozen_probe": {},
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 600,
+      "loss": 1.1725,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.4792,
+      "sub_ood_acc": 0.4792,
+      "sec": 60.0
+    },
+    {
+      "step": 1200,
+      "loss": 0.7135,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.4208,
+      "sub_ood_acc": 0.475,
+      "sec": 120.9
+    },
+    {
+      "step": 1500,
+      "loss": 0.6125,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.3625,
+      "sub_ood_acc": 0.4542,
+      "sec": 151.4
+    }
+  ]
+}

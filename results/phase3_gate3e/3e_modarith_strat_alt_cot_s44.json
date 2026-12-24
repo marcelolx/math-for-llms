@@ -1,0 +1,122 @@
+{
+  "mode": "reasoning",
+  "run_name": "3e_modarith_strat_alt_cot_s44",
+  "task": "modarith",
+  "arm": "strat_alt_cot",
+  "seed": 44,
+  "config": {
+    "vocab_size": 256,
+    "seq_len": 256,
+    "dim": 256,
+    "layers": 6,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1152,
+    "rope_theta": 10000.0,
+    "layer_mode": "strat_alt",
+    "strat_mlp_type_hidden": 0,
+    "strat_mlp_data_hidden": 0,
+    "use_stepjepa": false,
+    "latent_slots": 4,
+    "jepa_loss_type": "none",
+    "jepa_weight": 1.0,
+    "sigreg_weight": 0.0,
+    "sadl_weight": 0.0,
+    "teacher_aux_weight": 0.5,
+    "halt_weight": 0.5,
+    "ema_decay": 0.99,
+    "max_rope_len": 384
+  },
+  "params": 6557312,
+  "params_m": 6.5573,
+  "non_emb_params": 6491776,
+  "macs_per_tok": {
+    "blocks_fwd_macs": 6782976.0,
+    "lm_head_fwd_macs": 65536.0,
+    "base_fwd_macs": 6848512.0,
+    "train_macs_per_tok": 20545536.0,
+    "kv_bytes_per_tok_fp16": 2304.0
+  },
+  "steps": 1800,
+  "batch_size": 64,
+  "train_sec": 181.1,
+  "peak_mem_mib": 3323.7,
+  "val_id_fp32": {
+    "accuracy": 0.255,
+    "per_step_acc": {
+      "3": 0.0233,
+      "4": 0.02,
+      "5": 0.1967,
+      "6": 0.78
+    },
+    "eot_completion_rate": 1.0,
+    "mean_forward_passes": 25.1,
+    "ms_per_example": 1.093
+  },
+  "test_ood_fp32": {
+    "accuracy": 0.0267,
+    "per_step_acc": {
+      "8": 0.0433,
+      "9": 0.0133,
+      "10": 0.0233
+    },
+    "eot_completion_rate": 1.0,
+    "mean_forward_passes": 25.18,
+    "ms_per_example": 1.119
+  },
+  "val_id_w4a8": {
+    "accuracy": 0.2667,
+    "per_step_acc": {
+      "3": 0.0367,
+      "4": 0.0267,
+      "5": 0.5933,
+      "6": 0.41
+    },
+    "eot_completion_rate": 1.0,
+    "mean_forward_passes": 23.64,
+    "ms_per_example": 2.052
+  },
+  "test_ood_w4a8": {
+    "accuracy": 0.0211,
+    "per_step_acc": {
+      "8": 0.03,
+      "9": 0.01,
+      "10": 0.0233
+    },
+    "eot_completion_rate": 1.0,
+    "mean_forward_passes": 23.76,
+    "ms_per_example": 2.23
+  },
+  "frozen_probe": {},
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 600,
+      "loss": 1.0123,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.0167,
+      "sub_ood_acc": 0.0208,
+      "sec": 59.7
+    },
+    {
+      "step": 1200,
+      "loss": 0.1389,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.0,
+      "sub_ood_acc": 0.05,
+      "sec": 120.4
+    },
+    {
+      "step": 1800,
+      "loss": 0.0741,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.0208,
+      "sub_ood_acc": 0.0417,
+      "sec": 180.5
+    }
+  ]
+}

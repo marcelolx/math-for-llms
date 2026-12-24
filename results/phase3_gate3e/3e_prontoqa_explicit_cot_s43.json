@@ -1,0 +1,120 @@
+{
+  "mode": "reasoning",
+  "run_name": "3e_prontoqa_explicit_cot_s43",
+  "task": "prontoqa",
+  "arm": "explicit_cot",
+  "seed": 43,
+  "config": {
+    "vocab_size": 256,
+    "seq_len": 256,
+    "dim": 256,
+    "layers": 6,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1152,
+    "rope_theta": 10000.0,
+    "layer_mode": "standard",
+    "strat_mlp_type_hidden": 0,
+    "strat_mlp_data_hidden": 0,
+    "use_stepjepa": false,
+    "latent_slots": 4,
+    "jepa_loss_type": "none",
+    "jepa_weight": 1.0,
+    "sigreg_weight": 0.0,
+    "sadl_weight": 0.0,
+    "teacher_aux_weight": 0.5,
+    "halt_weight": 0.5,
+    "ema_decay": 0.99,
+    "max_rope_len": 384
+  },
+  "params": 6557696,
+  "params_m": 6.5577,
+  "non_emb_params": 6492160,
+  "macs_per_tok": {
+    "blocks_fwd_macs": 6881280.0,
+    "lm_head_fwd_macs": 65536.0,
+    "base_fwd_macs": 6946816.0,
+    "train_macs_per_tok": 20840448.0,
+    "kv_bytes_per_tok_fp16": 3072.0
+  },
+  "steps": 1500,
+  "batch_size": 64,
+  "train_sec": 160.1,
+  "peak_mem_mib": 2218.7,
+  "val_id_fp32": {
+    "accuracy": 0.9956,
+    "per_step_acc": {
+      "3": 1.0,
+      "4": 0.9967,
+      "5": 0.99
+    },
+    "eot_completion_rate": 0.9989,
+    "mean_forward_passes": 19.06,
+    "ms_per_example": 1.303
+  },
+  "test_ood_fp32": {
+    "accuracy": 0.6644,
+    "per_step_acc": {
+      "7": 0.86,
+      "8": 0.7767,
+      "9": 0.3567
+    },
+    "eot_completion_rate": 0.8067,
+    "mean_forward_passes": 36.49,
+    "ms_per_example": 2.282
+  },
+  "val_id_w4a8": {
+    "accuracy": 0.9889,
+    "per_step_acc": {
+      "3": 0.9967,
+      "4": 0.99,
+      "5": 0.98
+    },
+    "eot_completion_rate": 0.9978,
+    "mean_forward_passes": 19.19,
+    "ms_per_example": 2.76
+  },
+  "test_ood_w4a8": {
+    "accuracy": 0.6756,
+    "per_step_acc": {
+      "7": 0.8667,
+      "8": 0.78,
+      "9": 0.38
+    },
+    "eot_completion_rate": 0.8222,
+    "mean_forward_passes": 36.0,
+    "ms_per_example": 3.984
+  },
+  "frozen_probe": {},
+  "ckpt_path": "/Users/marcelolx/projects/math-for-llms/results/phase3_gate3e/ckpts/3e_prontoqa_explicit_cot_s43.pt",
+  "history": [
+    {
+      "step": 600,
+      "loss": 1.4412,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.5,
+      "sub_ood_acc": 0.4958,
+      "sec": 62.8
+    },
+    {
+      "step": 1200,
+      "loss": 0.4119,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.9917,
+      "sub_ood_acc": 0.7792,
+      "sec": 126.5
+    },
+    {
+      "step": 1500,
+      "loss": 0.0022,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 1.0,
+      "sub_ood_acc": 0.8375,
+      "sec": 159.3
+    }
+  ]
+}

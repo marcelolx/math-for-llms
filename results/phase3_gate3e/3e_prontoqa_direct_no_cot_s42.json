@@ -1,0 +1,116 @@
+{
+  "mode": "reasoning",
+  "run_name": "3e_prontoqa_direct_no_cot_s42",
+  "task": "prontoqa",
+  "arm": "direct_no_cot",
+  "seed": 42,
+  "config": {
+    "vocab_size": 256,
+    "seq_len": 256,
+    "dim": 256,
+    "layers": 6,
+    "heads": 4,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1152,
+    "rope_theta": 10000.0,
+    "layer_mode": "standard",
+    "strat_mlp_type_hidden": 0,
+    "strat_mlp_data_hidden": 0,
+    "use_stepjepa": false,
+    "latent_slots": 4,
+    "jepa_loss_type": "none",
+    "jepa_weight": 1.0,
+    "sigreg_weight": 0.0,
+    "sadl_weight": 0.0,
+    "teacher_aux_weight": 0.5,
+    "halt_weight": 0.5,
+    "ema_decay": 0.99,
+    "max_rope_len": 384
+  },
+  "params": 6557696,
+  "params_m": 6.5577,
+  "non_emb_params": 6492160,
+  "macs_per_tok": {
+    "blocks_fwd_macs": 6881280.0,
+    "lm_head_fwd_macs": 65536.0,
+    "base_fwd_macs": 6946816.0,
+    "train_macs_per_tok": 20840448.0,
+    "kv_bytes_per_tok_fp16": 3072.0
+  },
+  "steps": 1500,
+  "batch_size": 64,
+  "train_sec": 111.2,
+  "peak_mem_mib": 1178.7,
+  "val_id_fp32": {
+    "accuracy": 0.5,
+    "per_step_acc": {
+      "3": 0.5,
+      "4": 0.5,
+      "5": 0.5
+    },
+    "mean_forward_passes": 1.0,
+    "ms_per_example": 0.355
+  },
+  "test_ood_fp32": {
+    "accuracy": 0.5,
+    "per_step_acc": {
+      "7": 0.5,
+      "8": 0.5,
+      "9": 0.5
+    },
+    "mean_forward_passes": 1.0,
+    "ms_per_example": 0.355
+  },
+  "val_id_w4a8": {
+    "accuracy": 0.5,
+    "per_step_acc": {
+      "3": 0.5,
+      "4": 0.5,
+      "5": 0.5
+    },
+    "mean_forward_passes": 1.0,
+    "ms_per_example": 0.571
+  },
+  "test_ood_w4a8": {
+    "accuracy": 0.5,
+    "per_step_acc": {
+      "7": 0.5,
+      "8": 0.5,
+      "9": 0.5
+    },
+    "mean_forward_passes": 1.0,
+    "ms_per_example": 0.563
+  },
+  "frozen_probe": {},
+  "ckpt_path": null,
+  "history": [
+    {
+      "step": 600,
+      "loss": 0.3416,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.5,
+      "sub_ood_acc": 0.5,
+      "sec": 44.2
+    },
+    {
+      "step": 1200,
+      "loss": 0.2321,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.5,
+      "sub_ood_acc": 0.5,
+      "sec": 88.7
+    },
+    {
+      "step": 1500,
+      "loss": 0.2315,
+      "jepa": 0.0,
+      "sigreg": 0.0,
+      "sub_id_acc": 0.5,
+      "sub_ood_acc": 0.5,
+      "sec": 111.0
+    }
+  ]
+}
