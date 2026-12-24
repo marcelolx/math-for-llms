@@ -1,0 +1,180 @@
+{
+  "gate": "3G",
+  "title": "GSQ-RCO + Zero-Byte Row-Scale-Only Dynamic-KL PTQ on Micro-LM & bemtevi v1.0 PT-BR ASR",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "hardware_guardrail": {
+    "device": "NVIDIA GTX 1650 (4 GB VRAM, pure FP32)",
+    "memory_fraction": 0.78,
+    "vram_cap_mib": 3200.0
+  },
+  "license_and_safety_guardrails": {
+    "clean_room_only": "Zero AGPL-3.0 code (lifeiteng/FTQ never fetched, read, or copied); all math implemented from papers (2610.29378, 2602.05902, 2604.18556, 2605.00649)",
+    "bemtevi_access": "STRICTLY READ-ONLY on C:\\Users\\marce\\projects\\bemtevi",
+    "zero_eval_leakage": "Micro-LM calib strictly from train.bin (0 val.bin 32-gram overlaps verified); bemtevi calib strictly from train_p2_600h.jsonl (0 path & 0 transcript overlaps vs val/fleurs/cv17 verified)"
+  },
+  "target_models": {
+    "micro_lm_primary": "3c_hybrid_swa_nope_ag (12.607M params, 3 seeds 42/43/44, full 282,624-tok / 1,143,021-byte val.bin, W4=6.227 MiB)",
+    "micro_lm_cross_arch": "3a_baseline (12.589M params, s42 cross-check)",
+    "asr_s1_fp32": "bemtevi Stage 1 FP32 folded k=63 (p2_81m_s1_fp32/best_ema.pt, 81.1M, W4=42.405 MiB raw / 46.11 MiB ONNX)",
+    "asr_s2_qat": "bemtevi v1.0 shipped Stage 2 QAT k=63 (p2_81m_s2_qat_k63/best_ema.pt, 81.1M, W4=42.405 MiB raw / 46.11 MiB ONNX)"
+  },
+  "calibration_and_training_budgets": {
+    "micro_lm_calib": "256 train.bin sequences x 256 tok = 65,536 tok (seed=202607, 0 val overlap)",
+    "micro_lm_coreq": "64 calib seqs (16,384 tok), sequential blockwise GxG closed-form scales (FP-MSE vs CoreQ dual-act)",
+    "micro_lm_row_scale_kl": "200 steps, B=8, lr=2e-3 cosine, top_k=64 union+tail, FP16-STE scales, frozen int8 codes, A8-STE",
+    "micro_lm_gsq": "300 steps, B=8, lr_logits=8e-2, lr_scales=2e-3 cosine, tau=1.0->0.05 (85% Gumbel + 15% deterministic cooldown), hard int8 snap",
+    "micro_lm_mixed_caps_mib": [
+      4.5,
+      3.5
+    ],
+    "bemtevi_calib": "512 train_p2_600h clips (~52.5 min, seed=202607, 0 path & 0 text overlap vs val/fleurs/cv17)",
+    "bemtevi_coreq": "64 calib clips, sequential blockwise dual-act GxG closed-form scales",
+    "bemtevi_row_scale_kl": "120 steps, B=4, lr=1.5e-3 cosine, Dynamic KL on aligned RNN-T joint + 0.3*CTC teacher logits, frozen int8 codes, A8-STE",
+    "bemtevi_blockwise_gsq": "80 steps/block on blocks with <=3-bit weights (CoreQ mismatch-corrected inputs) + 120-step whole-model Row-Scale Dynamic-KL",
+    "bemtevi_mixed_cap_mib": 32.0
+  },
+  "arms_micro_lm": [
+    "fp32",
+    "rtn_w4",
+    "rs1_cq4",
+    "e8_4bit",
+    "fpmse_w4",
+    "coreq_w4",
+    "rs_fkl_w4",
+    "rs_dkl_w4",
+    "coreq_rs_dkl_w4",
+    "rtn_w3",
+    "rs1_cq3",
+    "e8_3bit",
+    "rs_dkl_w3",
+    "gsq_dkl_w3",
+    "rtn_w2",
+    "rs1_cq2",
+    "e8_2bit",
+    "rs_dkl_w2",
+    "gsq_dkl_w2",
+    "mix_450_rtn",
+    "mix_450_gsq_dkl",
+    "mix_450_rco_dkl",
+    "mix_350_gsq_dkl"
+  ],
+  "hypothesis_families": {
+    "Family_A_ZeroByte_RowScale_DynamicKL_4bit": [
+      {
+        "id": "H_A1",
+        "desc": "Zero-Byte Row-Scale Dynamic-KL W4A8 < Zero-Shot RTN W4A8 on val_ppl (0 extra bytes)",
+        "arm_a": "rs_dkl_w4",
+        "arm_b": "rtn_w4",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_A2",
+        "desc": "Row-Scale Dynamic-KL W4A8 < Row-Scale Forward-KL W4A8 (Right On Q candidate blend vs FKL)",
+        "arm_a": "rs_dkl_w4",
+        "arm_b": "rs_fkl_w4",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_A3",
+        "desc": "CoreQ Dual-Activation Mismatch-Corrected W4A8 < FP-Activation MSE Control W4A8",
+        "arm_a": "coreq_w4",
+        "arm_b": "fpmse_w4",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_A4",
+        "desc": "Plain ONNX-Compatible Row-Scale Dynamic-KL W4A8 < Rotated RS1-CQ4 W4A8",
+        "arm_a": "rs_dkl_w4",
+        "arm_b": "rs1_cq4",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      }
+    ],
+    "Family_B_GSQ_3bit_and_2bit": [
+      {
+        "id": "H_B1",
+        "desc": "GSQ Dynamic-KL W3A8 < Zero-Shot RTN W3A8 on val_ppl",
+        "arm_a": "gsq_dkl_w3",
+        "arm_b": "rtn_w3",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_B2",
+        "desc": "GSQ Dynamic-KL W3A8 < Frozen-Code Row-Scale Dynamic-KL W3A8 (discrete grid learning gain)",
+        "arm_a": "gsq_dkl_w3",
+        "arm_b": "rs_dkl_w3",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_B3",
+        "desc": "Plain Scalar Group-128 GSQ W3A8 < E8-3bit Lattice W3A8",
+        "arm_a": "gsq_dkl_w3",
+        "arm_b": "e8_3bit",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_B4",
+        "desc": "GSQ Dynamic-KL W2A8 < Zero-Shot RTN W2A8 on val_ppl",
+        "arm_a": "gsq_dkl_w2",
+        "arm_b": "rtn_w2",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_B5",
+        "desc": "GSQ Dynamic-KL W2A8 < Frozen-Code Row-Scale Dynamic-KL W2A8",
+        "arm_a": "gsq_dkl_w2",
+        "arm_b": "rs_dkl_w2",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      }
+    ],
+    "Family_C_ExactMiB_MixedPrecision_MCKP_RCO": [
+      {
+        "id": "H_C1",
+        "desc": "Exact <=4.50 MiB Mixed-Precision (MCKP+GSQ+DKL) < Larger Uniform 3-bit GSQ (4.73 MiB) on W*A8 val_ppl",
+        "arm_a": "mix_450_gsq_dkl",
+        "arm_b": "gsq_dkl_w3",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_C2",
+        "desc": "Exact <=4.50 MiB Mixed-Precision (MCKP+GSQ+DKL) < 6.23 MiB RTN W4A8 (-27.8% bytes!)",
+        "arm_a": "mix_450_gsq_dkl",
+        "arm_b": "rtn_w4",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      },
+      {
+        "id": "H_C3",
+        "desc": "Exact <=3.50 MiB Mixed-Precision (MCKP+GSQ+DKL) < Uniform 2-bit GSQ (3.23 MiB) on W*A8 val_ppl",
+        "arm_a": "mix_350_gsq_dkl",
+        "arm_b": "gsq_dkl_w2",
+        "metric": "eval.w_a8.val_ppl",
+        "direction": "lower"
+      }
+    ]
+  },
+  "bemtevi_confirmatory_protocol": {
+    "H_D1": "bemtevi Stage 1 FP32 (folded k=63): Zero-Byte 46.11 MiB rs_dkl_w4a8 vs rtn_w4a8 on val_clean + val_spk (10,000-resample paired cluster bootstrap)",
+    "H_D2": "bemtevi v1.0 Stage 2 QAT (k=63): Zero-Byte 46.11 MiB rs_dkl_w4a8 vs rtn_w4a8 on full 2,418-clip FLEURS+CV17 (Clean+Spk, 10,000-resample paired cluster bootstrap) + real ONNX MatMulNBits export verification",
+    "H_D3": "bemtevi v1.0 Stage 2 QAT: Exact <=32.0 MiB Mixed-Precision (MCKP+GSQ+DKL) vs Uniform W3A8 (32.94 MiB) on val_clean+val_spk AND vs 46.11 MiB W4A8 on full 2,418-clip FLEURS+CV17 paired cluster bootstrap"
+  },
+  "secondary_analyses": [
+    "CoreQ-init + Row-Scale Dynamic-KL (coreq_rs_dkl_w4) vs RTN-init Row-Scale Dynamic-KL (rs_dkl_w4)",
+    "RCO Riemannian budget allocation (mix_450_rco_dkl) vs Exact MCKP (mix_450_gsq_dkl) at exact <=4.50 MiB on Micro-LM and <=32.0 MiB on bemtevi",
+    "Weight-only (W*A32) vs true W*A8 activation quantization gap across every arm",
+    "Cross-architecture generalization check on 3a_baseline s42 (rtn_w4, rs_dkl_w4, gsq_dkl_w3, mix_450_gsq_dkl)"
+  ]
+}

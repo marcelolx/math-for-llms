@@ -1,0 +1,201 @@
+{
+  "timestamp": "2026-12-24 05:30:55",
+  "device": "cuda:0",
+  "peak_vram_mib": 3172.0,
+  "elapsed_sec": 501.85,
+  "math_unit_tests": {
+    "int_code_checks": 8,
+    "ort_4bit_roundtrip_code_mismatches": 0,
+    "ort_4bit_roundtrip_scale_max_diff": 0.0,
+    "dkl_self_val": 0.0,
+    "dkl_self_grad_max": 0.0,
+    "dkl_fwd_vs_pytorch_diff": 0.0,
+    "coreq_synth_mse_rtn": 0.032371,
+    "coreq_synth_mse_fpmse": 0.035763,
+    "coreq_synth_mse_coreq": 0.028933,
+    "mckp_kl": 2.56005,
+    "rco_kl": 2.58385,
+    "rco_vs_mckp_ratio": 1.0093,
+    "all_passed": true
+  },
+  "micro_lm_audit": {
+    "calib_leakage_audit": {
+      "source": "train.bin",
+      "n_seqs": 256,
+      "seq_len": 256,
+      "total_tokens": 65536,
+      "seed": 202607,
+      "rejected_val_ngram_collisions": 0,
+      "verified_val_32gram_overlaps": 0
+    },
+    "checkpoints": {
+      "3c_hybrid_swa_nope_ag_s42": {
+        "stored_fp32_ppl": 42.298,
+        "repro_fp32_ppl": 42.298,
+        "diff_fp32": 0.0,
+        "stored_w4a8_ppl": 43.837,
+        "repro_w4a8_ppl": 43.837,
+        "repro_w4a32_ppl": 43.817,
+        "diff_w4a8": 0.0,
+        "w4_quant_mib": 6.1898,
+        "w4_total_mib": 6.2271
+      },
+      "3c_hybrid_swa_nope_ag_s43": {
+        "stored_fp32_ppl": 42.566,
+        "repro_fp32_ppl": 42.566,
+        "diff_fp32": 0.0,
+        "stored_w4a8_ppl": 44.238,
+        "repro_w4a8_ppl": 44.238,
+        "repro_w4a32_ppl": 44.213,
+        "diff_w4a8": 0.0,
+        "w4_quant_mib": 6.1898,
+        "w4_total_mib": 6.2271
+      },
+      "3c_hybrid_swa_nope_ag_s44": {
+        "stored_fp32_ppl": 42.282,
+        "repro_fp32_ppl": 42.282,
+        "diff_fp32": 0.0,
+        "stored_w4a8_ppl": 43.968,
+        "repro_w4a8_ppl": 43.968,
+        "repro_w4a32_ppl": 43.949,
+        "diff_w4a8": 0.0,
+        "w4_quant_mib": 6.1898,
+        "w4_total_mib": 6.2271
+      },
+      "3a_baseline_s42": {
+        "stored_fp32_ppl": 43.46,
+        "repro_fp32_ppl": 43.46,
+        "diff_fp32": 0.0,
+        "stored_w4a8_ppl": 45.083,
+        "repro_w4a8_ppl": 45.083,
+        "repro_w4a32_ppl": 45.059,
+        "diff_w4a8": 0.0,
+        "w4_quant_mib": 6.1875,
+        "w4_total_mib": 6.1985
+      }
+    }
+  },
+  "bemtevi_audit": {
+    "calib_leakage_audit": {
+      "source": "C:\\Users\\marce\\projects\\bemtevi\\phase2\\subsets\\train_p2_600h.jsonl",
+      "n_clips": 512,
+      "total_audio_min": 52.51,
+      "rejected_eval_path_collisions": 0,
+      "rejected_eval_text_collisions": 3,
+      "verified_eval_path_overlaps": 0,
+      "verified_eval_text_overlaps": 0
+    },
+    "checkpoints": {
+      "bemtevi_s1_fp32_folded": {
+        "bytes_w4": {
+          "quant_params": 79429632,
+          "unquant_fp16_params": 524288,
+          "unquant_fp32_params": 615040,
+          "code_bytes": 39714816,
+          "scale_bytes_fp16": 1241088,
+          "scale_bytes_fp32": 2482176,
+          "unquant_bytes": 3508736,
+          "total_bytes_fp16_scales": 44464640,
+          "total_bytes_ort_fp32_scales": 45705728,
+          "total_mib_fp16_scales": 42.405,
+          "total_mib_ort_fp32_scales": 43.588,
+          "avg_code_bpw": 4.0,
+          "effective_quant_bpw_fp16s": 4.125
+        },
+        "val_clean_fp32": {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "rnnt_wer_pct": 14.136,
+          "rnnt_cer_pct": 6.177,
+          "eval_sec": 33.23,
+          "ctc_wer_pct": 19.713,
+          "ctc_cer_pct": 7.783
+        },
+        "val_spk_fp32": {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "rnnt_wer_pct": 17.902,
+          "rnnt_cer_pct": 8.166,
+          "eval_sec": 32.3,
+          "ctc_wer_pct": 25.036,
+          "ctc_cer_pct": 10.088
+        },
+        "val_clean_w4a8": {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "rnnt_wer_pct": 14.848,
+          "rnnt_cer_pct": 6.453,
+          "eval_sec": 56.84,
+          "ctc_wer_pct": 20.051,
+          "ctc_cer_pct": 7.807
+        },
+        "val_spk_w4a8": {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "rnnt_wer_pct": 19.073,
+          "rnnt_cer_pct": 8.464,
+          "eval_sec": 56.81,
+          "ctc_wer_pct": 25.193,
+          "ctc_cer_pct": 10.181
+        },
+        "ref_clean_fp32_wer": 14.136,
+        "ref_clean_w4a8_wer": 14.824
+      },
+      "bemtevi_s2_qat_k63": {
+        "bytes_w4": {
+          "quant_params": 79429632,
+          "unquant_fp16_params": 524288,
+          "unquant_fp32_params": 615040,
+          "code_bytes": 39714816,
+          "scale_bytes_fp16": 1241088,
+          "scale_bytes_fp32": 2482176,
+          "unquant_bytes": 3508736,
+          "total_bytes_fp16_scales": 44464640,
+          "total_bytes_ort_fp32_scales": 45705728,
+          "total_mib_fp16_scales": 42.405,
+          "total_mib_ort_fp32_scales": 43.588,
+          "avg_code_bpw": 4.0,
+          "effective_quant_bpw_fp16s": 4.125
+        },
+        "val_clean_fp32": {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "rnnt_wer_pct": 12.88,
+          "rnnt_cer_pct": 5.749,
+          "eval_sec": 32.7,
+          "ctc_wer_pct": 16.924,
+          "ctc_cer_pct": 6.976
+        },
+        "val_spk_fp32": {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "rnnt_wer_pct": 15.633,
+          "rnnt_cer_pct": 7.369,
+          "eval_sec": 32.2,
+          "ctc_wer_pct": 20.847,
+          "ctc_cer_pct": 8.581
+        },
+        "val_clean_w4a8": {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "rnnt_wer_pct": 12.723,
+          "rnnt_cer_pct": 5.731,
+          "eval_sec": 57.13,
+          "ctc_wer_pct": 16.852,
+          "ctc_cer_pct": 6.859
+        },
+        "val_spk_w4a8": {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "rnnt_wer_pct": 16.019,
+          "rnnt_cer_pct": 7.393,
+          "eval_sec": 56.91,
+          "ctc_wer_pct": 20.992,
+          "ctc_cer_pct": 8.666
+        },
+        "ref_clean_fp32_wer": null,
+        "ref_clean_w4a8_wer": 12.639
+      }
+    }
+  }
+}
