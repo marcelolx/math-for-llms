@@ -29,6 +29,10 @@ def main() -> None:
     g3bp = json.loads((RESULTS_DIR / "phase3_gate3b_plus" / "summary_gate3b_plus.json").read_text(encoding="utf-8"))
     g3c = json.loads((RESULTS_DIR / "phase3_gate3c" / "analysis_gate3c.json").read_text(encoding="utf-8"))
     g3d = json.loads((RESULTS_DIR / "phase3_gate3d" / "summary_gate3d.json").read_text(encoding="utf-8"))
+    g3e = json.loads((RESULTS_DIR / "phase3_gate3e" / "analysis_gate3e.json").read_text(encoding="utf-8"))
+    g3g_a = json.loads((RESULTS_DIR / "phase3_gate3g" / "analysis_gate3g.json").read_text(encoding="utf-8"))
+    g3g_b = json.loads((RESULTS_DIR / "phase3_gate3g" / "exp_3g1b_exploratory_mechanistic.json").read_text(encoding="utf-8"))
+    g3g_v = json.loads((RESULTS_DIR / "phase3_gate3g" / "audit_verification_3g.json").read_text(encoding="utf-8"))
     g3h = json.loads((RESULTS_DIR / "phase3_gate3h" / "analysis_gate3h.json").read_text(encoding="utf-8"))
     payload = json.dumps({
         "suite1": s1,
@@ -40,6 +44,12 @@ def main() -> None:
             "g3bp": g3bp["arms"],
             "g3c": g3c["lm_summary"],
             "g3d": g3d["arm_summaries"],
+            "g3e": g3e["lm_summary"],
+            "g3g": {
+                "prereg": g3g_a["micro_lm_arm_summary"],
+                "explor": g3g_b["summary"],
+                "audit_e8": g3g_v["h3_calibrated_e8_control"]["summary"],
+            },
             "g3h": g3h["arm_summary"],
         },
     })
@@ -554,7 +564,7 @@ def main() -> None:
         <span><strong>Suite 1:</strong> 54.9M weights &middot; 385 FLEURS-val clips</span>
         <span><strong>Suite 2:</strong> 43 Micro-LM runs &middot; 282k full val split</span>
         <span><strong>Suite 3:</strong> 2,418 native Cactus CPU clips &middot; 10k cluster bootstrap</span>
-        <span><strong>Phase 3 (3A&ndash;3D, 3H):</strong> 200+ audited runs &middot; 3 seeds + Holm-Bonferroni &middot; 4 Target A PROMOTEs</span>
+        <span><strong>Phase 3 (8 of 9 Gates Done: 3A&ndash;3E, 3G&ndash;3H):</strong> 300+ audited runs &middot; 3 seeds + Holm-Bonferroni &middot; Final Gate 3F running</span>
       </div>
     </section>
 
@@ -562,7 +572,7 @@ def main() -> None:
       <div class="controls">
         <input id="searchInput" class="search-input" type="search" placeholder="Filter findings (press / to focus, Esc to clear)..." aria-label="Filter findings" />
         <div class="filter-group" role="group" aria-label="Filter by outcome">
-          <button class="filter-btn" data-filter="all" aria-pressed="true">All (12)</button>
+          <button class="filter-btn" data-filter="all" aria-pressed="true">All (14)</button>
           <button class="filter-btn" data-filter="verified" aria-pressed="false">Verified</button>
           <button class="filter-btn" data-filter="nuanced" aria-pressed="false">Nuanced</button>
           <button class="filter-btn" data-filter="negative" aria-pressed="false">Negative</button>
@@ -783,6 +793,47 @@ def main() -> None:
             <span class="status-note">98.86% OOD8 Gist &middot; 100% VerbEM &middot; 0.38 MiB INT8</span>
           </div>
         </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 13 &middot; PHASE 3 GATE 3G &middot; COMPRESSION FRONTIER (ROW-SCALE KL + GSQ + MCKP)</div>
+            <h3 class="row-title"><a href="#phase3-compression">Zero-byte multiplicative Row-Scale Forward-KL boosts both plain INT4 (&minus;0.59 PPL) and E8 (&minus;0.44 further), while Exact MCKP crushes uniform W3A8 on bemtevi ASR</a></h3>
+            <p class="row-summary">
+              Pre-registered <code>3G.1</code> caught raw additive-LR overshoot and recycled-65k e2e <code>GSQ</code> overfitting.
+              Switching to scale-invariant <strong>multiplicative Row-Scale Forward-KL</strong> on streaming <code>409k</code> tokens
+              (<code>0</code> extra bytes) drops plain W4A8 from <code>44.014 &rarr; 43.425</code> (<code>p = 0.0069</code>, top-1
+              <code>90.05%</code>) and orthogonally pushes <strong><code>E8 + Rel-FKL</code> to 42.982 (4b) / 44.544 (3b) / 52.326 (2b)</strong>
+              (strictly beating 2-stage scalar <code>GSQ</code> <code>45.112 / 55.801</code>, <code>p &le; 0.0014</code>). On read-only
+              <code>bemtevi v1.0</code> (2,418 clips), post-QAT 4-bit scale tuning is null (<code>4/4 ns</code>), while
+              <strong>Exact DP MCKP 32.0 MiB</strong> beats larger uniform W3A8 by <code>&minus;2.33 pp (p = 0.0000)</code> (use
+              <code>&#123;2,4,8&#125;</code>-bit for native ORT 1.32).
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Promoted &middot; Target A &amp; B</span>
+            <span class="status-note">42.98 E8-4b &middot; 43.43 INT4 &middot; &minus;2.33 pp ASR MCKP</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="negative">
+          <div>
+            <div class="row-id">FINDING 14 &middot; PHASE 3 GATE 3E &middot; LATENT REASONING (STEPJEPA, REJEPA &amp; STRAT)</div>
+            <h3 class="row-title"><a href="#phase3-compression">Clean-room STRAT loses 3/3 LM seeds (+0.64 PPL), ReJEPA log-cosh is null vs MSE, and StepJEPA fails ID under Stage-2 confounds</a></h3>
+            <p class="row-summary">
+              Across 55 audited M4 Pro runs (0/20 pooled Holm sig; zero GPL code; <code>0.00e+00</code> Data&rarr;Type leak),
+              iso-param alternating <code>STRAT</code> loses 3/3 WikiText seeds (<code>44.202</code> vs <code>43.558</code>,
+              <code>+0.644, p = 0.0090</code>; W4A8 <code>+0.784</code>; MPS decode <code>1.15&times;</code> slower) and pure
+              <code>STRAT</code> collapses ProntoQA (<code>49.8%</code>). <code>ReJEPA log-cosh</code> ties/trails MSE
+              (<code>p = 0.18&ndash;0.83</code>), and <code>StepJEPA</code> fails ID (<code>50.0%</code> ProntoQA) due to Stage-2
+              readout/halt confounds &mdash; though <code>SIGReg</code>/<code>+SADL</code> confirm genuine latent register retention
+              (<code>erank 3.6 &rarr; 11.3 / 24.4</code>, up to <code>80%</code> OOD probe on uncollapsed seeds).
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-negative">Negative &middot; 0 Promoted</span>
+            <span class="status-note">STRAT/ReJEPA/StepJEPA dropped; SIGReg+SADL research</span>
+          </div>
+        </li>
       </ol>
       <p id="noResults" style="display:none; color:var(--muted); margin-top:16px;">No findings match that filter. Press <code>Esc</code> or click <em>All</em> to reset.</p>
     </section>
@@ -799,7 +850,8 @@ def main() -> None:
           <li><a href="#phase3">5. Phase 3: Depth &amp; Looping</a></li>
           <li><a href="#phase3-mixers">6. Phase 3: Mixers &amp; Engram</a></li>
           <li><a href="#phase3-fwem">7. Phase 3: Live Memory (3H)</a></li>
-          <li><a href="#prior-art">8. Prior art &amp; code</a></li>
+          <li><a href="#phase3-compression">8. Phase 3: Compression &amp; Reasoning (3G, 3E)</a></li>
+          <li><a href="#prior-art">9. Prior art &amp; code</a></li>
         </ul>
       </aside>
 
@@ -1200,16 +1252,89 @@ R1 = rs_signs[:, None] * H_128        # w_rot = w_group @ R1 == WHT(w_group * rs
           <p style="font-size:14px; color:var(--muted);">
             Full audited Gate 3H report &amp; ledger:
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3H_REPORT.md">GATE3H_REPORT.md</a> &middot;
-            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3H.md">REVIEW_3H.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3H.md">REVIEW_3H.md</a>.
+          </p>
+        </section>
+
+        <section id="phase3-compression">
+          <h2>8. Phase 3 (Gates 3G &amp; 3E): Compression frontier &amp; latent reasoning</h2>
+          <p class="lead-serif">
+            Running in parallel across Windows GTX 1650 (Gate 3G) and MacBook Pro M4 Pro (Gate 3E), our final two
+            mechanism gates completed with independent CPU-only audits (<code>REVIEW_3G.md</code> and
+            <code>REVIEW_3E.md</code>, both <code>PASS WITH CAVEATS</code>), establishing the 4/3/2-bit compression
+            Pareto frontier for both Small LLMs and <code>bemtevi</code> ASR while cleanly pruning <code>STRAT</code>,
+            <code>ReJEPA</code>, and <code>StepJEPA</code> ahead of the Grand Composition Bake-Off (Gate 3F).
+          </p>
+          <p>
+            <strong>Gate 3G &mdash; Zero-Byte Multiplicative Row-Scale Forward-KL, 2-Stage Blockwise <code>GSQ</code> &amp;
+            Exact DP <code>MCKP</code>:</strong> Pre-registered <code>3G.1</code> (<code>2/12</code> pooled Holm sig) uncovered
+            two critical failure modes: raw additive scale LR (<code>2e-3</code>) overshoots small 4-bit scales
+            (<code>44.107</code> vs RTN <code>44.014</code>), and end-to-end <code>GSQ</code> overfits recycled
+            <code>65k</code>-token calibration slices (<code>49.414</code> 3b vs <code>46.422</code> scale-only). Our 3-seed
+            mechanistic follow-up (<code>3G.1b</code>) and post-audit apples-to-apples calibrated <code>E8</code> GPU control
+            (<code>409k</code> streaming tokens, <code>0</code> extra bytes) prove that <strong>multiplicative Row-Scale
+            Forward-KL is orthogonal to quantizer geometry</strong>:
+          </p>
+          <ul>
+            <li><strong>4-bit (<code>6.227 MiB</code>, 0 extra bytes):</strong> Plain scalar INT4 drops from
+              <code>44.014 &rarr; 43.425</code> (<code>&minus;0.590 PPL, p = 0.0069</code>, teacher top-1
+              <code>86.81% &rarr; 90.05%</code>; Dynamic-KL ties at <code>43.424, p = 0.225</code> due to second-order
+              equivalence near optimum). Applying the exact same zero-byte calibration to 8D <code>E8</code> hits
+              <strong>42.982 &plusmn; 0.167 PPL</strong> (only <code>+0.577</code> above FP32 <code>42.405</code>,
+              beating scalar by <code>&minus;0.443, p = 0.00034</code>!).</li>
+            <li><strong>3-bit (<code>4.727 MiB</code>) &amp; 2-bit (<code>3.226 MiB</code>):</strong> 2-stage Blockwise
+              Output-MSE <code>GSQ</code> + Rel Row-Scale Forward-KL hits <strong>45.112 (3b)</strong> and
+              <strong>55.801 (2b)</strong> in 100% plain hardware-native scalar INT (closing <code>68%&ndash;73%</code> of
+              the scalar-to-calibrated-<code>E8</code> gap), while calibrated <strong><code>E8 + Rel-FKL</code></strong>
+              still wins apples-to-apples at <strong>44.544 (3b, <code>p = 0.0014</code>)</strong> and
+              <strong>52.326 (2b, <code>p = 0.00058</code>)</strong>. Exact DP <code>MCKP</code> mixed precision reaches
+              <code>45.273</code> at <code>4.50 MiB</code> and <code>52.197</code> at <code>3.50 MiB</code>.</li>
+            <li><strong>Direct <code>bemtevi v1.0</code> ASR (read-only, 2,418-clip 10k cluster bootstrap):</strong> Post-QAT
+              4-bit Row-Scale KL is a clean <strong>NULL</strong> (<code>16.38%</code> vs <code>16.28%</code> 4-bench mean,
+              <code>4/4 ns</code> &mdash; Stage 2 W4A8 QAT already converges 4-bit scales). At <code>32.00 MiB</code>,
+              <strong>Exact DP MCKP</strong> (<code>8b</code> JointNet, <code>4b</code> late encoder <code>L8&ndash;12</code> + LSTM)
+              + Blockwise <code>GSQ</code> + Rel-DKL crushes larger uniform <code>W3A8</code> (<code>32.94 MiB</code>) by
+              <strong>&minus;2.26 / &minus;2.40 pp (<code>p = 0.0000</code>)</strong> and holds <code>16.83%</code> 4-bench
+              WER (<code>+0.55 pp</code> vs <code>46.11 MiB</code> W4A8), with the crucial deployment caveat that ORT
+              <code>1.32.0</code> <code>MatMulNBits</code> supports only <code>&#123;2,4,8&#125;</code>-bit &mdash; so
+              <code>bemtevi v2</code> should constrain MCKP to <code>&#123;2,4,8&#125;</code>-bit + sub-4-bit QAT.
+              <code>CoreQ</code> (silence Gram <code>cond = 2.3e13</code>) and default <code>RCO</code> (for
+              <code>N &le; 500</code>) are <strong>DROPPED</strong>.</li>
+          </ul>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 10.</strong> Gate 3G 4-bit, 3-bit, and 2-bit <code>W*A8</code> compression frontier on 3-seed <code>3c_hybrid_swa_nope_ag</code> (FP32 = <code>42.405</code>, exact 282k val). Zero-byte multiplicative Row-Scale Forward-KL boosts plain scalar INT and 8D <code>E8</code> orthogonally; 2-stage Blockwise <code>GSQ</code> closes 68%&ndash;73% of the scalar-to-calibrated-<code>E8</code> gap at 2&ndash;3 bit.</figcaption>
+            <div id="chart-phase3-3g" style="height:385px;"></div>
+          </figure>
+
+          <p>
+            <strong>Gate 3E &mdash; Clean Honest Negatives for <code>STRAT</code>, <code>ReJEPA</code> &amp; <code>StepJEPA</code>:</strong>
+            Across 55 audited M4 Pro runs (<code>0/20</code> pooled Holm sig; zero GPL code; <code>0.00e+00</code> FP64 KV
+            &amp; trained Data&rarr;Type leak), iso-param alternating <code>STRAT</code> (<code>&minus;25%</code> KV) lost 3/3
+            WikiText-103 seeds (<code>44.202</code> vs <code>43.558</code>, <code>+0.644, p = 0.0090</code>; W4A8
+            <code>+0.784</code>; MPS decode <code>1.15&times;</code> slower) and pure <code>STRAT</code> collapsed ProntoQA
+            (<code>49.8%</code> OOD). <code>ReJEPA log-cosh</code> tied or trailed MSE (<code>p = 0.18&ndash;0.83</code>),
+            and all 4 <code>StepJEPA</code> arms failed even ID (<code>50.0%</code> ProntoQA) due to Stage-2 readout/halt
+            confounds &mdash; though <code>MSE+SIGReg</code> (<code>erank 3.6 &rarr; 11.3</code>) and <code>+SADL</code>
+            (<code>erank 24.4</code>, up to <code>80%</code> OOD probe on uncollapsed seeds) confirmed real latent register
+            retention as a research tool. Zero Gate 3E mechanisms advance to Gate 3F.
+          </p>
+
+          <p style="font-size:14px; color:var(--muted);">
+            Full audited Gate 3G &amp; 3E reports:
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3G_REPORT.md">GATE3G_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3G.md">REVIEW_3G.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3E_REPORT.md">GATE3E_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3E.md">REVIEW_3E.md</a> &middot;
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/results.tsv">results.tsv</a>.
-            <em>Active now:</em> Gate 3E (<code>StepJEPA</code> + <code>ReJEPA</code> + clean-room <code>STRAT</code> on M4 Pro) ||
-            Gate 3G (<code>GSQ-RCO</code> + Row-Scale Dynamic-KL PTQ on Micro-LM &amp; <code>bemtevi v1.0</code> on Windows) &rarr;
-            Gate 3F (Composition Bake-Off!).
+            <em>Final Gate (9/9) running now on M4 Pro:</em> Gate 3F Grand Composition Bake-Off combining our 3 orthogonal
+            <code>PROMOTE</code> winners (<code>2:1 SWA-RoPE + Global-NoPE</code> + <code>DeepSeek Engram</code> +
+            <code>R=1 Folded Affine+Gate</code>)!
           </p>
         </section>
 
         <section id="prior-art">
-          <h2>8. Prior art &amp; reproducibility</h2>
+          <h2>9. Prior art &amp; reproducibility</h2>
           <ul>
             <li><strong>Muon / Moonlight / Polar Express:</strong> Jordan et al. (2024); Liu et al. (2025); Amsel et al. (2025).</li>
             <li><strong>Randomized Hadamard &amp; E8 LLM Quantization:</strong> QuIP# (Tseng et al., ICML 2024); QuaRot (Ashkboos et al., 2024); SpinQuant (Liu et al., 2024).</li>
@@ -1556,6 +1681,28 @@ python -m math_for_llms.run_suite2_v2 --steps 1500</pre>
       yaxis: {{ ...baseLayout.yaxis, title: 'Exact Autoregressive Recall (%)', range: [0, 114] }},
       legend: {{ orientation: 'h', y: 1.15 }},
       margin: {{ l: 52, r: 16, t: 36, b: 64 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 10: Gate 3G Compression Frontier (4-bit / 3-bit / 2-bit W*A8 PPL on 3-seed 3c_hybrid_swa_nope_ag)
+    const g3p = DATA.phase3.g3g.prereg;
+    const g3e = DATA.phase3.g3g.explor;
+    const g3a8 = DATA.phase3.g3g.audit_e8;
+    const gRates = ['4-bit (6.23 MiB)<br>FP32 = 42.41', '3-bit (4.73 MiB)<br>Plain vs E8', '2-bit (3.23 MiB)<br>Plain vs E8'];
+    const gSeries = [
+      ['Zero-Shot RTN', [g3p.rtn_w4.w_a8_ppl_mean, g3p.rtn_w3.w_a8_ppl_mean, g3p.rtn_w2.w_a8_ppl_mean], CLAY],
+      ['Zero-Shot E8', [g3p.e8_4bit.w_a8_ppl_mean, g3p.e8_3bit.w_a8_ppl_mean, g3p.e8_2bit.w_a8_ppl_mean], SAGE],
+      ['Mult Row-Scale FKL (0 B)', [g3e.rel_fkl_w4.w_a8_ppl_mean, g3e.rel_fkl_w3.w_a8_ppl_mean, g3e.rel_fkl_w2.w_a8_ppl_mean], OCHRE],
+      ['2-Stage GSQ + Rel-FKL (Scalar)', [g3e.rel_fkl_w4.w_a8_ppl_mean, g3e.lw_gsq_plus_rs_w3.w_a8_ppl_mean, g3e.lw_gsq_plus_rs_w2.w_a8_ppl_mean], VIOLET],
+      ['Calibrated E8 + Rel-FKL (0 B)', [g3a8['4bit'].e8_rel_fkl_mean, g3a8['3bit'].e8_rel_fkl_mean, g3a8['2bit'].e8_rel_fkl_mean], GREEN],
+    ];
+    Plotly.newPlot('chart-phase3-3g', gSeries.map(s => ({{
+      type: 'bar', name: s[0], x: gRates, y: s[1], marker: {{ color: s[2] }},
+      text: s[1].map(v => v.toFixed(2)), textposition: 'outside',
+    }})), {{
+      ...baseLayout, barmode: 'group',
+      yaxis: {{ ...baseLayout.yaxis, title: 'W*A8 Val Perplexity (lower=better)', range: [38, 114] }},
+      legend: {{ orientation: 'h', y: 1.18 }},
+      margin: {{ l: 52, r: 16, t: 48, b: 64 }},
     }}, {{ responsive: true, displayModeBar: false }});
   </script>
 </body>

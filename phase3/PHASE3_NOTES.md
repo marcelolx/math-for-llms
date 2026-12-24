@@ -22,6 +22,11 @@
 - **All 11/11 LM pre-reg hypotheses pass pooled Holm (`ph_lm≤0.015`, `ph_all≤0.044`):**
   - **`3d_engram_narrow`** (`65,536×32`, `12.79M` active, `15.29 MiB` W4+RAM4): **`41.739±0.065`** (**`-1.486` vs iso-FLOP `43.225`, `ph_all=0.0069`**), beats iso-byte `wide` (`42.284`) by `-0.545` (`ph_lm=0.0146`), scales to **`40.939`** (`262k×32`), composes w/ `direct_ag` (**`41.518`**), crushes High-TPP `4L` by **`-5.64` FP32 / `-7.52` W4R8**, & jumps 32k facts `9.36%→99.97%` (~0% unified-RAM overhead). Caveats: unseen-2g OOD regress `+0.022..+0.101` nats; sparse Adam in 3F.
 
+## Gate 3E Summary (DONE on M4 Pro MPS — Audit `REVIEW_3E.md`: `PASS WITH CAVEATS`; `prereg SHA-256: c25861f906a4...`)
+- **0/20 pooled Holm sig (0 mechanisms promoted to 3F; `55` runs, `0.00e+00` FP64 KV & trained STRAT Data→Type leak, ZERO GPL):**
+- **Clean-room `STRAT`:** `3e_lm_strat_alt` (`12.59M`, `-25%` KV) loses 3/3 seeds on WikiText FP32 (`44.202` vs `43.558`, `+0.644, p=0.0090, ph_C=0.045`), W4A8 (`46.016, +0.784`), and MPS decode (`1.46ms` B1, `-14.8%` B32); pure `STRAT` collapses ProntoQA (`49.8%` OOD) & adds `76` ModArith errors -> **`DROP`**.
+- **`StepJEPA` + `ReJEPA` + `SIGReg`/`SADL`:** `ReJEPA log-cosh` null/worse vs MSE (`p=0.18–0.83`) -> **`DROP`**; all 4 `StepJEPA` arms failed ID (`50.0%` ProntoQA) due to Stage-2 `S+1`/detached-halt confounds -> **`DROP` (fix ID first)**; `MSE+SIGReg` (`erank 3.6→11.3`) & `+SADL` (`52.9%` OOD probe, up to `80%`, `s42` collapse) -> weak **`CONDITIONAL (research tool)`**.
+
 ## Gate 3G Summary (DONE on Win GTX 1650 — Audit `REVIEW_3G.md`: `PASS WITH CAVEATS`; `prereg SHA-256: 1c9afe3285a0...`, `151c8c9`)
 - **Clean-room (`0` AGPL, `bemtevi` read-only `0` diffs, exact `int8`+`fp16` scales, `peak_vram≤3,194 MiB`, `0.000e+00` stat diff):**
 - **Pre-reg `3G.1` (`2/12` pooled-Holm sig: `H_B4`, `H_C3`):** Additive `lr=2e-3` overshot 4-bit scales (`44.107` vs RTN `44.014`); end-to-end `GSQ` overfit recycled `65k` tok (`49.414` 3b vs frozen `rs_dkl_w3 46.422`; `rs_dkl_w2` cut `103.67→67.46`).
@@ -38,6 +43,7 @@
 - **3A–3B+ (`DONE`):** **`R=1 Folded Affine+Gate`** = **`PROMOTE`** | `CONDITIONAL`; rest = weak `COND` / `DROP`.
 - **3C (`DONE`):** **`2:1 Local-SWA-RoPE + Global-NoPE Gated Attn`** = **`PROMOTE`** | `CONDITIONAL`; `ParaTTT` = weak `COND`/`DROP`.
 - **3D (`DONE`):** **`DeepSeek Engram` + `HashTrace` + `direct_ag`** = **`PROMOTE (RAM/OOD caveats)`** | `CONDITIONAL (weak dec)`.
-- **3G (`DONE`):** **`Zero-Byte Mult. Row-Scale FKL`** (`+E8` orthogonal!) = **`PROMOTE (w/ caveats)`** | `CONDITIONAL (PTQ/sub-4b)`; **`2-Stage Blockwise GSQ`** = **`PROMOTE (plain scalar 2–3b)`** | **`CONDITIONAL (`{2,4,8}`-bit ORT)`**; **`Exact DP MCKP`** = **`PROMOTE`** | **`PROMOTE (`{2,4,8}`-bit)`**; `RCO` (`N≤500`) / `CoreQ` = `DROP`.
+- **3E (`DONE`):** `StepJEPA` / `ReJEPA` / `STRAT` = `DROP` | `DROP`; `SIGReg+SADL` = weak `COND (research)` | `DROP`. (0 promoted to 3F.)
+- **3G (`DONE`):** **`Zero-Byte Mult. Row-Scale FKL`** (`+E8` orthogonal!) = **`PROMOTE (w/ caveats)`** | `CONDITIONAL (PTQ/sub-4b)`; **`2-Stage Blockwise GSQ`** = **`PROMOTE (plain scalar 2–3b)`** | **`CONDITIONAL ({2,4,8}-bit ORT)`**; **`Exact DP MCKP`** = **`PROMOTE`** | **`PROMOTE ({2,4,8}-bit)`**; `RCO` (`N≤500`) / `CoreQ` = `DROP`.
 - **3H (`DONE`):** **`Forget-Sparse FWEM` + `5 KiB` Verbatim** = **`PROMOTE (H1–H3 caveats)`** | `DROP`; `MaxRL` = weak `COND` | `DROP`.
-- **Active / Next:** **3E** (`RUNNING` on MacBook Pro M4 Pro `gate-3e`) -> **3F** (Composition Bake-Off combining all `PROMOTE` winners!).
+- **Active (Final Gate 9/9):** **3F** (`RUNNING` on MacBook Pro M4 Pro `gate-3f` — Grand Composition Bake-Off combining `3B+`, `3C`, `3D`!).
