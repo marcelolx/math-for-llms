@@ -78,14 +78,11 @@ Discover and rigorously validate genuine small-model architectural breakthroughs
 - Combine **ONLY** the statistically verified `PROMOTE` winners from Gates `3A–3E` (and `3B+` if run; `p < 0.05`, Holm-corrected) into one unified next-gen Micro-LM.
 - Run a 3-seed head-to-head against the locked `11_muon_qk_std` baseline across: `val_bpb`/`val_ppl`, MQAR long-range recall, OOD multi-step reasoning, multimodal-patch compatibility, W4A8/RS1-CQ4/E8-4bit PTQ, and CPU latency.
 
-### Gate 3G — Compression Frontier (`GSQ-RCO` + Row-Scale Dynamic-KL PTQ, ~45–90 min)
+### Gate 3G — Compression Frontier (`GSQ-RCO` + Row-Scale Dynamic-KL PTQ, **RUNNING** — Windows GTX 1650)
 - **Papers:** `GSQ` (`arXiv:2604.18556`, `IST-DASLab/GSQ`) + `RCO` (`arXiv:2605.00649`) + **Row-Scale-Only Dynamic-KL PTQ** (`Right On Q` `2610.29378`, `CoreQ` `2602.05902`, `AYOT` `2608.01078`). *(⚠️ License guardrail: `lifeiteng/FTQ` is `AGPL-3.0-only` — NEVER vendor/link; clean-room math only!)*
 - **Experiments:**
   1. **Zero-Byte Row-Scale-Only Dynamic-KL PTQ (~2–5 min FP32, 100% ONNX W4A8 compatible):** Freeze INT4/INT2 codes and tune ONLY per-row/per-group scales using candidate-wise Dynamic KL (top-64 union + tail bucket) + `CoreQ` mismatch-corrected Hessian on the Gate `3F` winner AND `bemtevi v1.0` (`val.jsonl`).
   2. **Mixed-Precision 2–3 Bit Frontier (`GSQ` + `RCO` / KL-Knapsack):** Test Gumbel-Softmax discrete scalar grid learning (`GSQ`, plain group-wise INT / ONNX compatible!) + exact-MiB Riemannian / KL-sensitivity Knapsack bit allocation (`RCO`, 2–3 bit average) against `W4A8` / `RS1-CQ4` / `E8-4bit` on the Gate `3F` winner and `bemtevi v1.0` (`46.1 MiB → ~28–35 MiB`?).
 
-### Gate 3H — Live Memory Pilot (`FWEM-Mini`, **RUNNING** — Windows GTX 1650)
-- **Papers:** `FWEM` (`arXiv:2612.27029`, Apache-2.0) + `MaxRL` (`arXiv:2602.02710`) + `2612.20740` guardrail.
-- **Scope (explicitly decoupled from Phase 4 `bemtevi v2`):**
-  1. Pilot MIT's blank external 2-layer MLP fast-weight store (`d=384, 512 neurons ≈ 1.5 MiB`, trained with `Muon`, zero test-time gradients) with **mandatory `Mem-On − Mem-Off` evaluation** on multi-chunk gist + verbatim-ID recall.
-  2. Test our 3 upgrade hypotheses cleanly: (a) sparse/forget-gated store (`W ← α·W + dW`), (b) `MaxRL` (`adv = (r - mean)/(mean + eps)`, nonnegative `r`) for `<memory>` read-gate RL, and (c) pairing with `Engram` for verbatim IDs.
+### Gate 3H — Live Memory Pilot (`FWEM-Mini`, **DONE** — Audited `PASS WITH CAVEATS`)
+- **Outcome (GTX 1650, 10/15 family-Holm, 8/15 pooled-Holm sig):** Core `FWEM` (`1.50 MiB` FP32 → `0.378 MiB` lossless per-chunk INT8, `Δ≤0.03 pp`) hit `99.25%` ID4 Gist (`0.00%` Mem-Off, `0.59%` key-deranged); **Upgrade A (`Forget-Sparse`)** crushed additive Vanilla by **`+26.76 pp` on 2× OOD8 Gist (`98.86%` vs `72.10%`, `ph_pool=0.0499`)** & `+24.09 pp` on OOD8 Overwrites; **Upgrade C (`+5 KiB` Verbatim Hash)** jumped 6-tok Verbatim EM **`0.00% → 100.00%`** (`99.84%` ID4 / `99.64%` OOD8 Gist) → **`PROMOTE WITH CAVEATS`** (Target A) / **`DROP`** (Target B). `MaxRL` Read-Gate = weak `CONDITIONAL`. See `GATE3H_REPORT.md` & `REVIEW_3H.md`.

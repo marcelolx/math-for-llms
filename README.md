@@ -4,7 +4,7 @@
 
 - **Interactive Blog & Charts:** [marcelolx.github.io/math-for-llms](https://marcelolx.github.io/math-for-llms/)
 - **Full Technical Report (Suites 1–3):** [REPORT.md](REPORT.md)
-- **Phase 3 Audited Gate Reports:** [Gate 3A](phase3/GATE3A_REPORT.md) · [Gate 3B](phase3/GATE3B_REPORT.md) · [Gate 3B+](phase3/GATE3B_PLUS_REPORT.md) · [Gate 3C](phase3/GATE3C_REPORT.md) · [Gate 3D](phase3/GATE3D_REPORT.md) · [results.tsv](phase3/results.tsv)
+- **Phase 3 Audited Gate Reports:** [Gate 3A](phase3/GATE3A_REPORT.md) · [Gate 3B](phase3/GATE3B_REPORT.md) · [Gate 3B+](phase3/GATE3B_PLUS_REPORT.md) · [Gate 3C](phase3/GATE3C_REPORT.md) · [Gate 3D](phase3/GATE3D_REPORT.md) · [Gate 3H](phase3/GATE3H_REPORT.md) · [results.tsv](phase3/results.tsv)
 - **Thematic Audit & Prior Art:** [00-formal-math-audit.md](00-formal-math-audit.md)
 - **On-Device PT-BR ASR Models:** [Bem-te-vi 81M (`marcelolx/bemtevi`)](https://huggingface.co/marcelolx/bemtevi) · [Whistle PT-BR v7/v10 (`marcelolx/whistle-ptbr`)](https://huggingface.co/marcelolx/whistle-ptbr)
 
@@ -49,7 +49,9 @@ Starting from our locked `12.59M` Hybrid Muon + QK-Norm baseline (`43.565 ± 0.0
   - **NLMS-stabilized `ParaTTT (N=2)`:** Passes all 4 `TTT-On − TTT-Off` guardrails (`-219` to `-245` PPL, `p_holm ≤ 0.0125`) and flat `384 KiB` `O(1)` state, but loses short-context LM and widens W4A8 gap `+0.87–0.88` (`CONDITIONAL ≥12K` / `DROP`).
 - **Gate 3D ([Report](phase3/GATE3D_REPORT.md)):**
   - **`DeepSeek Engram` + `HashTrace` Tall-Narrow — `PROMOTE` for ≤500M LLMs (11/11 LM hypotheses pooled-Holm sig `p_holm ≤ 0.015`):** `engram_narrow` (`65,536×32`, `15.29 MiB` W4+RAM4) reaches **`41.739 ± 0.065 PPL`** (`-1.486` vs iso-FLOP `43.225`, `W4+RAM8 43.061`, `On-Off -13.43`), beating iso-byte `wide` (`16,384×128`) by **`-0.545 PPL` (`p_holm = 0.0146`)**; `engram_large` (`262,144×32`, `0` extra FLOPs) reaches **`40.939`** (`W4+RAM8 42.141`, 89% of `6L→12L` dense gap); composes additively with `direct_ag` (`41.518`); **High-TPP `4L` crushes iso-FLOP dense by `-5.64` FP32 / `-7.52` W4A8 (`p_holm = 0.00051`)**; 32k static facts jump **`9.36% → 99.97%`** with ~0% unified-RAM latency delta.
-- **Active & Next Gates:** `3E` (`StepJEPA` + `ReJEPA` + `STRAT`, running on M4 Pro) || `3H` (`FWEM-Mini` + `MaxRL`, running on Windows) → `3F` (Composition Bake-Off combining all verified `PROMOTE` winners!) → `3G` (`GSQ-RCO` + Row-Scale Dynamic-KL PTQ).
+- **Gate 3H ([Report](phase3/GATE3H_REPORT.md)):**
+  - **`Forget-Sparse FWEM` (`0.378 MiB` lossless INT8 store) + `5 KiB` Verbatim Hash — `PROMOTE WITH CAVEATS` for ≤500M "20W Brain" LLMs (10/15 family-Holm, 8/15 pooled-Holm sig):** Vanilla MIT `FWEM` (`99.25%` ID4, `0.00%` Mem-Off) collapses to `72.10%` on 2× OOD8 chunks and `0.00%` on 6-token verbatim codes; our top-24/768 Forget-Sparse upgrade lifts OOD8 Gist to **`98.86%` (`+26.76 pp`, `p_holm = 0.0499`)** & OOD8 Overwrites to **`98.96%` (`+24.09 pp`)** at `0.378 MiB` per-chunk INT8 (`W4A8+INT8 = 99.12%–99.80%`), and a `5 KiB` eviction hash jumps Verbatim EM **`0.00% → 100.00%`** (`99.84%` ID4 / `99.64%` OOD8 Gist). `MaxRL` Read-Gate = weak `CONDITIONAL`.
+- **Active & Next Gates:** `3E` (`StepJEPA` + `ReJEPA` + `STRAT`, running on M4 Pro) || `3G` (`GSQ-RCO` + Row-Scale Dynamic-KL PTQ on Micro-LM & `bemtevi v1.0`, running on Windows) → `3F` (Composition Bake-Off combining all verified `PROMOTE` winners!).
 
 ---
 

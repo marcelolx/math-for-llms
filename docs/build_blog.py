@@ -29,6 +29,7 @@ def main() -> None:
     g3bp = json.loads((RESULTS_DIR / "phase3_gate3b_plus" / "summary_gate3b_plus.json").read_text(encoding="utf-8"))
     g3c = json.loads((RESULTS_DIR / "phase3_gate3c" / "analysis_gate3c.json").read_text(encoding="utf-8"))
     g3d = json.loads((RESULTS_DIR / "phase3_gate3d" / "summary_gate3d.json").read_text(encoding="utf-8"))
+    g3h = json.loads((RESULTS_DIR / "phase3_gate3h" / "analysis_gate3h.json").read_text(encoding="utf-8"))
     payload = json.dumps({
         "suite1": s1,
         "suite2": s2["families"],
@@ -39,6 +40,7 @@ def main() -> None:
             "g3bp": g3bp["arms"],
             "g3c": g3c["lm_summary"],
             "g3d": g3d["arm_summaries"],
+            "g3h": g3h["arm_summary"],
         },
     })
 
@@ -552,7 +554,7 @@ def main() -> None:
         <span><strong>Suite 1:</strong> 54.9M weights &middot; 385 FLEURS-val clips</span>
         <span><strong>Suite 2:</strong> 43 Micro-LM runs &middot; 282k full val split</span>
         <span><strong>Suite 3:</strong> 2,418 native Cactus CPU clips &middot; 10k cluster bootstrap</span>
-        <span><strong>Phase 3 (3A&ndash;3D):</strong> 175+ audited Micro-LM runs &middot; 3 seeds + Holm-Bonferroni &middot; 3 Target A PROMOTEs</span>
+        <span><strong>Phase 3 (3A&ndash;3D, 3H):</strong> 200+ audited runs &middot; 3 seeds + Holm-Bonferroni &middot; 4 Target A PROMOTEs</span>
       </div>
     </section>
 
@@ -560,7 +562,7 @@ def main() -> None:
       <div class="controls">
         <input id="searchInput" class="search-input" type="search" placeholder="Filter findings (press / to focus, Esc to clear)..." aria-label="Filter findings" />
         <div class="filter-group" role="group" aria-label="Filter by outcome">
-          <button class="filter-btn" data-filter="all" aria-pressed="true">All (11)</button>
+          <button class="filter-btn" data-filter="all" aria-pressed="true">All (12)</button>
           <button class="filter-btn" data-filter="verified" aria-pressed="false">Verified</button>
           <button class="filter-btn" data-filter="nuanced" aria-pressed="false">Nuanced</button>
           <button class="filter-btn" data-filter="negative" aria-pressed="false">Negative</button>
@@ -762,6 +764,25 @@ def main() -> None:
             <span class="status-note">&minus;1.49 to &minus;5.64 PPL &middot; 11/11 Holm sig &middot; 99.97% 32k facts</span>
           </div>
         </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 12 &middot; PHASE 3 GATE 3H &middot; LIVE EXTERNAL FAST-WEIGHT MEMORY (FWEM)</div>
+            <h3 class="row-title"><a href="#phase3-fwem">Forget-Sparse FWEM (0.38 MiB INT8) + 5 KiB Verbatim solves 2&times; OOD interference &amp; verbatim codes</a></h3>
+            <p class="row-summary">
+              MIT's zero-test-time-gradient external MLP store hits <code>99.25%</code> ID4 Gist (<code>0.00%</code> Mem-Off,
+              <code>0.59%</code> key-deranged) but collapses to <code>72.10%</code> on 2&times; OOD8 chunks and
+              <code>0.00%</code> on 6-token verbatim codes. Our <strong>top-24/768 Forget-Sparse upgrade</strong> lifts OOD8
+              Gist to <strong>98.86% (+26.76 pp, <code>p_holm = 0.0499</code>)</strong> and OOD8 Overwrites to
+              <strong>98.96% (+24.09 pp)</strong> with lossless per-chunk INT8 store compression (<code>1.50 &rarr; 0.378 MiB</code>),
+              and a <code>5 KiB</code> eviction hash lifts 6-token Verbatim EM from <strong>0.00% &rarr; 100.00%</strong>.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Promoted w/ caveats &middot; Target A</span>
+            <span class="status-note">98.86% OOD8 Gist &middot; 100% VerbEM &middot; 0.38 MiB INT8</span>
+          </div>
+        </li>
       </ol>
       <p id="noResults" style="display:none; color:var(--muted); margin-top:16px;">No findings match that filter. Press <code>Esc</code> or click <em>All</em> to reset.</p>
     </section>
@@ -777,7 +798,8 @@ def main() -> None:
           <li><a href="#suite3">4. Whistle PT-BR ASR</a></li>
           <li><a href="#phase3">5. Phase 3: Depth &amp; Looping</a></li>
           <li><a href="#phase3-mixers">6. Phase 3: Mixers &amp; Engram</a></li>
-          <li><a href="#prior-art">7. Prior art &amp; code</a></li>
+          <li><a href="#phase3-fwem">7. Phase 3: Live Memory (3H)</a></li>
+          <li><a href="#prior-art">8. Prior art &amp; code</a></li>
         </ul>
       </aside>
 
@@ -1141,17 +1163,53 @@ R1 = rs_signs[:, None] * H_128        # w_rot = w_group @ R1 == WHT(w_group * rs
           </figure>
 
           <p style="font-size:14px; color:var(--muted);">
-            Full audited Part II reports &amp; raw ledger:
+            Full audited Part II reports:
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3C_REPORT.md">GATE3C_REPORT.md</a> &middot;
-            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3D_REPORT.md">GATE3D_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3D_REPORT.md">GATE3D_REPORT.md</a>.
+          </p>
+        </section>
+
+        <section id="phase3-fwem">
+          <h2>7. Phase 3 (Gate 3H): Live external fast-weight memory (FWEM-Mini &amp; MaxRL)</h2>
+          <p class="lead-serif">
+            To de-risk continual online memory for our &le;500M &ldquo;20W Brain&rdquo; track without mutating slow weights
+            (<code>arXiv:2612.20740</code>), Gate 3H piloted MIT&rsquo;s <code>FWEM</code> (<code>arXiv:2612.27029</code>,
+            <code>1.500 MiB</code> FP32 blank 2-layer MLP store, zero test-time gradients) and tested three upgrades across 21
+            pre-registered 3-seed runs on GTX 1650 (<strong>10/15 family-Holm, 8/15 pooled-Holm significant</strong>;
+            independent audit <code>REVIEW_3H.md</code>: <code>PASS WITH CAVEATS</code>):
+          </p>
+          <p>
+            <strong>Forget-Sparse Store + 5 KiB Verbatim Slot + Lossless INT8 Store:</strong> While vanilla additive
+            <code>FWEM</code> hits <code>99.25%</code> on 4-chunk ID evicted gist (<code>0.00%</code> <code>Mem-Off</code>,
+            <code>0.59%</code> key-deranged), it degrades sharply to <strong>72.10%</strong> on 2&times; OOD 8-chunk streams
+            and scores <strong>0.00%</strong> on 6-token verbatim codes. Our <strong>top-24/768 Forget-Sparse upgrade</strong>
+            (<code>3h_fwem_forget_sparse</code>) holds <strong>98.86% OOD8 Gist (+26.76 pp, pooled Holm <code>0.0499</code>)</strong>,
+            <strong>98.96% OOD8 Overwrites (+24.09 pp, family Holm <code>0.0407</code>)</strong>, and <strong>0.00% ID4 stale
+            rate</strong>. Per-chunk symmetric INT8 store quantization shrinks the store 4&times; (<strong><code>1.500 &rarr; 0.378 MiB</code></strong>)
+            with <code>&le; 0.03 pp</code> loss (<code>W4A8 + INT8 = 99.12%&ndash;99.80%</code>), and adding a <code>5 KiB</code>
+            eviction hash lifts 6-token Verbatim EM from <strong>0.00% &rarr; 100.00%</strong> while boosting Gist to
+            <strong>99.84% ID4 / 99.64% OOD8</strong>. Pre-registered <code>MaxRL</code> read-gate RL was null (<code>0/4</code>)
+            due to frozen <code>&lt;no_mem&gt;</code> shift, with exploratory runs showing anti-collapse vs GRPO (weak <code>CONDITIONAL</code>).
+          </p>
+
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 9.</strong> Gate 3H <code>FWEM-Mini</code> multi-chunk evicted memory benchmark (n=3 seeds, exact autoregressive decode). Forget-Sparse eliminates 2&times; OOD8 additive interference (<code>+26.8 pp</code>) and a <code>5 KiB</code> verbatim hash solves 6-token exact recall (<code>0% &rarr; 100%</code>) at <code>0.378 MiB</code> lossless INT8 store size.</figcaption>
+            <div id="chart-phase3-3h" style="height:365px;"></div>
+          </figure>
+
+          <p style="font-size:14px; color:var(--muted);">
+            Full audited Gate 3H report &amp; ledger:
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/GATE3H_REPORT.md">GATE3H_REPORT.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/REVIEW_3H.md">REVIEW_3H.md</a> &middot;
             <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase3/results.tsv">results.tsv</a>.
-            <em>Active now:</em> Gate 3E (<code>StepJEPA</code> + <code>ReJEPA log-cosh</code> + clean-room <code>STRAT</code> on M4 Pro) ||
-            Gate 3H (<code>FWEM-Mini</code> + <code>MaxRL</code> on GTX 1650) &rarr; Gate 3F (Composition Bake-Off combining all verified <code>PROMOTE</code> winners!) &rarr; Gate 3G (<code>GSQ-RCO</code>).
+            <em>Active now:</em> Gate 3E (<code>StepJEPA</code> + <code>ReJEPA</code> + clean-room <code>STRAT</code> on M4 Pro) ||
+            Gate 3G (<code>GSQ-RCO</code> + Row-Scale Dynamic-KL PTQ on Micro-LM &amp; <code>bemtevi v1.0</code> on Windows) &rarr;
+            Gate 3F (Composition Bake-Off!).
           </p>
         </section>
 
         <section id="prior-art">
-          <h2>7. Prior art &amp; reproducibility</h2>
+          <h2>8. Prior art &amp; reproducibility</h2>
           <ul>
             <li><strong>Muon / Moonlight / Polar Express:</strong> Jordan et al. (2024); Liu et al. (2025); Amsel et al. (2025).</li>
             <li><strong>Randomized Hadamard &amp; E8 LLM Quantization:</strong> QuIP# (Tseng et al., ICML 2024); QuaRot (Ashkboos et al., 2024); SpinQuant (Liu et al., 2024).</li>
@@ -1470,6 +1528,34 @@ python -m math_for_llms.run_suite2_v2 --steps 1500</pre>
       yaxis: {{ ...baseLayout.yaxis, title: 'Val Perplexity (lower=better)', range: [38, 52.5] }},
       legend: {{ orientation: 'h', y: 1.13 }},
       margin: {{ l: 52, r: 16, t: 36, b: 84 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 9: Gate 3H FWEM-Mini Live External Memory (n=3)
+    const p3h = DATA.phase3.g3h;
+    const hArms = [
+      ['Window-Only<br>(No Store)', '3h_window_only'],
+      ['Vanilla FWEM<br>(Additive W+dW)', '3h_fwem_vanilla'],
+      ['Forget-Sparse FWEM<br>(Top-24 + Forget)', '3h_fwem_forget_sparse'],
+      ['Forget-Sparse FWEM<br>+ 5 KiB Verbatim', '3h_fwem_plus_verbatim'],
+    ];
+    const hSeries = [
+      ['ID4 Gist (%)', a => p3h[a].id4_on.gist_all_acc.mean, SAGE],
+      ['2× OOD8 Gist (%)', a => p3h[a].ood8_on.gist_all_acc.mean, GREEN],
+      ['OOD8 Overwrite (%)', a => p3h[a].ood8_on.gist_overwrite_acc.mean, VIOLET],
+      ['OOD8 6-Tok Verbatim EM (%)', a => p3h[a].ood8_on.verbatim_em_acc.mean, OCHRE],
+    ];
+    Plotly.newPlot('chart-phase3-3h', hSeries.map(s => ({{
+      type: 'bar', name: s[0],
+      x: hArms.map(i => i[0]),
+      y: hArms.map(i => s[1](i[1])),
+      marker: {{ color: s[2] }},
+      text: hArms.map(i => s[1](i[1]).toFixed(1) + '%'),
+      textposition: 'outside',
+    }})), {{
+      ...baseLayout, barmode: 'group',
+      yaxis: {{ ...baseLayout.yaxis, title: 'Exact Autoregressive Recall (%)', range: [0, 114] }},
+      legend: {{ orientation: 'h', y: 1.15 }},
+      margin: {{ l: 52, r: 16, t: 36, b: 64 }},
     }}, {{ responsive: true, displayModeBar: false }});
   </script>
 </body>
