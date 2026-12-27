@@ -1,0 +1,59 @@
+{
+  "artifact_path": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5m/ptbr_champ_g6_fp16.pt",
+  "hf_uploaded": false,
+  "hf_note": "No HF_TOKEN on Mac; saved gitignored at results/phase5_gate5m/ptbr_champ_g6_fp16.pt",
+  "anti_leakage_audit": {
+    "train_heldout_exact_hits": 0,
+    "train_heldout_7gram_hits": 0,
+    "val_heldout_exact_hits": 0,
+    "val_heldout_7gram_hits": 0,
+    "status": "PASS_ZERO_LEAKAGE"
+  },
+  "heldout_guard": {
+    "source_url": "https://raw.githubusercontent.com/marcelolx/bemtevi/main/phase4/heldout_dedup_texts.json",
+    "sha256": "4f6024a0e09488fcfabfe8d21170d640969d3db5578e28bc53587efc0d8f71ce",
+    "heldout_exact_count": 793,
+    "heldout_unique_7grams": 8669
+  },
+  "model_summary": {
+    "arm": "5m_ptbr_champ_g6",
+    "active_params_m": 13.42,
+    "total_params_m": 17.6143,
+    "deployed_w4_ram4_mib": 8.901,
+    "val_ppl_fp32": 10.473,
+    "val_ppl_w4a8_all": 10.7,
+    "val_ppl_wf_w4a8_all": 10.698,
+    "proper_noun_nll": 2.23347,
+    "engram_on_minus_off_ppl": -15.547
+  },
+  "cpu_nbest_rescoring_latency": {
+    "8hyp_T32": {
+      "batch_hyps": 8,
+      "seq_len": 32,
+      "repeats": 15,
+      "median_ms_per_8hyp_batch": 14.773,
+      "min_ms": 14.538,
+      "p90_ms": 14.857,
+      "sample_mean_logp": -2.5845
+    },
+    "8hyp_T64": {
+      "batch_hyps": 8,
+      "seq_len": 64,
+      "repeats": 15,
+      "median_ms_per_8hyp_batch": 20.608,
+      "min_ms": 20.409,
+      "p90_ms": 20.761,
+      "sample_mean_logp": -2.4461
+    }
+  },
+  "compact_export": {
+    "export_path": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5m/ptbr_champ_g6_fp16.pt",
+    "file_bytes": 31359299,
+    "file_mib": 29.907,
+    "format": "gate5m_folded_fp16_engram_int8_v1",
+    "folded_direct_ag": true,
+    "reloaded_cpu_val_ppl": 10.473,
+    "reloaded_cpu_w4a8_all_ppl": 10.697,
+    "export_sha256": "8bd0e1d4032367075e4c7afa84a61aff635ff5ab08f81078bf4ab85ec887feaa"
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "run_name": "5m_ptbr_dense_s42",
+  "arm": "5m_ptbr_dense",
+  "device": "mps",
+  "seed": 42,
+  "config": {
+    "vocab_size": 1536,
+    "seq_len": 256,
+    "dim": 384,
+    "layers": 8,
+    "heads": 6,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1024,
+    "rope_theta": 10000.0,
+    "arch": "dense",
+    "global_layers": [],
+    "swa_window": 64,
+    "attn_gate_mode": "none",
+    "use_direct_ag": false,
+    "use_engram": false,
+    "engram_layers": [
+      1,
+      2
+    ],
+    "engram_orders": [
+      2,
+      3
+    ],
+    "engram_heads": 2,
+    "engram_num_rows": 65536,
+    "engram_table_dim": 32,
+    "engram_conv_kernel": 4,
+    "engram_zero_init_scale": true,
+    "engram_sparse": true
+  },
+  "total_params": 13180288,
+  "total_params_m": 13.1803,
+  "active_params": 13180288,
+  "active_params_m": 13.1803,
+  "engram_table_params": 0,
+  "deployed_bytes": {
+    "backbone_w4_exact_mib": 6.492,
+    "total_w4_ram4_mib": 6.492,
+    "total_w4_ram8_mib": 6.492
+  },
+  "steps": 3200,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "total_tokens": 26214400,
+  "accounting": {
+    "n_global_kv_layers": 8,
+    "n_swa_kv_layers": 0,
+    "n_gated_attn_layers": 0,
+    "blocks_train_fwd_macs": 13369344.0,
+    "engram_fwd_macs": 0.0,
+    "lm_head_fwd_macs": 589824.0,
+    "total_train_fwd_no_head_macs": 13369344.0,
+    "total_train_fwd_macs": 13959168.0,
+    "lm_head_frac": 0.0423,
+    "train_macs_per_tok": 41877504.0,
+    "decode_macs_with_head_t256": 14745600.0,
+    "decode_macs_with_head_t4096": 38338560.0,
+    "engram_total_tables": 0,
+    "engram_total_rows": 0,
+    "engram_table_params": 0,
+    "engram_table_mib_fp32": 0.0,
+    "engram_table_mib_fp16": 0.0,
+    "engram_table_mib_int8": 0.0,
+    "engram_table_mib_int4": 0.0,
+    "folded_ag_bias_params": 0,
+    "folded_ag_bias_fp16_kib": 0.0,
+    "state_by_T": {
+      "256": {
+        "global_kv_fp16_bytes": 1048576,
+        "swa_kv_fp16_bytes": 0,
+        "engram_state_fp16_bytes": 0,
+        "total_state_fp16_bytes": 1048576,
+        "total_state_fp16_kib": 1024.0
+      },
+      "1024": {
+        "global_kv_fp16_bytes": 4194304,
+        "swa_kv_fp16_bytes": 0,
+        "engram_state_fp16_bytes": 0,
+        "total_state_fp16_bytes": 4194304,
+        "total_state_fp16_kib": 4096.0
+      },
+      "4096": {
+        "global_kv_fp16_bytes": 16777216,
+        "swa_kv_fp16_bytes": 0,
+        "engram_state_fp16_bytes": 0,
+        "total_state_fp16_bytes": 16777216,
+        "total_state_fp16_kib": 16384.0
+      }
+    }
+  },
+  "train_sec": 1009.1,
+  "train_tok_s": 25979.0,
+  "peak_vram_mib": 2224.7,
+  "verify_init": {
+    "seq_len": 64,
+    "splits_checked": 5,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 0.578,
+    "max_kv_decode_diff": 2.027e-06,
+    "max_cpu_offload_decode_diff": 0.0,
+    "max_weight_fold_diff": 0.0
+  },
+  "verify_trained": {
+    "seq_len": 256,
+    "splits_checked": 7,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 7.8039,
+    "max_kv_decode_diff": 1.526e-05,
+    "max_cpu_offload_decode_diff": 0.0,
+    "max_weight_fold_diff": 0.0
+  },
+  "val_ppl": 10.853,
+  "val_loss": 2.38441,
+  "proper_noun_nll": 2.28567,
+  "proper_noun_ppl": 9.832,
+  "diacritic_nll": 2.39806,
+  "digit_nll": 1.84935,
+  "ptq": {
+    "none": {
+      "val_tokens": 102400,
+      "val_loss": 2.38441,
+      "val_ppl": 10.853,
+      "proper_noun_nll": 2.28567,
+      "proper_noun_ppl": 9.832,
+      "proper_noun_tokens": 19740,
+      "diacritic_nll": 2.39806,
+      "diacritic_tokens": 6329,
+      "digit_nll": 1.84935,
+      "digit_tokens": 2607
+    },
+    "w4a8": {
+      "val_tokens": 102400,
+      "val_loss": 2.41402,
+      "val_ppl": 11.179,
+      "proper_noun_nll": 2.32137,
+      "proper_noun_ppl": 10.19,
+      "proper_noun_tokens": 19740,
+      "diacritic_nll": 2.42172,
+      "diacritic_tokens": 6329,
+      "digit_nll": 1.86494,
+      "digit_tokens": 2607
+    },
+    "rs1_cq4": {
+      "val_tokens": 102400,
+      "val_loss": 2.40652,
+      "val_ppl": 11.095,
+      "proper_noun_nll": 2.3212,
+      "proper_noun_ppl": 10.188,
+      "proper_noun_tokens": 19740,
+      "diacritic_nll": 2.42743,
+      "diacritic_tokens": 6329,
+      "digit_nll": 1.85341,
+      "digit_tokens": 2607
+    },
+    "e8_4bit": {
+      "val_tokens": 102400,
+      "val_loss": 2.40272,
+      "val_ppl": 11.053,
+      "proper_noun_nll": 2.30514,
+      "proper_noun_ppl": 10.026,
+      "proper_noun_tokens": 19740,
+      "diacritic_nll": 2.42158,
+      "diacritic_tokens": 6329,
+      "digit_nll": 1.84747,
+      "digit_tokens": 2607
+    }
+  },
+  "weight_fold_eval": {},
+  "engram_ablation": {},
+  "cpu_nbest_rescoring_latency": {
+    "8hyp_T32": {
+      "batch_hyps": 8,
+      "seq_len": 32,
+      "repeats": 15,
+      "median_ms_per_8hyp_batch": 12.09,
+      "min_ms": 11.96,
+      "p90_ms": 12.186,
+      "sample_mean_logp": -2.6498
+    },
+    "8hyp_T64": {
+      "batch_hyps": 8,
+      "seq_len": 64,
+      "repeats": 15,
+      "median_ms_per_8hyp_batch": 16.922,
+      "min_ms": 16.777,
+      "p90_ms": 17.107,
+      "sample_mean_logp": -2.4996
+    }
+  },
+  "compact_export": {},
+  "arch_diag": {},
+  "history": [
+    {
+      "step": 800,
+      "tokens": 6553600,
+      "train_loss": 3.3439,
+      "val_loss": 2.90914,
+      "val_ppl": 18.341,
+      "proper_noun_nll": 3.04466,
+      "sec": 242.5,
+      "tok_s": 27020.0
+    },
+    {
+      "step": 1600,
+      "tokens": 13107200,
+      "train_loss": 2.6244,
+      "val_loss": 2.68385,
+      "val_ppl": 14.641,
+      "proper_noun_nll": 2.72721,
+      "sec": 500.1,
+      "tok_s": 26208.0
+    },
+    {
+      "step": 2400,
+      "tokens": 19660800,
+      "train_loss": 2.4232,
+      "val_loss": 2.49403,
+      "val_ppl": 12.11,
+      "proper_noun_nll": 2.4562,
+      "sec": 754.6,
+      "tok_s": 26055.0
+    },
+    {
+      "step": 3200,
+      "tokens": 26214400,
+      "train_loss": 2.249,
+      "val_loss": 2.38441,
+      "val_ppl": 10.853,
+      "proper_noun_nll": 2.28567,
+      "sec": 1009.1,
+      "tok_s": 25979.0
+    }
+  ]
+}
