@@ -1,0 +1,133 @@
+{
+  "device": "mps",
+  "accounting": {
+    "5p_backbone_5a_g6": {
+      "active_params": 12819110,
+      "active_params_m": 12.8191,
+      "total_params": 29596326,
+      "total_params_m": 29.5963,
+      "engram_table_params": 16777216,
+      "engram_table_to_active_ratio": 1.309,
+      "total_train_fwd_macs": 13165824.0,
+      "total_train_fwd_no_head_macs": 10020096.0,
+      "kv_4k_fp16_kib": 4228.52,
+      "kv_8k_fp16_kib": 8324.52,
+      "backbone_w4_exact_mib": 6.345,
+      "total_w4_ram4_mib": 15.345,
+      "total_w4_ram8_mib": 23.345
+    },
+    "5p_ptbr_15m_100mtok": {
+      "active_params": 13419954,
+      "active_params_m": 13.42,
+      "total_params": 21808562,
+      "total_params_m": 21.8086,
+      "engram_table_params": 8388608,
+      "engram_table_to_active_ratio": 0.625,
+      "total_train_fwd_macs": 13901568.0,
+      "total_train_fwd_no_head_macs": 13311744.0,
+      "kv_4k_fp16_kib": 6308.52,
+      "kv_8k_fp16_kib": 12452.52,
+      "backbone_w4_exact_mib": 6.651,
+      "total_w4_ram4_mib": 11.151,
+      "total_w4_ram8_mib": 15.151
+    },
+    "5p_100m_dense": {
+      "active_params": 93606144,
+      "active_params_m": 93.6061,
+      "total_params": 93606144,
+      "total_params_m": 93.6061,
+      "engram_table_params": 0,
+      "engram_table_to_active_ratio": 0.0,
+      "total_train_fwd_macs": 95944704.0,
+      "total_train_fwd_no_head_macs": 89653248.0,
+      "kv_4k_fp16_kib": 24576.0,
+      "kv_8k_fp16_kib": 49152.0,
+      "backbone_w4_exact_mib": 46.059,
+      "total_w4_ram4_mib": 46.059,
+      "total_w4_ram8_mib": 46.059
+    },
+    "5p_100m_champ_g6": {
+      "active_params": 94177682,
+      "active_params_m": 94.1777,
+      "total_params": 161286546,
+      "total_params_m": 161.2865,
+      "engram_table_params": 67108864,
+      "engram_table_to_active_ratio": 0.713,
+      "total_train_fwd_macs": 95571456.0,
+      "total_train_fwd_no_head_macs": 89280000.0,
+      "kv_4k_fp16_kib": 8457.02,
+      "kv_8k_fp16_kib": 16649.02,
+      "backbone_w4_exact_mib": 46.471,
+      "total_w4_ram4_mib": 82.471,
+      "total_w4_ram8_mib": 114.471,
+      "mac_ratio_vs_dense": 0.99611,
+      "mac_no_head_ratio_vs_dense": 0.99584
+    }
+  },
+  "checks": {
+    "track_5p1_prose_fwem": {
+      "split_audit": {
+        "vocab_size": 8192,
+        "special_trigger_tokens": 0,
+        "n_train_entities": 1296,
+        "n_eval_entities": 400,
+        "entity_overlap": 0,
+        "entity_word_overlap": 0,
+        "query_template_overlap": 0,
+        "fact_template_overlap": 0,
+        "n_cities": 45,
+        "n_divisions": 22,
+        "n_affiliations": 16,
+        "answer_bpe_len_range": [
+          2,
+          5
+        ],
+        "verbatim_code_bpe_len": 6
+      },
+      "store_bytes": {
+        "store_neurons": 768,
+        "store_dim": 256,
+        "int8_bytes": 396288,
+        "int8_mib": 0.3779,
+        "verbatim_slots": 64,
+        "verbatim_bytes": 5120,
+        "verbatim_kib": 5.0
+      },
+      "adapter_params": 7902984,
+      "adapter_deployed_bytes": {
+        "adapter_w4_fp16_bytes": 4169112,
+        "adapter_w4_fp16_mib": 3.976
+      },
+      "lm_mem_off_diff": 0.0,
+      "enc_causality_leak": 0.0,
+      "gate0_bypass_diff": 0.0,
+      "wy_vs_seq_delta_diff": 4.47e-08,
+      "gate_fc1_in_features": 384,
+      "zero_shortcuts_verified": true
+    },
+    "track_5p2_export_roundtrip": {
+      "file_mib": 34.154,
+      "max_logit_diff": 0.00378
+    },
+    "track_5p3_100m_champ_g6": {
+      "max_prefix_leak_T256": 0.0,
+      "kv_decode_diff_T192_3wraps": 1.281e-05,
+      "weight_fold_f32_diff_T256": 1.854e-05,
+      "fused_engram_cpu_parity": {
+        "device": "cpu",
+        "shape": {
+          "B": 1,
+          "T": 64
+        },
+        "fused_engram_fp32_max_diff": 0.0,
+        "fused_full_fp32_max_diff": 2.772e-06,
+        "fused_engram_hostram_int8_max_diff": 0.0,
+        "fused_full_hostram_int8_max_diff": 2.742e-06,
+        "fused_engram_hostram_int4_max_diff": 0.0,
+        "fused_full_hostram_int4_max_diff": 2.503e-06,
+        "all_lt_1e5": true
+      },
+      "fused_engram_cpu_max_diff": 2.772e-06
+    }
+  }
+}

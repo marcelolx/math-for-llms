@@ -1,0 +1,184 @@
+{
+  "gate": "5P",
+  "title": "Phase 5 Gate 5P: Open-Domain Multi-Token Prose Forget-Sparse FWEM (Zero Schema Shortcuts), 100M-Tok PT-BR Rescorer v3 + Zero-Byte rel_fkl + Ensemble, and 100M Active champ_g6 4-Point Scaling Anchor",
+  "branch": "phase5-gate5p",
+  "hardware": "Apple MacBook Pro M4 Pro (MPS, 24 GB unified memory, $0.00 cloud spend)",
+  "hard_constraints": {
+    "cloud_spend_usd": 0.0,
+    "never_touch_delevo": true,
+    "hf_datasets_streaming_only": true,
+    "max_disk_during_run_mb": 500,
+    "max_disk_after_cleanup_mb": 50
+  },
+  "optimizer_recipe": {
+    "lm_backbone_2d": "Muon(lr=0.025, wd=0.05)",
+    "lm_embeddings_1d_gates_engram_projs": "AdamW(lr=0.003, betas=(0.9, 0.95), wd=0.05)",
+    "lm_engram_tables": "SparseAdam(lr=0.003, betas=(0.9, 0.95), wd=0.0)",
+    "fwem_prose_adapter": "AdamW(lr=0.0015, betas=(0.9, 0.95), wd=0.01)",
+    "rel_fkl_scales": "AdamW(lr=0.015, wd=0.0, top_k=64 forward KL, 200 steps x bs=8 x T=256 = 409.6k unique train tokens)",
+    "lr_schedule": "warmup + cosine decay to 0.1x"
+  },
+  "track_5p1": {
+    "description": "Close Gate 5A.4 independent audit blockers (HIGH-1 hit_m2, HIGH-2 REL_CODE/Q_CODE & v_res, H1 m_tok_res) on open-domain multi-token natural-language English prose",
+    "frozen_backbone": {
+      "arm": "5p_backbone_5a_g6",
+      "active_params": 12819110,
+      "total_params": 29596326,
+      "deployed_w4_ram4_mib": 15.345,
+      "seed": 42,
+      "steps": 1500,
+      "tokens": 12288000,
+      "lm_interference_requirement": "0.00e+00 max logit diff when memory_enabled=False"
+    },
+    "prose_benchmark": {
+      "tokenizer": "data/wikitext103_8k/tokenizer.json (vocab=8192, 0 special trigger tokens)",
+      "train_entities": 1296,
+      "eval_entities": 400,
+      "entity_overlap": 0,
+      "entity_word_overlap": 0,
+      "query_template_overlap": 0,
+      "fact_template_overlap": 0,
+      "answer_bpe_len_range": [2, 5],
+      "verbatim_code_bpe_len": 6,
+      "distractor_prose": "WikiText-103 train.bin (train) / val.bin (eval)",
+      "eval_episodes_per_regime": 64,
+      "id_chunks": 4,
+      "ood_chunks": 8,
+      "chunk_len": 128
+    },
+    "zero_shortcut_architecture": {
+      "read_gate_input": "pure h_t hidden state (in_features=384, NO hit_m2/hit_m1)",
+      "readout_path": "gated cross-attention in EpiReadout -> SwiGLU FFN -> RMSNorm -> frozen lm_head (NO m_tok_res, NO v_res)",
+      "verbatim_indexer": "purely neural span-start detector + 64-slot INT8 learned-key cosine store (5,120 B = 5.000 KiB exact, NO REL_CODE/Q_CODE, strictly gated by read_gate)",
+      "fwem_store_int8_bytes": 396288,
+      "fwem_store_int8_mib": 0.3779,
+      "adapter_params": 7902984,
+      "adapter_w4_fp16_mib": 3.976
+    },
+    "arms": ["vanilla_additive", "forget_sparse", "forget_sparse_verbatim"],
+    "seeds": [42, 43],
+    "steps": 700,
+    "batch_size": 8,
+    "eval_regimes": ["id4_on_i8", "id4_off", "id4_deranged_i8", "id4_gate0", "id4_no_xattn", "id4_w4_i8", "ood8_on_i8", "ood8_w4_i8"]
+  },
+  "track_5p2": {
+    "description": "Push bemtevi v2.0.1 blind 2,418-clip neural rescoring lower via 100M-token iso-size data scaling, Gate 3G zero-byte rel_fkl PTQ, and val-only tuned 2-model diverse ensemble + length/word normalization",
+    "arm": "5p_ptbr_15m_100mtok",
+    "active_params": 13419954,
+    "total_params": 21808562,
+    "deployed_w4_ram4_mib": 11.151,
+    "iso_size_reference": "5n_ptbr_champ_v2 (11.151 MiB W4+RAM4, 42.60M tok, blind pure-neural 9.86% FP32 / 9.88% W4-all)",
+    "corpus_mix_streaming": {
+      "wikimedia_wikipedia_20231101_pt_cc_by_sa_4": 0.6,
+      "huggingfacefw_fineweb2_por_latn_odc_by_1": 0.3,
+      "helsinki_nlp_europarl_en_pt_cc0": 0.1,
+      "stream_target_tokens": 102000000
+    },
+    "anti_leakage_guard": {
+      "source": "https://raw.githubusercontent.com/marcelolx/bemtevi/main/phase4/heldout_dedup_texts.json",
+      "heldout_texts": 793,
+      "policy": "Zero exact normalized sentence AND zero normalized word 7-gram overlap post-tokenization on both train and val"
+    },
+    "seed": 43,
+    "steps": 12208,
+    "batch_size": 32,
+    "grad_accum": 1,
+    "seq_len": 256,
+    "tokens_per_run": 100007936,
+    "rel_fkl_ptq": {
+      "unique_train_tokens": 409600,
+      "steps": 200,
+      "batch_size": 8,
+      "extra_deployed_bytes": 0
+    },
+    "nbest_bundle_sha256": "54e1ab540d55ab3d6b63811fcc5edb3e7072fa1b05f4e427c23e7e96d9fbfb7a",
+    "tune_splits_only": ["val_clean", "val_spk"],
+    "blind_test_splits": ["fleurs_test_clean", "fleurs_test_spk", "cv_test_clean", "cv_test_spk"],
+    "total_blind_clips": 2418,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "single_model_tuning_grid": {
+      "w_neural": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5],
+      "w_4gram": [0.0, 0.03, 0.06, 0.09, 0.12, 0.15],
+      "w_ilm": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3],
+      "len_bonus": [-0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15]
+    },
+    "ensemble_tuning_grid": {
+      "w_neural_tot": [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45],
+      "alpha_v3": [0.25, 0.4, 0.5, 0.6, 0.75, 1.0],
+      "w_4gram": [0.0, 0.05, 0.1],
+      "w_ilm": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25],
+      "tok_bonus": [-0.1, -0.05, 0.0, 0.05, 0.1],
+      "word_bonus": [-0.2, -0.1, 0.0, 0.1, 0.2]
+    },
+    "promote_export_path": "results/phase5_gate5p/ptbr_champ_v3_100m_fp16.pt",
+    "max_compact_export_mib": 35.0
+  },
+  "track_5p3": {
+    "description": "Complete 4-point Phase 5 scaling law anchor (~100M active champ_g6 vs dense) on WikiText-103 and fit exact power-law curve projecting 300M-500M",
+    "dataset": "data/wikitext103_8k (val.bin + disjoint test.bin)",
+    "seed": 42,
+    "steps": 1500,
+    "batch_size": 8,
+    "grad_accum": 4,
+    "seq_len": 256,
+    "tokens_per_run": 12288000,
+    "arms": {
+      "5p_100m_dense": {
+        "dim": 768,
+        "layers": 12,
+        "heads": 12,
+        "kv_heads": 2,
+        "mlp_hidden": 2560,
+        "active_params": 93606144,
+        "deployed_w4_mib": 46.059,
+        "kv_8k_fp16_kib": 49152.0
+      },
+      "5p_100m_champ_g6": {
+        "dim": 768,
+        "layers": 12,
+        "heads": 12,
+        "kv_heads": 2,
+        "mlp_hidden": 2560,
+        "global_layers": [2, 5, 8, 11],
+        "swa_window": 64,
+        "attn_gate_mode": "all",
+        "use_direct_ag": true,
+        "engram_layers": [1, 2],
+        "engram_num_rows": 262144,
+        "engram_table_dim": 32,
+        "active_params": 94177682,
+        "total_params": 161286546,
+        "engram_table_to_active_ratio": 0.713,
+        "mac_ratio_vs_dense": 0.99611,
+        "mac_no_head_ratio_vs_dense": 0.99584,
+        "deployed_w4_ram4_mib": 82.471,
+        "kv_8k_fp16_kib": 16649.02
+      }
+    },
+    "four_point_anchors_m": [12.8, 28.6, 58.8, 94.2],
+    "projection_targets_m": [150, 300, 500]
+  },
+  "hypotheses": [
+    {
+      "id": "H5P.1",
+      "track": "5P.1",
+      "desc": "With ZERO schema shortcuts (no hit_m2, no m_tok_res/v_res, no REL_CODE/Q_CODE) and 0.00e+00 LM interference on frozen 5a_champ_g6, Forget-Sparse FWEM beats Vanilla Additive FWEM on cross-chunk natural-prose overwrites (higher overwrite EM/F1, lower stale-fact rate) and maintains strong Mem-On minus Mem-Off and Mem-On minus Deranged gains under W4-all + INT8 FWEM on both ID4 and OOD8"
+    },
+    {
+      "id": "H5P.2",
+      "track": "5P.1",
+      "desc": "Adding the schema-free 5.000 KiB Learned-Key Verbatim Eviction Store (attention-only readout, strictly gated by pure h_t read gate) improves multi-token verbatim serial code EM on both ID4 and OOD8 while preserving exact 0.00e+00 Gate=0 bypass"
+    },
+    {
+      "id": "H5P.3",
+      "track": "5P.2",
+      "desc": "Scaling leak-free PT-BR training data 2.35x (42.6M -> 100.01M tokens, 0 held-out 7-grams) at the exact same 11.15 MiB W4+RAM4 budget (5p_ptbr_15m_100mtok) plus Gate 3G zero-byte rel_fkl PTQ and val-only tuned 2-model ensemble reduces blind 2,418-clip 4-split WER below 5n_ptbr_champ_v2 (9.88% W4-all / 9.86% FP32)"
+    },
+    {
+      "id": "H5P.4",
+      "track": "5P.3",
+      "desc": "At ~100M active scale (94.2M vs 93.6M, strictly sub-FLOP 0.99611x MACs), 5p_100m_champ_g6 beats 5p_100m_dense on val.bin & test.bin FP32, W4-all, and E8-4bit PPL with zero OOD unseen-2g/rare-2g regression, 2.95x smaller 8K KV, faster fused CPU B=1 & MPS B=16 @8K decode (with bit-packed HostRAM-INT4 < 1e-5 parity), and completes a smooth 4-point power-law scaling curve"
+    }
+  ]
+}
