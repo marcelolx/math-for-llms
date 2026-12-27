@@ -1,0 +1,67 @@
+{
+  "device": "mps",
+  "accounting": {
+    "5n_ptbr_champ_v2": {
+      "active_params": 13419954,
+      "active_params_m": 13.42,
+      "total_params": 21808562,
+      "total_params_m": 21.8086,
+      "engram_table_params": 8388608,
+      "engram_table_to_active_ratio": 0.625,
+      "total_train_fwd_macs": 13901568.0,
+      "total_train_fwd_no_head_macs": 13311744.0,
+      "kv_1k_fp16_kib": 1700.52,
+      "kv_4k_fp16_kib": 6308.52,
+      "kv_8k_fp16_kib": 12452.52,
+      "backbone_w4_exact_mib": 6.651,
+      "total_w4_ram4_mib": 11.151,
+      "total_w4_ram8_mib": 15.151
+    },
+    "5n_lc_dense": {
+      "active_params": 28321280,
+      "active_params_m": 28.3213,
+      "total_params": 28321280,
+      "total_params_m": 28.3213,
+      "engram_table_params": 0,
+      "engram_table_to_active_ratio": 0.0,
+      "total_train_fwd_macs": 32505856.0,
+      "total_train_fwd_no_head_macs": 28311552.0,
+      "kv_1k_fp16_kib": 4096.0,
+      "kv_4k_fp16_kib": 16384.0,
+      "kv_8k_fp16_kib": 32768.0,
+      "backbone_w4_exact_mib": 13.94,
+      "total_w4_ram4_mib": 13.94,
+      "total_w4_ram8_mib": 13.94
+    },
+    "5n_lc_champ_g6": {
+      "active_params": 28649026,
+      "active_params_m": 28.649,
+      "total_params": 62203458,
+      "total_params_m": 62.2035,
+      "engram_table_params": 33554432,
+      "engram_table_to_active_ratio": 1.171,
+      "total_train_fwd_macs": 30798848.0,
+      "total_train_fwd_no_head_macs": 26604544.0,
+      "kv_1k_fp16_kib": 1862.02,
+      "kv_4k_fp16_kib": 6470.02,
+      "kv_8k_fp16_kib": 12614.02,
+      "backbone_w4_exact_mib": 14.16,
+      "total_w4_ram4_mib": 32.16,
+      "total_w4_ram8_mib": 48.16,
+      "mac_ratio_vs_dense": 0.94749,
+      "mac_no_head_ratio_vs_dense": 0.93971
+    }
+  },
+  "checks": {
+    "lc_champ_g6_T1024_core": {
+      "max_prefix_leak_T1024": 0.0,
+      "max_prefix_leak_T2048_extrap": 0.0,
+      "kv_decode_diff_T384_3wraps": 6.08e-06,
+      "weight_fold_f32_diff_T1024": 8.881e-06
+    },
+    "ptbr_v2_compact_export_roundtrip": {
+      "file_mib": 34.155,
+      "max_logit_diff_fp16_int8_vs_fp32": 0.00378
+    }
+  }
+}
