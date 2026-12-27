@@ -1,0 +1,81 @@
+{
+  "device": "cpu",
+  "checks": {
+    "prereg_provenance": {
+      "prereg_sha256": "f0da09a51201f239e1f9674dc3221eafbd9f7d41bb06c72ac96f2fa50ddf9911",
+      "prereg_commit": "c4273dc4da6dda57fd978d4c2f1126d14befcb51",
+      "prereg_commit_ts": 1798376306,
+      "earliest_run_json_delta_sec": 518.5,
+      "n_run_jsons": 11,
+      "status": "PASS"
+    },
+    "rfc8259_json": {
+      "files_checked": 17,
+      "bare_nan_or_inf": 0,
+      "status": "PASS"
+    },
+    "accounting_and_uniform_splits": {
+      "track1_runs_checked": 9,
+      "exact_val_tokens": 282624,
+      "exact_test_tokens": 323584,
+      "max_accounting_err": 0.0,
+      "status": "PASS"
+    },
+    "ood_buckets_and_nlls": {
+      "max_nll_vs_json_diff": 4.961e-06,
+      "max_ood_delta_diff": 4.577e-06,
+      "all_unseen_2g_strictly_negative": true,
+      "status": "PASS"
+    },
+    "trained_58m_cpu_verification": {
+      "max_prefix_leak_T256": 0.0,
+      "kv_decode_diff_T256": 1.621e-05,
+      "kv_decode_diff_T512_8wraps": 2.766e-05,
+      "weight_fold_f32_diff_T256": 2.48e-05,
+      "multimodal_cpu_fresh_seed": {
+        "shape": {
+          "B": 2,
+          "P_continuous": 64,
+          "T_text_decode": 32,
+          "D": 640
+        },
+        "boundary_causality_leak": 0.0,
+        "mid_decode_causality_leak": 0.0,
+        "patch_engram_leak": 0.0,
+        "interleaved_conv1d_patch_bleed": 0.0,
+        "text_engram_active_max_diff": 5.3867,
+        "step_stream_max_diff_all": 1.717e-05,
+        "step_stream_max_diff_decode": 1.526e-05,
+        "chunk_prefill_max_diff": 0.0,
+        "chunk_decode_max_diff": 1.335e-05,
+        "interleaved_stream_max_diff": 1.526e-05
+      },
+      "status": "PASS"
+    },
+    "ptbr_anti_leakage_reaudit": {
+      "train_sentences_audited": 503917,
+      "train_exact_hits": 0,
+      "train_7gram_hits": 0,
+      "val_sentences_audited": 2000,
+      "val_exact_hits": 0,
+      "val_7gram_hits": 0,
+      "status": "PASS"
+    },
+    "exported_ptbr_rescorer_cpu": {
+      "file_mib": 29.907,
+      "sha256_match": true,
+      "direct_ag_folded": true,
+      "reloaded_cpu_val_ppl": 10.473,
+      "reloaded_cpu_w4a8_all_ppl": 10.697,
+      "reloaded_proper_noun_nll": 2.23338,
+      "reloaded_diacritic_nll": 2.35977,
+      "reloaded_digit_nll": 1.85542,
+      "causality_leak_T128": 0.0,
+      "kv_decode_diff_T128": 1.717e-05,
+      "cpu_8hyp_T32_ms": 15.163,
+      "cpu_8hyp_T64_ms": 21.155,
+      "status": "PASS"
+    }
+  },
+  "verdict": "PASS"
+}

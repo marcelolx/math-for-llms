@@ -1,0 +1,46 @@
+{
+  "dataset": "wikimedia/wikipedia (20231101.pt, streaming=True, CC-BY-SA-4.0)",
+  "tokenizer": "marcelolx/bemtevi/v2/tokenizer/ptbr_truecase_1536.model",
+  "tokenizer_sha256": "df5c3f8acf5241953643163db2542f849b66864053bbcc02641df831787c7532",
+  "vocab_size": 1536,
+  "special_ids": {
+    "pad": 0,
+    "unk": 1,
+    "bos": 2,
+    "eos": 3
+  },
+  "heldout_guard": {
+    "source_url": "https://raw.githubusercontent.com/marcelolx/bemtevi/main/phase4/heldout_dedup_texts.json",
+    "sha256": "4f6024a0e09488fcfabfe8d21170d640969d3db5578e28bc53587efc0d8f71ce",
+    "heldout_exact_count": 793,
+    "heldout_unique_7grams": 8669
+  },
+  "streaming_stats": {
+    "docs_seen": 6797,
+    "docs_dropped_exact": 0,
+    "docs_dropped_7gram": 17,
+    "docs_used_train": 6714,
+    "docs_used_val": 34,
+    "train_sentences_kept": 503917,
+    "train_tokens": 27004761,
+    "train_unk_frac": 0.000199,
+    "val_sentences": 2000,
+    "val_tokens": 104867,
+    "val_proper_noun_frac": 0.1893,
+    "val_diacritic_frac": 0.0623,
+    "val_digit_frac": 0.0249,
+    "stream_prep_sec": 33.0
+  },
+  "post_tokenization_leakage_audit": {
+    "train_heldout_exact_hits": 0,
+    "train_heldout_7gram_hits": 0,
+    "val_heldout_exact_hits": 0,
+    "val_heldout_7gram_hits": 0,
+    "status": "PASS_ZERO_LEAKAGE"
+  },
+  "tmp_files": {
+    "train_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5m/tmp_ptbr_data/ptbr_train.bin",
+    "val_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5m/tmp_ptbr_data/ptbr_val.bin",
+    "val_masks_npz": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5m/tmp_ptbr_data/ptbr_val_masks.npz"
+  }
+}
