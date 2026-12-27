@@ -1,0 +1,283 @@
+{
+  "gate": "5A",
+  "title": "Unified '20W Brain' Core v2: g6 x Triple-Stack, Gate 3G Compression Frontier, Catalyzed Finetuning (2612.34081), and Frozen-Backbone Forget-Sparse FWEM + Verbatim",
+  "branch": "phase5-gate5a",
+  "base_commit": "dc08698",
+  "hardware": "Windows 11 NVIDIA GeForce GTX 1650 (4 GB VRAM, pure FP32, mem_frac=0.78, peak VRAM < 3200 MiB, $0.00 cloud spend)",
+  "seeds": [42, 43, 44],
+  "immutable_eval": {
+    "val_split": "data/wikitext103_8k/val.bin",
+    "eval_batch_size": 16,
+    "seq_len": 256,
+    "val_tokens": 282624,
+    "val_bytes": 1143021,
+    "test_split": "data/wikitext103_8k/test.bin",
+    "test_tokens": 323584,
+    "test_bytes": 1284713
+  },
+  "subgate_5a1": {
+    "arms": ["5a_champ_g2", "5a_champ_g6", "5a_champ_g6_noag"],
+    "steps": 1500,
+    "batch_size": 16,
+    "grad_accum": 2,
+    "total_tokens": 12288000,
+    "lr": 0.003,
+    "lr_muon": 0.025,
+    "wd": 0.05,
+    "engram_lr": 0.003,
+    "engram_wd": 0.0,
+    "engram_optimizer": "SparseAdam(betas=(0.9, 0.95), eps=1e-8)",
+    "winner_selection_rule": "Lowest 3-seed mean W4-all (w4a8_all) val.bin PPL across {5a_champ_g2, 5a_champ_g6, 5a_champ_g6_noag}; tie-breaker FP32 val.bin PPL if within 0.02 PPL."
+  },
+  "subgate_5a2": {
+    "calibration_source": "train.bin",
+    "calibration_seqs": 1600,
+    "calibration_tokens": 409600,
+    "calibration_seed": 202650,
+    "overlap_check": "strict stride-1 32-gram check against BOTH val.bin AND test.bin (verified 0 hits)",
+    "engram_table_precision": "int4 (exact 9.000 MiB per-row INT4 + FP16 scale)",
+    "mckp_bit_choices": [2, 4, 8],
+    "mckp_budgets_mib": {
+      "tier_1350": {"backbone_mib": 4.5, "engram_int4_mib": 9.0, "total_mib": 13.5},
+      "tier_1250": {"backbone_mib": 3.5, "engram_int4_mib": 9.0, "total_mib": 12.5, "note": "Exact 2-bit backbone floor is 3.26-3.29 MiB, making 3.50 MiB backbone + 9.00 MiB Engram INT4 = 12.50 MiB the tight feasible ORT {2,4,8}-bit tier."}
+    },
+    "rel_fkl_steps": 200,
+    "rel_fkl_batch_size": 8,
+    "rel_fkl_lrs": {"4": 0.015, "3": 0.02, "2": 0.03, "mix_1350": 0.02, "mix_1250": 0.03},
+    "blockwise_gsq_steps_per_block": 120,
+    "blockwise_gsq_seqs": 128
+  },
+  "subgate_5a3": {
+    "domain_corpus": "Deterministic structured technical telemetry & numerical QA (8192 BPE vocab; disjoint train/val/test namespaces; 1.8M train / 131,072 val / 131,072 test tokens)",
+    "adapt_steps": 200,
+    "adapt_batch_size": 16,
+    "adapt_tokens": 819200,
+    "adapt_lr": 0.0005,
+    "adapt_engram_lr": 0.001,
+    "adapt_wd": 0.01,
+    "catalyzed_pre_steps": 100,
+    "catalyzed_pre_lr": 0.0005,
+    "catalyzed_pre_source": "Unused tail of train.bin [30M..40M] (strictly disjoint from val.bin/test.bin)",
+    "catbranch_rank": 16,
+    "catbranch_alpha": 16.0,
+    "catbranch_slow_lr": 0.0001,
+    "catbranch_branch_lr": 0.0015,
+    "merge_lambdas": [0.25, 0.5, 0.75, 1.0]
+  },
+  "subgate_5a4": {
+    "backbone_frozen": true,
+    "store_neurons": 768,
+    "store_dim": 256,
+    "store_banks": 32,
+    "topk_neurons": 24,
+    "store_int8_mib": 0.3779,
+    "verbatim_slots": 256,
+    "verbatim_kib": 5.0,
+    "steps": 600,
+    "batch_size": 24,
+    "lr": 0.0025,
+    "wd": 0.01,
+    "n_eval_episodes": 256,
+    "intra_chunk_stress_episodes": 64,
+    "review_3h_fixes": [
+      "H3: Exact unit-lower-triangular WY intra-chunk sparse delta recurrence",
+      "H2: Non-oracle Verbatim key extraction from q_prefix + strict gate_action conditioning",
+      "M3: True Pass-1 compute short-circuiting when gate_action == 0 + bulk host transfer",
+      "M4: Co-trained read gate with explicit local skip training"
+    ]
+  },
+  "alpha": 0.05,
+  "holm_method": "exact_float64_family_and_pooled_nan_to_1",
+  "hypotheses": [
+    {
+      "id": "H_A1",
+      "family": "A_ARCH",
+      "stage": "5a1",
+      "arm": "5a_champ_g6",
+      "base": "5a_champ_g2",
+      "metric": "val_ppl",
+      "direction": "lower",
+      "desc": "All-layer post-SDPA gating (g6) improves FP32 val PPL on top of Engram + direct_ag"
+    },
+    {
+      "id": "H_A2",
+      "family": "A_ARCH",
+      "stage": "5a1",
+      "arm": "5a_champ_g6",
+      "base": "5a_champ_g2",
+      "metric": "ptq:w4a8_all",
+      "direction": "lower",
+      "desc": "All-layer post-SDPA gating (g6) improves W4-all (W4 backbone + Engram INT4) val PPL"
+    },
+    {
+      "id": "H_A3",
+      "family": "A_ARCH",
+      "stage": "5a1",
+      "arm": "5a_champ_g6",
+      "base": "5a_champ_g6_noag",
+      "metric": "val_ppl",
+      "direction": "two_sided",
+      "desc": "Test whether R=1 direct_ag remains additive on FP32 val PPL alongside g6 + Engram"
+    },
+    {
+      "id": "H_A4",
+      "family": "A_ARCH",
+      "stage": "5a1",
+      "arm": "5a_champ_g6",
+      "base": "5a_champ_g6_noag",
+      "metric": "ptq:w4a8_all",
+      "direction": "two_sided",
+      "desc": "Test whether R=1 direct_ag helps or hurts W4-all val PPL alongside g6 + Engram"
+    },
+    {
+      "id": "H_A5",
+      "family": "A_ARCH",
+      "stage": "5a1",
+      "arm": "5a_champ_g6",
+      "base": "5a_champ_g2",
+      "metric": "test_ppl",
+      "direction": "lower",
+      "desc": "All-layer post-SDPA gating (g6) generalizes to disjoint 323,584-token test.bin"
+    },
+    {
+      "id": "H_B1",
+      "family": "B_COMP",
+      "stage": "5a2",
+      "arm": "rel_fkl_w4",
+      "base": "rtn_w4_all",
+      "metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Zero-byte multiplicative Row-Scale Forward-KL beats RTN W4-all on 5a_winner"
+    },
+    {
+      "id": "H_B2",
+      "family": "B_COMP",
+      "stage": "5a2",
+      "arm": "e8_4bit_rel_fkl",
+      "base": "rel_fkl_w4",
+      "metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Orthogonal calibrated E8-4bit + rel_fkl beats plain scalar rel_fkl_w4 at matched 409k tokens"
+    },
+    {
+      "id": "H_B3",
+      "family": "B_COMP",
+      "stage": "5a2",
+      "arm": "gsq2s_rel_fkl_w3",
+      "base": "rtn_w3_all",
+      "metric": "val_ppl",
+      "direction": "lower",
+      "desc": "2-Stage Blockwise GSQ + rel_fkl beats RTN W3-all on 5a_winner + Engram INT4"
+    },
+    {
+      "id": "H_B4",
+      "family": "B_COMP",
+      "stage": "5a2",
+      "arm": "e8_3bit_rel_fkl",
+      "base": "gsq2s_rel_fkl_w3",
+      "metric": "val_ppl",
+      "direction": "lower",
+      "desc": "Orthogonal calibrated E8-3bit + rel_fkl beats 2-stage scalar GSQ + rel_fkl at 3-bit"
+    },
+    {
+      "id": "H_B5",
+      "family": "B_COMP",
+      "stage": "5a2",
+      "arm": "gsq2s_rel_fkl_w2",
+      "base": "rtn_w2_all",
+      "metric": "val_ppl",
+      "direction": "lower",
+      "desc": "2-Stage Blockwise GSQ + rel_fkl rescues INT2 vs RTN W2-all on 5a_winner"
+    },
+    {
+      "id": "H_B6",
+      "family": "B_COMP",
+      "stage": "5a2",
+      "arm": "mckp_1350_rel_fkl",
+      "base": "rtn_w3_all",
+      "metric": "val_ppl",
+      "direction": "lower",
+      "desc": "ORT-native {2,4,8}-bit Exact DP MCKP + rel_fkl (<=13.50 MiB) beats larger uniform RTN W3-all"
+    },
+    {
+      "id": "H_C1",
+      "family": "C_ADAPT",
+      "stage": "5a3",
+      "arm": "5a3_freeze_slow",
+      "base": "5a3_direct_ft",
+      "metric": "val_forgetting_delta",
+      "direction": "lower",
+      "desc": "Freeze-Slow FT (Engram+norms/gates only) reduces general val.bin forgetting vs Direct Full FT"
+    },
+    {
+      "id": "H_C2",
+      "family": "C_ADAPT",
+      "stage": "5a3",
+      "arm": "5a3_catalyzed_2612_lam050",
+      "base": "5a3_wise_ft_lam050",
+      "metric": "domain_test_ppl",
+      "direction": "two_sided",
+      "desc": "Faithful arXiv:2612.34081 Catalyzed Finetuning vs matched WiSE-FT at lam=0.50 on held-out domain_test"
+    },
+    {
+      "id": "H_C3",
+      "family": "C_ADAPT",
+      "stage": "5a3",
+      "arm": "5a3_catalyzed_2612_lam050",
+      "base": "5a3_seq_ctrl_lam050",
+      "metric": "val_forgetting_delta",
+      "direction": "two_sided",
+      "desc": "Subtracting the catalyst (Catalyzed 2612.34081) vs keeping it (Sequential Control) at lam=0.50"
+    },
+    {
+      "id": "H_C4",
+      "family": "C_ADAPT",
+      "stage": "5a3",
+      "arm": "5a3_catbranch_merge_lam100",
+      "base": "5a3_direct_ft",
+      "metric": "val_forgetting_delta",
+      "direction": "lower",
+      "desc": "Algebraically merged CatBranch-Merge (W0 + dW + B_cat A_cat, 0 extra bytes) reduces general forgetting vs Direct FT"
+    },
+    {
+      "id": "H_D1",
+      "family": "D_BRAIN",
+      "stage": "5a4",
+      "arm": "id4_on",
+      "base": "id4_off",
+      "metric": "gist_all_acc",
+      "direction": "higher",
+      "desc": "Unified 20W Brain (frozen 5a_winner + Forget-Sparse FWEM) achieves strong Mem-On - Mem-Off ID4 recall"
+    },
+    {
+      "id": "H_D2",
+      "family": "D_BRAIN",
+      "stage": "5a4",
+      "arm": "id4_on",
+      "base": "id4_deranged",
+      "metric": "gist_all_acc",
+      "direction": "higher",
+      "desc": "Unified 20W Brain proves genuine entity->value binding (collapses under cyclic key derangement)"
+    },
+    {
+      "id": "H_D3",
+      "family": "D_BRAIN",
+      "stage": "5a4",
+      "arm": "ood8_w4_int8",
+      "base": "ood8_off",
+      "metric": "gist_all_acc",
+      "direction": "higher",
+      "desc": "Full quantized deployment (W4-all backbone+Engram + 0.38 MiB INT8 FWEM) sustains 2x OOD8 Gist recall"
+    },
+    {
+      "id": "H_D4",
+      "family": "D_BRAIN",
+      "stage": "5a4",
+      "arm": "ood8_w4_int8",
+      "base": "ood8_off",
+      "metric": "verbatim_em_acc",
+      "direction": "higher",
+      "desc": "Non-oracle gate-conditioned 5 KiB Verbatim store sustains 6-token EM under full W4-all + INT8 deployment at 2x OOD8"
+    }
+  ]
+}
