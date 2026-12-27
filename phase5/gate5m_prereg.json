@@ -1,0 +1,184 @@
+{
+  "gate": "5M",
+  "title": "Phase 5 Gate 5M: 3f_champion+g6 Scaling Law (12.8M -> 28.6M -> 58.8M), Multi-Stream (arXiv:2605.12460) Continuous-Patch Prefill-to-Decode, and Commercial-Safe Leak-Free PT-BR Neural Rescorer",
+  "branch": "phase5-gate5m",
+  "hardware": "Apple MacBook Pro M4 Pro (MPS, 24 GB unified memory, $0.00 cloud spend)",
+  "optimizer_recipe": {
+    "backbone_2d": "Muon(lr=0.025, wd=0.05)",
+    "embeddings_1d_gates_engram_projs": "AdamW(lr=0.003, betas=(0.9, 0.95), wd=0.05)",
+    "engram_tables": "SparseAdam(lr=0.003, betas=(0.9, 0.95), wd=0.0)",
+    "lr_schedule": "5% linear warmup + cosine decay to 0.1x"
+  },
+  "track_5m1": {
+    "dataset": "data/wikitext103_8k (val.bin=282624 tok / 1143021 B, disjoint test.bin=323584 tok, eval_batch_size=16)",
+    "steps": 1500,
+    "batch_size": 16,
+    "grad_accum": 2,
+    "seq_len": 256,
+    "tokens_per_run": 12288000,
+    "small_anchor": {
+      "arm": "5m_small_champ",
+      "seed": 42,
+      "active_params_m": 12.8104,
+      "gate3f_ref_val_ppl": 40.899,
+      "tolerance_ppl": 0.15
+    },
+    "medium_seeds": [42, 43],
+    "medium_arms": {
+      "5m_med_dense": {
+        "dim": 512,
+        "layers": 8,
+        "heads": 8,
+        "kv_heads": 2,
+        "mlp_hidden": 1536,
+        "active_params_m": 28.3203,
+        "deployed_w4_mib": 13.94
+      },
+      "5m_med_champ_g6": {
+        "dim": 512,
+        "layers": 8,
+        "heads": 8,
+        "kv_heads": 2,
+        "mlp_hidden": 1536,
+        "global_layers": [2, 5, 7],
+        "swa_window": 64,
+        "attn_gate_mode": "all",
+        "use_direct_ag": true,
+        "engram_layers": [1, 2],
+        "engram_num_rows": 131072,
+        "engram_table_dim": 32,
+        "active_params_m": 28.6531,
+        "total_params_m": 62.2075,
+        "engram_table_to_active_ratio": 1.171,
+        "mac_ratio_vs_dense": 0.99766,
+        "deployed_w4_ram4_mib": 32.159
+      }
+    },
+    "large_seeds": [42, 43],
+    "large_arms": {
+      "5m_lrg_dense": {
+        "dim": 640,
+        "layers": 12,
+        "heads": 10,
+        "kv_heads": 2,
+        "mlp_hidden": 1792,
+        "active_params_m": 58.3386,
+        "deployed_w4_mib": 28.707
+      },
+      "5m_lrg_champ_g6": {
+        "dim": 640,
+        "layers": 12,
+        "heads": 10,
+        "kv_heads": 2,
+        "mlp_hidden": 1792,
+        "global_layers": [2, 5, 8, 11],
+        "swa_window": 64,
+        "attn_gate_mode": "all",
+        "use_direct_ag": true,
+        "engram_layers": [1, 2],
+        "engram_num_rows": 131072,
+        "engram_table_dim": 32,
+        "active_params_m": 58.8104,
+        "total_params_m": 92.3649,
+        "engram_table_to_active_ratio": 0.571,
+        "mac_ratio_vs_dense": 0.99459,
+        "deployed_w4_ram4_mib": 47.04
+      }
+    },
+    "multimodal_verification": {
+      "paper": "Multi-Stream (arXiv:2605.12460)",
+      "target_model": "5m_lrg_champ_g6_s42",
+      "continuous_prefix_frames": 64,
+      "discrete_decode_tokens": 32,
+      "thresholds": {
+        "boundary_causality_leak": 0.0,
+        "patch_engram_leak": 0.0,
+        "interleaved_conv1d_patch_bleed": 0.0,
+        "streaming_parity_max_diff": 3e-05
+      }
+    },
+    "latency_benchmark": {
+      "targets": ["5m_lrg_dense_s42", "5m_lrg_champ_g6_s42_folded"],
+      "context_lens": [256, 1024, 4096, 8192],
+      "batch_sizes": [1, 16],
+      "repeats_median": 5
+    }
+  },
+  "track_5m2": {
+    "dataset": "wikimedia/wikipedia (20231101.pt, streaming=True, CC-BY-SA-4.0)",
+    "tokenizer": "marcelolx/bemtevi/v2/tokenizer/ptbr_truecase_1536.model (vocab=1536)",
+    "anti_leakage_guard": {
+      "source": "https://raw.githubusercontent.com/marcelolx/bemtevi/main/phase4/heldout_dedup_texts.json",
+      "heldout_texts": 793,
+      "policy": "Drop any document sharing any exact normalized sentence OR any normalized word 7-gram; verify 0 exact & 0 7-gram hits post-tokenization on both train and clean 2000-sentence heldout val split"
+    },
+    "seed": 42,
+    "steps": 3200,
+    "batch_size": 16,
+    "grad_accum": 2,
+    "seq_len": 256,
+    "tokens_per_run": 26214400,
+    "val_sentences": 2000,
+    "arms": {
+      "5m_ptbr_dense": {
+        "vocab_size": 1536,
+        "dim": 384,
+        "layers": 8,
+        "heads": 6,
+        "kv_heads": 2,
+        "mlp_hidden": 1024,
+        "active_params_m": 13.1804,
+        "deployed_w4_mib": 6.489
+      },
+      "5m_ptbr_champ_g6": {
+        "vocab_size": 1536,
+        "dim": 384,
+        "layers": 8,
+        "heads": 6,
+        "kv_heads": 2,
+        "mlp_hidden": 1024,
+        "global_layers": [2, 5, 7],
+        "swa_window": 64,
+        "attn_gate_mode": "all",
+        "use_direct_ag": true,
+        "engram_layers": [1, 2],
+        "engram_num_rows_per_table": 16384,
+        "engram_total_rows": 131072,
+        "engram_table_dim": 32,
+        "active_params_m": 13.4197,
+        "total_params_m": 17.614,
+        "engram_table_to_active_ratio": 0.313,
+        "mac_ratio_vs_dense": 0.99587,
+        "deployed_w4_ram4_mib": 8.902
+      }
+    },
+    "export_artifact": "results/phase5_gate5m/ptbr_champ_g6_fp16.pt (<= 32 MiB gitignored, weight-folded FP16 backbone + per-row INT8 Engram)"
+  },
+  "hypotheses": [
+    {
+      "id": "H5M.1",
+      "track": "5M.1",
+      "desc": "Small 12.8M anchor on M4 Pro MPS reproduces Gate 3F 40.899 val_ppl within +/- 0.15 PPL"
+    },
+    {
+      "id": "H5M.2",
+      "track": "5M.1",
+      "desc": "Medium 28.6M 5m_med_champ_g6 beats sub-FLOP 5m_med_dense on val.bin, disjoint test.bin, W4-all, and E8-4bit across 2/2 seeds with net-negative unseen-2g/rare-2g OOD delta"
+    },
+    {
+      "id": "H5M.3",
+      "track": "5M.1",
+      "desc": "Large 58.8M 5m_lrg_champ_g6 holds or widens sub-FLOP advantage over 5m_lrg_dense on val.bin, test.bin, W4-all, wfW4, and E8-4bit across 2/2 seeds with 2.91x smaller 4K KV & 2.95x smaller 8K KV"
+    },
+    {
+      "id": "H5M.4",
+      "track": "5M.1",
+      "desc": "Trained 5m_lrg_champ_g6 passes Multi-Stream (arXiv:2605.12460) continuous-patch prefill (P=64) -> discrete decode (T=32) with 0.00e+00 causality leak, 0.00e+00 Engram/Conv1d patch contamination, and < 3e-5 streaming parity"
+    },
+    {
+      "id": "H5M.5",
+      "track": "5M.2",
+      "desc": "Leak-free PT-BR 5m_ptbr_champ_g6 (~8.90 MiB W4+R4, sub-FLOP) beats 5m_ptbr_dense on clean 2,000-sentence PT-BR Wikipedia val_ppl (FP32 & W4-all) AND proper-noun/entity token NLL with 0 heldout 7-gram overlap and compact <= 32 MiB export"
+    }
+  ]
+}
