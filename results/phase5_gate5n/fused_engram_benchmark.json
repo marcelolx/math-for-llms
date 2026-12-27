@@ -1,0 +1,1267 @@
+{
+  "model_label": "trained_5n_lc_champ_g6_s42_fp16",
+  "parity_cpu_28m": {
+    "device": "cpu",
+    "shape": {
+      "B": 2,
+      "T": 160
+    },
+    "fused_engram_fp32_max_diff": 0.0,
+    "fused_full_fp32_max_diff": 0.0,
+    "fused_engram_hostram_int8_max_diff": 0.0,
+    "fused_full_hostram_int8_max_diff": 0.0,
+    "fused_engram_hostram_int4_max_diff": 0.0,
+    "fused_full_hostram_int4_max_diff": 0.0,
+    "all_lt_1e5": true
+  },
+  "parity_mps_28m": {
+    "device": "mps",
+    "shape": {
+      "B": 2,
+      "T": 160
+    },
+    "fused_engram_fp32_max_diff": 4.768e-06,
+    "fused_full_fp32_max_diff": 4.768e-06,
+    "fused_engram_hostram_int8_max_diff": 4.768e-06,
+    "fused_full_hostram_int8_max_diff": 4.768e-06,
+    "fused_engram_hostram_int4_max_diff": 4.768e-06,
+    "fused_full_hostram_int4_max_diff": 4.768e-06,
+    "all_lt_1e5": true
+  },
+  "parity_cpu_ptbr_13m": {
+    "device": "cpu",
+    "shape": {
+      "B": 2,
+      "T": 96
+    },
+    "fused_engram_fp32_max_diff": 0.0,
+    "fused_full_fp32_max_diff": 1.24e-05,
+    "fused_engram_hostram_int8_max_diff": 0.0,
+    "fused_full_hostram_int8_max_diff": 1.24e-05,
+    "fused_engram_hostram_int4_max_diff": 0.0,
+    "fused_full_hostram_int4_max_diff": 1.24e-05,
+    "all_lt_1e5": true
+  },
+  "benchmarks": {
+    "mps": {
+      "B1_T256": {
+        "dense": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 1.588,
+          "ms_per_tok_eff": 1.5884,
+          "tok_per_s": 629.6
+        },
+        "eager_fp32": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.21,
+          "ms_per_tok_eff": 2.2095,
+          "tok_per_s": 452.6
+        },
+        "eager_hostram_int8": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 2.232,
+          "ms_per_tok_eff": 2.2316,
+          "tok_per_s": 448.1
+        },
+        "fused_engram_fp32": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 1.802,
+          "tok_per_s": 555.1
+        },
+        "fused_full_fp32": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 1.675,
+          "tok_per_s": 597.1
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 1.786,
+          "tok_per_s": 559.8
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 1.782,
+          "tok_per_s": 561.0
+        },
+        "speedup_fused_eng_vs_eager": 1.226,
+        "speedup_fused_full_vs_eager": 1.319,
+        "speedup_fused_full_vs_dense": 0.948,
+        "speedup_fused_i8_vs_eager_i8": 1.25
+      },
+      "B1_T1024": {
+        "dense": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 1.56,
+          "ms_per_tok_eff": 1.5601,
+          "tok_per_s": 641.0
+        },
+        "eager_fp32": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.254,
+          "ms_per_tok_eff": 2.2541,
+          "tok_per_s": 443.6
+        },
+        "eager_hostram_int8": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 2.238,
+          "ms_per_tok_eff": 2.2382,
+          "tok_per_s": 446.8
+        },
+        "fused_engram_fp32": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 1.807,
+          "tok_per_s": 553.4
+        },
+        "fused_full_fp32": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 1.657,
+          "tok_per_s": 603.4
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 1.846,
+          "tok_per_s": 541.7
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 1.793,
+          "tok_per_s": 557.7
+        },
+        "speedup_fused_eng_vs_eager": 1.247,
+        "speedup_fused_full_vs_eager": 1.36,
+        "speedup_fused_full_vs_dense": 0.941,
+        "speedup_fused_i8_vs_eager_i8": 1.212
+      },
+      "B1_T4096": {
+        "dense": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 1.569,
+          "ms_per_tok_eff": 1.5692,
+          "tok_per_s": 637.3
+        },
+        "eager_fp32": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.214,
+          "ms_per_tok_eff": 2.2135,
+          "tok_per_s": 451.8
+        },
+        "eager_hostram_int8": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 2.239,
+          "ms_per_tok_eff": 2.2387,
+          "tok_per_s": 446.7
+        },
+        "fused_engram_fp32": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 1.802,
+          "tok_per_s": 555.0
+        },
+        "fused_full_fp32": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 1.66,
+          "tok_per_s": 602.6
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 1.789,
+          "tok_per_s": 559.0
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 1.835,
+          "tok_per_s": 544.9
+        },
+        "speedup_fused_eng_vs_eager": 1.229,
+        "speedup_fused_full_vs_eager": 1.334,
+        "speedup_fused_full_vs_dense": 0.945,
+        "speedup_fused_i8_vs_eager_i8": 1.252
+      },
+      "B1_T8192": {
+        "dense": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 1.601,
+          "ms_per_tok_eff": 1.6007,
+          "tok_per_s": 624.7
+        },
+        "eager_fp32": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.181,
+          "ms_per_tok_eff": 2.1815,
+          "tok_per_s": 458.4
+        },
+        "eager_hostram_int8": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 2.196,
+          "ms_per_tok_eff": 2.1956,
+          "tok_per_s": 455.5
+        },
+        "fused_engram_fp32": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 1.815,
+          "tok_per_s": 551.1
+        },
+        "fused_full_fp32": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 1.664,
+          "tok_per_s": 600.9
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 1.795,
+          "tok_per_s": 557.2
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 12,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 1.78,
+          "tok_per_s": 561.8
+        },
+        "speedup_fused_eng_vs_eager": 1.202,
+        "speedup_fused_full_vs_eager": 1.311,
+        "speedup_fused_full_vs_dense": 0.962,
+        "speedup_fused_i8_vs_eager_i8": 1.223
+      },
+      "B16_T256": {
+        "dense": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 1.938,
+          "ms_per_tok_eff": 0.1211,
+          "tok_per_s": 8256.1
+        },
+        "eager_fp32": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 3.231,
+          "ms_per_tok_eff": 0.2019,
+          "tok_per_s": 4952.3
+        },
+        "eager_hostram_int8": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 3.41,
+          "ms_per_tok_eff": 0.2131,
+          "tok_per_s": 4692.4
+        },
+        "fused_engram_fp32": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 2.948,
+          "tok_per_s": 5427.6
+        },
+        "fused_full_fp32": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 2.253,
+          "tok_per_s": 7102.2
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.448,
+          "tok_per_s": 6535.4
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.417,
+          "tok_per_s": 6618.4
+        },
+        "speedup_fused_eng_vs_eager": 1.096,
+        "speedup_fused_full_vs_eager": 1.434,
+        "speedup_fused_full_vs_dense": 0.86,
+        "speedup_fused_i8_vs_eager_i8": 1.393
+      },
+      "B16_T1024": {
+        "dense": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.693,
+          "ms_per_tok_eff": 0.1683,
+          "tok_per_s": 5941.6
+        },
+        "eager_fp32": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 3.379,
+          "ms_per_tok_eff": 0.2112,
+          "tok_per_s": 4735.6
+        },
+        "eager_hostram_int8": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 3.307,
+          "ms_per_tok_eff": 0.2067,
+          "tok_per_s": 4838.9
+        },
+        "fused_engram_fp32": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 2.947,
+          "tok_per_s": 5428.5
+        },
+        "fused_full_fp32": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 2.246,
+          "tok_per_s": 7124.6
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.524,
+          "tok_per_s": 6338.9
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.46,
+          "tok_per_s": 6502.8
+        },
+        "speedup_fused_eng_vs_eager": 1.147,
+        "speedup_fused_full_vs_eager": 1.504,
+        "speedup_fused_full_vs_dense": 1.199,
+        "speedup_fused_i8_vs_eager_i8": 1.31
+      },
+      "B16_T4096": {
+        "dense": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 4.269,
+          "ms_per_tok_eff": 0.2668,
+          "tok_per_s": 3747.8
+        },
+        "eager_fp32": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 3.33,
+          "ms_per_tok_eff": 0.2081,
+          "tok_per_s": 4804.6
+        },
+        "eager_hostram_int8": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 3.609,
+          "ms_per_tok_eff": 0.2256,
+          "tok_per_s": 4433.6
+        },
+        "fused_engram_fp32": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 3.041,
+          "tok_per_s": 5260.6
+        },
+        "fused_full_fp32": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 2.841,
+          "tok_per_s": 5631.1
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 3.065,
+          "tok_per_s": 5219.8
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 3.074,
+          "tok_per_s": 5204.9
+        },
+        "speedup_fused_eng_vs_eager": 1.095,
+        "speedup_fused_full_vs_eager": 1.172,
+        "speedup_fused_full_vs_dense": 1.503,
+        "speedup_fused_i8_vs_eager_i8": 1.177
+      },
+      "B16_T8192": {
+        "dense": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 6.655,
+          "ms_per_tok_eff": 0.416,
+          "tok_per_s": 2404.1
+        },
+        "eager_fp32": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 4.215,
+          "ms_per_tok_eff": 0.2635,
+          "tok_per_s": 3795.7
+        },
+        "eager_hostram_int8": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 4.556,
+          "ms_per_tok_eff": 0.2848,
+          "tok_per_s": 3511.6
+        },
+        "fused_engram_fp32": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 3.959,
+          "tok_per_s": 4041.3
+        },
+        "fused_full_fp32": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 3.762,
+          "tok_per_s": 4252.8
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 4.028,
+          "tok_per_s": 3972.0
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 6,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 4.011,
+          "tok_per_s": 3988.7
+        },
+        "speedup_fused_eng_vs_eager": 1.065,
+        "speedup_fused_full_vs_eager": 1.12,
+        "speedup_fused_full_vs_dense": 1.769,
+        "speedup_fused_i8_vs_eager_i8": 1.131
+      }
+    },
+    "cpu": {
+      "B1_T256": {
+        "dense": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.088,
+          "ms_per_tok_eff": 2.0883,
+          "tok_per_s": 478.9
+        },
+        "eager_fp32": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.46,
+          "ms_per_tok_eff": 2.4595,
+          "tok_per_s": 406.6
+        },
+        "eager_hostram_int8": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 2.48,
+          "ms_per_tok_eff": 2.4798,
+          "tok_per_s": 403.3
+        },
+        "fused_engram_fp32": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 2.286,
+          "tok_per_s": 437.5
+        },
+        "fused_full_fp32": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 2.202,
+          "tok_per_s": 454.1
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.242,
+          "tok_per_s": 446.1
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 256,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.194,
+          "tok_per_s": 455.8
+        },
+        "speedup_fused_eng_vs_eager": 1.076,
+        "speedup_fused_full_vs_eager": 1.117,
+        "speedup_fused_full_vs_dense": 0.948,
+        "speedup_fused_i8_vs_eager_i8": 1.106
+      },
+      "B1_T1024": {
+        "dense": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.353,
+          "ms_per_tok_eff": 2.3532,
+          "tok_per_s": 424.9
+        },
+        "eager_fp32": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.564,
+          "ms_per_tok_eff": 2.5643,
+          "tok_per_s": 390.0
+        },
+        "eager_hostram_int8": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 2.577,
+          "ms_per_tok_eff": 2.5769,
+          "tok_per_s": 388.1
+        },
+        "fused_engram_fp32": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 2.501,
+          "tok_per_s": 399.8
+        },
+        "fused_full_fp32": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 2.305,
+          "tok_per_s": 433.9
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.377,
+          "tok_per_s": 420.7
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 1024,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.366,
+          "tok_per_s": 422.7
+        },
+        "speedup_fused_eng_vs_eager": 1.025,
+        "speedup_fused_full_vs_eager": 1.112,
+        "speedup_fused_full_vs_dense": 1.021,
+        "speedup_fused_i8_vs_eager_i8": 1.084
+      },
+      "B1_T4096": {
+        "dense": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.742,
+          "ms_per_tok_eff": 2.7425,
+          "tok_per_s": 364.6
+        },
+        "eager_fp32": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.833,
+          "ms_per_tok_eff": 2.8325,
+          "tok_per_s": 353.0
+        },
+        "eager_hostram_int8": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 2.779,
+          "ms_per_tok_eff": 2.7792,
+          "tok_per_s": 359.8
+        },
+        "fused_engram_fp32": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 2.585,
+          "tok_per_s": 386.8
+        },
+        "fused_full_fp32": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 2.481,
+          "tok_per_s": 403.0
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.352,
+          "tok_per_s": 425.1
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 4096,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.336,
+          "tok_per_s": 428.1
+        },
+        "speedup_fused_eng_vs_eager": 1.096,
+        "speedup_fused_full_vs_eager": 1.142,
+        "speedup_fused_full_vs_dense": 1.105,
+        "speedup_fused_i8_vs_eager_i8": 1.182
+      },
+      "B1_T8192": {
+        "dense": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 3.137,
+          "ms_per_tok_eff": 3.1366,
+          "tok_per_s": 318.8
+        },
+        "eager_fp32": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "none",
+          "ms_per_step": 2.94,
+          "ms_per_tok_eff": 2.9401,
+          "tok_per_s": 340.1
+        },
+        "eager_hostram_int8": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "hostram_mode": "int8",
+          "ms_per_step": 2.995,
+          "ms_per_tok_eff": 2.9949,
+          "tok_per_s": 333.9
+        },
+        "fused_engram_fp32": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 2.769,
+          "tok_per_s": 361.2
+        },
+        "fused_full_fp32": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 2.65,
+          "tok_per_s": 377.4
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.652,
+          "tok_per_s": 377.1
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 8192,
+          "batch_size": 1,
+          "decode_steps": 8,
+          "repeats": 5,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 2.621,
+          "tok_per_s": 381.6
+        },
+        "speedup_fused_eng_vs_eager": 1.062,
+        "speedup_fused_full_vs_eager": 1.109,
+        "speedup_fused_full_vs_dense": 1.184,
+        "speedup_fused_i8_vs_eager_i8": 1.129
+      },
+      "B16_T256": {
+        "dense": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "none",
+          "ms_per_step": 5.187,
+          "ms_per_tok_eff": 0.3242,
+          "tok_per_s": 3084.3
+        },
+        "eager_fp32": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "none",
+          "ms_per_step": 5.708,
+          "ms_per_tok_eff": 0.3568,
+          "tok_per_s": 2802.9
+        },
+        "eager_hostram_int8": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "int8",
+          "ms_per_step": 5.716,
+          "ms_per_tok_eff": 0.3573,
+          "tok_per_s": 2799.1
+        },
+        "fused_engram_fp32": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 5.125,
+          "tok_per_s": 3121.7
+        },
+        "fused_full_fp32": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 5.337,
+          "tok_per_s": 2997.7
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 5.256,
+          "tok_per_s": 3044.2
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 256,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 5.246,
+          "tok_per_s": 3049.7
+        },
+        "speedup_fused_eng_vs_eager": 1.114,
+        "speedup_fused_full_vs_eager": 1.07,
+        "speedup_fused_full_vs_dense": 0.972,
+        "speedup_fused_i8_vs_eager_i8": 1.088
+      },
+      "B16_T1024": {
+        "dense": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "none",
+          "ms_per_step": 6.211,
+          "ms_per_tok_eff": 0.3882,
+          "tok_per_s": 2576.2
+        },
+        "eager_fp32": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "none",
+          "ms_per_step": 6.224,
+          "ms_per_tok_eff": 0.389,
+          "tok_per_s": 2570.8
+        },
+        "eager_hostram_int8": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "int8",
+          "ms_per_step": 6.403,
+          "ms_per_tok_eff": 0.4002,
+          "tok_per_s": 2498.8
+        },
+        "fused_engram_fp32": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 6.036,
+          "tok_per_s": 2650.9
+        },
+        "fused_full_fp32": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 5.973,
+          "tok_per_s": 2678.9
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 5.825,
+          "tok_per_s": 2746.9
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 1024,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 5.831,
+          "tok_per_s": 2743.7
+        },
+        "speedup_fused_eng_vs_eager": 1.031,
+        "speedup_fused_full_vs_eager": 1.042,
+        "speedup_fused_full_vs_dense": 1.04,
+        "speedup_fused_i8_vs_eager_i8": 1.099
+      },
+      "B16_T4096": {
+        "dense": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "none",
+          "ms_per_step": 10.233,
+          "ms_per_tok_eff": 0.6395,
+          "tok_per_s": 1563.6
+        },
+        "eager_fp32": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "none",
+          "ms_per_step": 7.869,
+          "ms_per_tok_eff": 0.4918,
+          "tok_per_s": 2033.3
+        },
+        "eager_hostram_int8": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "int8",
+          "ms_per_step": 7.484,
+          "ms_per_tok_eff": 0.4677,
+          "tok_per_s": 2137.9
+        },
+        "fused_engram_fp32": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 7.45,
+          "tok_per_s": 2147.6
+        },
+        "fused_full_fp32": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 8.083,
+          "tok_per_s": 1979.4
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 7.892,
+          "tok_per_s": 2027.5
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 4096,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 7.832,
+          "tok_per_s": 2042.8
+        },
+        "speedup_fused_eng_vs_eager": 1.056,
+        "speedup_fused_full_vs_eager": 0.974,
+        "speedup_fused_full_vs_dense": 1.266,
+        "speedup_fused_i8_vs_eager_i8": 0.948
+      },
+      "B16_T8192": {
+        "dense": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "none",
+          "ms_per_step": 20.157,
+          "ms_per_tok_eff": 1.2598,
+          "tok_per_s": 793.8
+        },
+        "eager_fp32": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "none",
+          "ms_per_step": 11.614,
+          "ms_per_tok_eff": 0.7259,
+          "tok_per_s": 1377.6
+        },
+        "eager_hostram_int8": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "hostram_mode": "int8",
+          "ms_per_step": 11.571,
+          "ms_per_tok_eff": 0.7232,
+          "tok_per_s": 1382.7
+        },
+        "fused_engram_fp32": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": false,
+          "ms_per_step": 11.053,
+          "tok_per_s": 1447.6
+        },
+        "fused_full_fp32": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "on_device_fp32",
+          "fuse_blocks": true,
+          "ms_per_step": 11.42,
+          "tok_per_s": 1401.1
+        },
+        "fused_full_hostram_int8": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "hostram_int8_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 11.905,
+          "tok_per_s": 1344.0
+        },
+        "fused_full_hostram_int4": {
+          "context_len": 8192,
+          "batch_size": 16,
+          "decode_steps": 4,
+          "repeats": 3,
+          "storage_mode": "hostram_int4_packed",
+          "fuse_blocks": true,
+          "ms_per_step": 11.715,
+          "tok_per_s": 1365.8
+        },
+        "speedup_fused_eng_vs_eager": 1.051,
+        "speedup_fused_full_vs_eager": 1.017,
+        "speedup_fused_full_vs_dense": 1.765,
+        "speedup_fused_i8_vs_eager_i8": 0.972
+      }
+    }
+  }
+}

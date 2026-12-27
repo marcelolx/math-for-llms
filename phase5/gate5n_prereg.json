@@ -1,0 +1,190 @@
+{
+  "gate": "5N",
+  "title": "Phase 5 Gate 5N: Blind 2,418-Clip bemtevi v2.0.1 Neural Rescoring (5m_ptbr_champ_g6 & 5n_ptbr_champ_v2), Long-Context T=1024->8192 champ_g6 + Zero-Shortcut Passkey/NIAH Extrapolation, and Fused Engram Decode Kernel",
+  "branch": "phase5-gate5n",
+  "hardware": "Apple MacBook Pro M4 Pro (MPS, 24 GB unified memory, $0.00 cloud spend)",
+  "optimizer_recipe": {
+    "backbone_2d": "Muon(lr=0.025, wd=0.05)",
+    "embeddings_1d_gates_engram_projs": "AdamW(lr=0.003, betas=(0.9, 0.95), wd=0.05)",
+    "engram_tables": "SparseAdam(lr=0.003, betas=(0.9, 0.95), wd=0.0)",
+    "lr_schedule": "5% linear warmup + cosine decay to 0.1x"
+  },
+  "track_5n1": {
+    "nbest_bundle": {
+      "source_url": "https://raw.githubusercontent.com/marcelolx/bemtevi/phase5-bemtevi-v3/phase5/nbest_k8_bundle.json.gz",
+      "sha256": "54e1ab540d55ab3d6b63811fcc5edb3e7072fa1b05f4e427c23e7e96d9fbfb7a",
+      "val_splits": ["val_clean", "val_spk"],
+      "blind_test_splits": ["fleurs_test_clean", "fleurs_test_spk", "cv_test_clean", "cv_test_spk"],
+      "total_blind_clips": 2418,
+      "baselines": {
+        "mckp75_beam4_lm_4mean": 10.63,
+        "mckp75_beam4_lm_splits": {
+          "fleurs_test_clean": 8.83,
+          "fleurs_test_spk": 9.95,
+          "cv_test_clean": 10.15,
+          "cv_test_spk": 13.59
+        },
+        "mckp75_beam8_lm_4mean": 10.51,
+        "mckp75_beam8_lm_splits": {
+          "fleurs_test_clean": 8.79,
+          "fleurs_test_spk": 9.88,
+          "cv_test_clean": 9.84,
+          "cv_test_spk": 13.53
+        }
+      }
+    },
+    "anti_peeking_tuning_protocol": {
+      "score_formula": "ac + w_neural * neural_logp + w_4gram * lm4g - w_ilm * ilm + len_bonus * n_toks",
+      "tune_splits_only": ["val_clean", "val_spk"],
+      "primary_objective": "min 0.5 * (val_clean_norm_wer + val_spk_norm_wer)",
+      "tie_breaker": "min 0.5 * (val_clean_tc_wer + val_spk_tc_wer), then min |len_bonus|, then min w_4gram",
+      "grid": {
+        "w_neural": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5],
+        "w_4gram": [0.0, 0.03, 0.06, 0.09, 0.12, 0.15],
+        "w_ilm": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3],
+        "len_bonus": [-0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15]
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026,
+      "evaluate_both_hybrid_and_pure_neural_w4gram_0": true
+    },
+    "existing_rescorer_5m": {
+      "artifact_path": "results/phase5_gate5m/ptbr_champ_g6_fp16.pt",
+      "sha256": "8bd0e1d4032367075e4c7afa84a61aff635ff5ab08f81078bf4ab85ec887feaa",
+      "active_params": 13419954,
+      "deployed_w4_ram4_mib": 8.901,
+      "eval_modes": ["fp32", "w4a8_all"]
+    },
+    "scaled_rescorer_5n_v2": {
+      "arm": "5n_ptbr_champ_v2",
+      "vocab_size": 1536,
+      "dim": 384,
+      "layers": 8,
+      "heads": 6,
+      "kv_heads": 2,
+      "mlp_hidden": 1024,
+      "global_layers": [2, 5, 7],
+      "swa_window": 64,
+      "attn_gate_mode": "all",
+      "use_direct_ag": true,
+      "engram_layers": [1, 2],
+      "engram_num_rows_per_table": 32768,
+      "engram_total_rows": 262144,
+      "engram_table_dim": 32,
+      "active_params": 13419954,
+      "total_params": 21808562,
+      "engram_table_to_active_ratio": 0.625,
+      "deployed_w4_ram4_mib": 11.151,
+      "max_compact_export_mib": 45.0,
+      "corpus_mix_streaming": {
+        "wikimedia_wikipedia_20231101_pt_cc_by_sa_4": 0.5,
+        "huggingfacefw_fineweb2_por_latn_odc_by_1": 0.4,
+        "helsinki_nlp_europarl_en_pt_cc0": 0.1
+      },
+      "anti_leakage_guard": {
+        "source": "https://raw.githubusercontent.com/marcelolx/bemtevi/main/phase4/heldout_dedup_texts.json",
+        "heldout_texts": 793,
+        "policy": "Zero exact normalized sentence AND zero normalized word 7-gram overlap post-tokenization on both train and clean heldout val split"
+      },
+      "seed": 42,
+      "steps": 5200,
+      "batch_size": 32,
+      "grad_accum": 1,
+      "seq_len": 256,
+      "tokens_per_run": 42598400,
+      "eval_modes": ["fp32", "w4a8_all"],
+      "promote_if_beats_5m_blind_4mean": "results/phase5_gate5n/ptbr_champ_v2_fp16.pt"
+    }
+  },
+  "track_5n2": {
+    "long_context_training": {
+      "dataset": "data/wikitext103_8k (val.bin + disjoint test.bin)",
+      "seeds": [42, 43],
+      "steps": 1500,
+      "batch_size": 4,
+      "grad_accum": 2,
+      "seq_len": 1024,
+      "tokens_per_run": 12288000,
+      "arms": {
+        "5n_lc_dense": {
+          "dim": 512,
+          "layers": 8,
+          "heads": 8,
+          "kv_heads": 2,
+          "mlp_hidden": 1536,
+          "arch": "dense",
+          "active_params": 28321280,
+          "deployed_w4_mib": 13.94,
+          "kv_4k_fp16_kib": 16384.0,
+          "kv_8k_fp16_kib": 32768.0
+        },
+        "5n_lc_champ_g6": {
+          "dim": 512,
+          "layers": 8,
+          "heads": 8,
+          "kv_heads": 2,
+          "mlp_hidden": 1536,
+          "arch": "hybrid_swa_nope",
+          "global_layers": [2, 5, 7],
+          "swa_window": 128,
+          "attn_gate_mode": "all",
+          "use_direct_ag": true,
+          "engram_layers": [1, 2],
+          "engram_num_rows": 131072,
+          "engram_table_dim": 32,
+          "active_params": 28649026,
+          "total_params": 62203458,
+          "engram_table_to_active_ratio": 1.171,
+          "mac_ratio_vs_dense": 0.94749,
+          "mac_no_head_ratio_vs_dense": 0.93971,
+          "deployed_w4_ram4_mib": 32.16,
+          "kv_4k_fp16_kib": 6470.02,
+          "kv_8k_fp16_kib": 12614.02
+        }
+      },
+      "extrapolation_lengths": [1024, 2048, 4096, 8192],
+      "niah_passkey_eval": {
+        "context_lengths": [1024, 2048, 4096],
+        "depths": [0.1, 0.3, 0.5, 0.7, 0.9],
+        "trials_per_depth": 16,
+        "modes": ["passkey_kv_matched_vs_deranged", "natural_span_copy_matched_vs_deranged"]
+      }
+    },
+    "fused_engram_kernel": {
+      "target_models": ["5n_lc_champ_g6_folded_28m", "5m_ptbr_champ_g6_13m"],
+      "parity_threshold_max_diff": 1e-05,
+      "table_storage_modes": ["on_device_fp32", "hostram_int8_packed", "hostram_int4_packed"],
+      "benchmark_context_lens": [256, 1024, 4096, 8192],
+      "benchmark_batch_sizes": [1, 16],
+      "benchmark_devices": ["cpu", "mps"],
+      "repeats_median": 5
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H5N.1",
+      "track": "5N.1",
+      "desc": "Already-trained 8.90 MiB 5m_ptbr_champ_g6 (FP32 & real W4-all, val-tuned weights) statistically significantly reduces blind 2,418-clip 4-split mean WER vs mckp75_beam8_lm (10.51%) and mckp75_beam4_lm (10.63%) with strong proper-noun & OOV error reductions"
+    },
+    {
+      "id": "H5N.2",
+      "track": "5N.1",
+      "desc": "Multi-domain leak-free 5n_ptbr_champ_v2 (11.15 MiB W4+R4, 262k Engram, 42.60M mixed Wiki+FineWeb2+Europarl PT-BR tokens, 0 heldout 7-gram hits) improves blind 2,418-clip 4-split mean WER further over 5m_ptbr_champ_g6 in both FP32 & real W4-all while staying <= 45 MiB compact export and fast on CPU"
+    },
+    {
+      "id": "H5N.3",
+      "track": "5N.2",
+      "desc": "At T=1024 (28.6M, 2 seeds, 0.947x sub-FLOP), 5n_lc_champ_g6 beats 5n_lc_dense at T=1024 (val/test FP32 & W4-all) AND maintains smooth non-exploding PPL up to 8x (T=8192) while Full-RoPE 5n_lc_dense explodes sharply beyond T=1024"
+    },
+    {
+      "id": "H5N.4",
+      "track": "5N.2",
+      "desc": "On Zero-Shortcut Passkey / NIAH Retrieval & Span-Copy Induction at T=1024/2048/4096, 5n_lc_champ_g6 retains strong positive matched-vs-deranged retrieval gain at 2x-4x extrapolation while Full-RoPE 5n_lc_dense collapses beyond T=1024"
+    },
+    {
+      "id": "H5N.5",
+      "track": "5N.2",
+      "desc": "Vectorized/fused single-gather Engram + fused w_kv decode kernel achieves < 1e-5 numerical parity vs reference Phase3FLM.step() and eliminates/cuts B=1 eager Engram dispatch overhead on CPU & MPS across T=256..8192"
+    }
+  ]
+}
