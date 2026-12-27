@@ -880,7 +880,7 @@ def _benchmark_unified_latency(brain: UnifiedBrain5A, device: torch.device) -> d
     """True median (`repeats=9`) GPU & CPU latency: `write_chunk` (`ms/chunk`) + `read` vs `short-circuit skip`!"""
     out: dict[str, Any] = {}
     rng = np.random.default_rng(77754)
-    ep = generate_episode_batch(16, 1, "eval", rng)
+    ep = generate_episode_batch(16, 2, "eval", rng)
 
     for dev_tag, dev in (("gpu", device), ("cpu", torch.device("cpu"))):
         m = brain if dev_tag == "gpu" else copy.deepcopy(brain).to("cpu").eval()
@@ -1001,37 +1001,53 @@ def run_stage_5a4(prereg: dict, overwrite: bool = False) -> dict[str, Any]:
                 pg["lr"] = cfg4["lr"] * mult
 
             b = generate_episode_batch(cfg4["batch_size"], n_chunks=4, split="train", rng=data_rng, query_mix=DEFAULT_QUERY_MIX)
-            t = batch_to_tensors(b, device)
-            chunks_g = t["chunks"] + off
-            q_pref_g = t["q_prefix"] + off
-            q_ans_g = t["q_ans_in"] + off
-            q_tgt_g = torch.where(t["q_targets"] == -100, t["q_targets"], t["q_targets"] + off)
+            t_full = batch_to_tensors(b, device)
 
+            # Exact gradient-equivalent micro-batching (micro_b=6 x 4 = exact batch_size=24!) to stay
+            # strictly < 3,200 MiB VRAM on GTX 1650 while preserving identical per-step gradients!
             opt.zero_grad(set_to_none=True)
-            store = brain.write_all_chunks(chunks_g, mem_enabled=True)
-            # Teacher-force exact gate_action during training so local turns train the short-circuit skip path!
-            out = brain.forward_queries(q_pref_g, q_ans_g, store=store, gate_action=t["q_needs_mem"])
+            B_tot = int(cfg4["batch_size"])
+            micro_b = 6
+            n_micro = B_tot // micro_b
+            assert B_tot % micro_b == 0
+            ce_accum = 0.0
+            gate_accum = 0.0
+            for mb in range(n_micro):
+                s0, s1 = mb * micro_b, (mb + 1) * micro_b
+                chunks_g = t_full["chunks"][s0:s1] + off
+                q_pref_g = t_full["q_prefix"][s0:s1] + off
+                q_ans_g = t_full["q_ans_in"][s0:s1] + off
+                q_tgt_raw = t_full["q_targets"][s0:s1]
+                q_tgt_g = torch.where(q_tgt_raw == -100, q_tgt_raw, q_tgt_raw + off)
+                needs_mb = t_full["q_needs_mem"][s0:s1]
 
-            tok_ce = F.cross_entropy(
-                out["ans_logits"].reshape(-1, brain.backbone.cfg.vocab_size),
-                q_tgt_g.reshape(-1),
-                ignore_index=-100,
-                reduction="none",
-            ).view(q_tgt_g.shape)
-            valid = (q_tgt_g != -100).float()
-            ce_loss = ((tok_ce * valid).sum(dim=-1) / valid.sum(dim=-1).clamp(min=1.0)).mean()
-            gate_loss = F.binary_cross_entropy_with_logits(out["gate_logits"], t["q_needs_mem"])
-            loss = ce_loss + 0.5 * gate_loss
-            assert torch.isfinite(loss), f"5A.4 s{seed} non-finite loss at step {step}!"
-            loss.backward()
+                store = brain.write_all_chunks(chunks_g, mem_enabled=True)
+                # Teacher-force exact gate_action during training so local turns train the short-circuit skip path!
+                out = brain.forward_queries(q_pref_g, q_ans_g, store=store, gate_action=needs_mb)
+
+                tok_ce = F.cross_entropy(
+                    out["ans_logits"].reshape(-1, brain.backbone.cfg.vocab_size),
+                    q_tgt_g.reshape(-1),
+                    ignore_index=-100,
+                    reduction="none",
+                ).view(q_tgt_g.shape)
+                valid = (q_tgt_g != -100).float()
+                ce_mb = ((tok_ce * valid).sum(dim=-1) / valid.sum(dim=-1).clamp(min=1.0)).mean()
+                gate_mb = F.binary_cross_entropy_with_logits(out["gate_logits"], needs_mb)
+                loss_mb = (ce_mb + 0.5 * gate_mb) / float(n_micro)
+                assert torch.isfinite(loss_mb), f"5A.4 s{seed} non-finite loss at step {step}!"
+                loss_mb.backward()
+                ce_accum += float(ce_mb.item()) / float(n_micro)
+                gate_accum += float(gate_mb.item()) / float(n_micro)
+
             torch.nn.utils.clip_grad_norm_(adapter_params, 1.0)
             opt.step()
 
             if step in (150, 300, 450, cfg4["steps"]):
-                history.append({"step": step, "ce_loss": round(float(ce_loss.item()), 4), "gate_loss": round(float(gate_loss.item()), 4)})
+                history.append({"step": step, "ce_loss": round(ce_accum, 4), "gate_loss": round(gate_accum, 4)})
                 print(
                     f"  [5A.4 s{seed} st={step:3d}/{cfg4['steps']} {time.perf_counter()-t0:5.1f}s] "
-                    f"ce={ce_loss.item():.4f} gate={gate_loss.item():.4f}",
+                    f"ce={ce_accum:.4f} gate={gate_accum:.4f}",
                     flush=True,
                 )
 
@@ -1099,6 +1115,12 @@ def run_stage_5a4(prereg: dict, overwrite: bool = False) -> dict[str, Any]:
             "h1_ablation_s42": h1_ablation,
             "latency_s42": latency,
         }
+        # Save compact adapter-only state_dict for independent CPU audit verification!
+        ckpt_dir = OUT_DIR / "ckpts"
+        ckpt_dir.mkdir(parents=True, exist_ok=True)
+        adapter_sd = {k: v.detach().cpu() for k, v in brain.state_dict().items() if not k.startswith("backbone.")}
+        torch.save({"winner_arm": winner_arm, "seed": seed, "mem_cfg": asdict(mem_cfg), "adapter_state_dict": adapter_sd}, str(ckpt_dir / f"5a4_adapter_{winner_arm}_s{seed}.pt"))
+
         out_f.write_text(json.dumps(rec, indent=2), encoding="utf-8")
         all_out[f"s{seed}"] = rec
         print(

@@ -1,0 +1,20 @@
+{
+  "winner_arm": "5a_champ_g6",
+  "candidates": [
+    {
+      "arm": "5a_champ_g2",
+      "w4a8_all_mean": 42.249,
+      "val_ppl_mean": 40.905
+    },
+    {
+      "arm": "5a_champ_g6",
+      "w4a8_all_mean": 41.6683,
+      "val_ppl_mean": 40.4507
+    },
+    {
+      "arm": "5a_champ_g6_noag",
+      "w4a8_all_mean": 42.163,
+      "val_ppl_mean": 40.9277
+    }
+  ]
+}

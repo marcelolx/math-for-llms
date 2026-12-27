@@ -1,0 +1,12 @@
+{
+  "source": "train.bin",
+  "n_seqs": 1600,
+  "seq_len": 256,
+  "total_tokens": 409600,
+  "seed": 202650,
+  "ngram_len": 32,
+  "stride": 1,
+  "checked_against": "val.bin+test.bin",
+  "rejected_eval_collisions": 0,
+  "verified_stride1_overlaps": 0
+}
