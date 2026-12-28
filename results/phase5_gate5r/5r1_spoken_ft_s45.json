@@ -1,0 +1,63 @@
+{
+  "arm": "5r_spoken_ft",
+  "seed": 45,
+  "steps": 1500,
+  "batch_size": 32,
+  "seq_len": 256,
+  "total_tokens": 12288000,
+  "train_sec": 515.9,
+  "base_v3_spoken_val": {
+    "val_tokens": 49152,
+    "val_loss": 2.86593,
+    "val_ppl": 17.565,
+    "proper_noun_nll": 2.95378,
+    "proper_noun_ppl": 19.178,
+    "proper_noun_tokens": 4191,
+    "diacritic_nll": 3.24593,
+    "diacritic_tokens": 3589,
+    "digit_nll": 2.21174,
+    "digit_tokens": 385
+  },
+  "ft_spoken_val": {
+    "step": 1500,
+    "tokens": 12288000,
+    "train_loss": 2.575,
+    "spoken_val_ppl": 15.293,
+    "proper_noun_nll": 2.87582,
+    "sec": 515.9
+  },
+  "history": [
+    {
+      "step": 375,
+      "tokens": 3072000,
+      "train_loss": 2.7712,
+      "spoken_val_ppl": 16.68,
+      "proper_noun_nll": 2.94406,
+      "sec": 125.3
+    },
+    {
+      "step": 750,
+      "tokens": 6144000,
+      "train_loss": 2.6902,
+      "spoken_val_ppl": 16.077,
+      "proper_noun_nll": 2.90604,
+      "sec": 252.6
+    },
+    {
+      "step": 1125,
+      "tokens": 9216000,
+      "train_loss": 2.6208,
+      "spoken_val_ppl": 15.56,
+      "proper_noun_nll": 2.87848,
+      "sec": 383.7
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_loss": 2.575,
+      "spoken_val_ppl": 15.293,
+      "proper_noun_nll": 2.87582,
+      "sec": 515.9
+    }
+  ]
+}

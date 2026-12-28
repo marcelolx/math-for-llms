@@ -919,7 +919,7 @@ def run_track_5r1(
     #    - Always evaluate Arm A (`lambda=1.0`, full spoken FT) in FP32 on blind splits for complete comparison.
     #    - Run Gate 3G zero-byte `rel_fkl` PTQ + real Zero-PyTorch ONNX W4A8 export on `lam_eval` = `lam_star`
     #      (and if `lam_star == 0.0`, run ONNX export on `lam_pos_star` as diagnostic while honestly reporting `lam_star == 0.0`!).
-    eval_lambdas = sorted({1.0, lam_star, lam_pos_star})
+    eval_lambdas = lambdas
     fp32_blind_evals: dict[str, Any] = {}
     for lam in eval_lambdas:
         sd_lam = interpolate_state_dicts_wise_ft(sd_v3_cpu, sd_ft_cpu, lam)
@@ -950,7 +950,7 @@ def run_track_5r1(
         m = ev_pure["blind_4split_means"]
         b_mac = boot_v3["four_split_macro"]["wer"]
         print(
-            f"  [FP32 Blind | lam={lam:.2f}] 4-Mean={m['norm_wer_pct']:.3f}% (vs v3 ONNX: {b_mac['delta_pp']:+.3f}pp, p={b_mac['p_value']:.4f}) "
+            f"  [FP32 Blind | lam={lam:.2f}] 4-Mean={m['norm_wer_pct']:.3f}% (vs v3 ONNX: {b_mac['diff_b_minus_a']:+.3f}pp, p={b_mac['p_value_two_sided']:.4f}) "
             f"| KP={m['kp_wer_pct']:.2f}% | cv_c={ev_pure['splits']['cv_test_clean']['norm_wer_pct']:.2f}% "
             f"| cv_s={ev_pure['splits']['cv_test_spk']['norm_wer_pct']:.2f}% "
             f"| fl_c={ev_pure['splits']['fleurs_test_clean']['norm_wer_pct']:.2f}% "
@@ -1061,12 +1061,12 @@ def run_track_5r1(
     promoted = bool(
         lam_star > 0.0
         and m_ort["norm_wer_pct"] < v3_onnx_4mean
-        and float(mac_v3["p_value"]) < 0.05
+        and float(mac_v3["p_value_two_sided"]) < 0.05
     )
 
     print(
         f"  [5R.1 ZERO-PYTORCH ONNX W4A8 | lam={lam_onnx:.2f}] 4-Mean={m_ort['norm_wer_pct']:.3f}% "
-        f"(vs v3 ONNX {v3_onnx_4mean:.3f}%: {mac_v3['delta_pp']:+.3f}pp, p={mac_v3['p_value']:.4f}) "
+        f"(vs v3 ONNX {v3_onnx_4mean:.3f}%: {mac_v3['diff_b_minus_a']:+.3f}pp, p={mac_v3['p_value_two_sided']:.4f}) "
         f"| KP={m_ort['kp_wer_pct']:.2f}% | cv_c={ev_ort_pure['splits']['cv_test_clean']['norm_wer_pct']:.2f}% "
         f"| cv_s={ev_ort_pure['splits']['cv_test_spk']['norm_wer_pct']:.2f}% "
         f"| fl_c={ev_ort_pure['splits']['fleurs_test_clean']['norm_wer_pct']:.2f}% "

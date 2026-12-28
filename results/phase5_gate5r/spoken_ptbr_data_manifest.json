@@ -1,0 +1,63 @@
+{
+  "corpus_mix": {
+    "fineweb2_por_latn_spoken_filtered": {
+      "source": "HuggingFaceFW/fineweb-2 (por_Latn, ODC-BY-1.0, spoken_ptbr_filtered)",
+      "docs_seen": 101704,
+      "docs_dropped_exact": 0,
+      "docs_dropped_7gram": 17,
+      "train_sentences_kept": 375375,
+      "train_tokens": 11900038,
+      "mean_word_len": 15.27,
+      "mean_spoken_score": 3.92,
+      "val_sentences": 1275,
+      "stream_sec": 104.1
+    },
+    "europarl_en_pt_short_spoken": {
+      "source": "Helsinki-NLP/europarl (en-pt, CC0, short_spoken_4_24_words)",
+      "docs_seen": 121233,
+      "docs_dropped_exact": 0,
+      "docs_dropped_7gram": 0,
+      "train_sentences_kept": 60160,
+      "train_tokens": 2100033,
+      "val_sentences": 225,
+      "stream_sec": 11.3
+    },
+    "wiki_calib_half": {
+      "tokens": 1014155,
+      "docs_dropped_exact": 0,
+      "docs_dropped_7gram": 1
+    }
+  },
+  "tokenizer_sha256": "df5c3f8acf5241953643163db2542f849b66864053bbcc02641df831787c7532",
+  "vocab_size": 1536,
+  "heldout_guard": {
+    "source_url": "https://raw.githubusercontent.com/marcelolx/bemtevi/main/phase4/heldout_dedup_texts.json",
+    "sha256": "4f6024a0e09488fcfabfe8d21170d640969d3db5578e28bc53587efc0d8f71ce",
+    "heldout_exact_count": 793,
+    "heldout_unique_7grams": 8669
+  },
+  "totals": {
+    "train_tokens": 14000071,
+    "train_sentences_audited": 435535,
+    "val_sentences": 1500,
+    "val_tokens": 50396,
+    "calib_mix_tokens": 2014155,
+    "calib_sentences_audited": 47986,
+    "prep_total_sec": 141.2
+  },
+  "post_tokenization_leakage_audit": {
+    "train_heldout_exact_hits": 0,
+    "train_heldout_7gram_hits": 0,
+    "val_heldout_exact_hits": 0,
+    "val_heldout_7gram_hits": 0,
+    "calib_heldout_exact_hits": 0,
+    "calib_heldout_7gram_hits": 0,
+    "status": "PASS_ZERO_LEAKAGE"
+  },
+  "tmp_files": {
+    "train_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5r/tmp_spoken_ptbr_data/spoken_ptbr_train.bin",
+    "val_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5r/tmp_spoken_ptbr_data/spoken_ptbr_val.bin",
+    "val_masks_npz": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5r/tmp_spoken_ptbr_data/spoken_ptbr_val_masks.npz",
+    "calib_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5r/tmp_spoken_ptbr_data/rel_fkl_calib_mix.bin"
+  }
+}

@@ -524,7 +524,8 @@ class MultiSlotSpanFWEM5R(nn.Module):
 
         k_base, k_slots = self._extract_slot_keys(z_c[:, :-1, :], qctx)   # (B, L, Dm), (B, L, K, Dm)
         v_slots = self._extract_span_values(x_emb, qctx)                   # (B, L, K, Dm)
-        cg = torch.sigmoid(self.w_write_gate(z_c[:, :-1, :]))             # (B, L, 1)
+        wg_logits = self.w_write_gate(z_c[:, :-1, :])                      # (B, L, 1)
+        cg = torch.sigmoid(wg_logits)                                      # (B, L, 1)
         beta = (torch.sigmoid(self.w_forget(z_c[:, :-1, :])) * cg) if self.mem_cfg.use_forget else torch.zeros_like(cg)
 
         # Broadcast position-level write & forget gates synchronously across all K_slots span updates!
@@ -576,6 +577,7 @@ class MultiSlotSpanFWEM5R(nn.Module):
                 "chunk_keys_base": k_base,
                 "chunk_keys_slots": k_slots,
                 "write_gates": cg.squeeze(-1),
+                "write_gate_logits": wg_logits.squeeze(-1),
                 "verb_logits": verb_logits,
                 "verb_keys": verb_keys_raw,
             }
@@ -843,13 +845,15 @@ def _span_key_alignment_loss(
     """Symmetric in-batch InfoNCE key alignment on base + K span slots, L1 write-gate sparsity, verbatim BCE."""
     B, Q, Dm = q_base.shape
     dev = q_base.device
-    all_kb = torch.stack([a["chunk_keys_base"] for a in aux_chunks], dim=1)   # (B, Nc, L, Dm)
-    all_ks = torch.stack([a["chunk_keys_slots"] for a in aux_chunks], dim=1)  # (B, Nc, L, K, Dm)
-    all_wg = torch.stack([a["write_gates"] for a in aux_chunks], dim=1)       # (B, Nc, L)
+    all_kb = torch.stack([a["chunk_keys_base"] for a in aux_chunks], dim=1)       # (B, Nc, L, Dm)
+    all_ks = torch.stack([a["chunk_keys_slots"] for a in aux_chunks], dim=1)      # (B, Nc, L, K, Dm)
+    all_wg = torch.stack([a["write_gates"] for a in aux_chunks], dim=1)           # (B, Nc, L)
+    all_wgl = torch.stack([a["write_gate_logits"] for a in aux_chunks], dim=1)    # (B, Nc, L)
     Lm1 = all_kb.shape[2]
 
     qb_vecs, pb_vecs = [], []
     qs_vecs, ps_vecs = [], []
+    pos_wgl_list = []
     for b in range(B):
         valid_q = (q_needs_mem[b] > 0.5) & (q_align_chunk[b] >= 0)
         if not bool(valid_q.any().item()):
@@ -862,6 +866,7 @@ def _span_key_alignment_loss(
                 pb_vecs.append(all_kb[b, ci, p0])
                 qs_vecs.append(q_slots[b, qi])
                 ps_vecs.append(all_ks[b, ci, p0])
+                pos_wgl_list.append(all_wgl[b, ci, p0])
 
     if len(qb_vecs) >= 2:
         qv = torch.stack(qb_vecs, dim=0)  # (N_p, Dm)
@@ -877,8 +882,15 @@ def _span_key_alignment_loss(
     else:
         l_align = torch.tensor(0.0, device=dev)
 
-    # Pure unsupervised L1 write-gate sparsity (identical to Gate 5P.1 — ZERO boundary mask supervision!)
-    l_wg_sparse = all_wg.mean()
+    # Anti-collapse write-gate training loss (ZERO test-time labels! Applied identically to K=1 and K=4):
+    #   - Positive pull on aligned fact boundaries prevents sigmoid death (write_gate -> 0.0001)
+    #   - L1 sparsity keeps non-fact distractor prose silent (~2-3% active writes per chunk!)
+    l_wg_pos = (
+        F.binary_cross_entropy_with_logits(torch.stack(pos_wgl_list, dim=0), torch.ones(len(pos_wgl_list), device=dev))
+        if pos_wgl_list
+        else torch.tensor(0.0, device=dev)
+    )
+    l_wg_sparse = 0.5 * l_wg_pos + 1.5 * all_wg.mean()
 
     l_verb_bce = torch.tensor(0.0, device=dev)
     l_verb_key = torch.tensor(0.0, device=dev)
@@ -1166,7 +1178,7 @@ def train_and_eval_span_arm(
     backbone: Phase3FLM,
     steps: int = 1000,
     batch_size: int = 8,
-    lr: float = 1.5e-3,
+    lr: float = 1.0e-3,
     out_dir: Path = OUT_DIR,
     overwrite: bool = False,
 ) -> dict[str, Any]:
@@ -1200,7 +1212,7 @@ def train_and_eval_span_arm(
     trainable_params = [p for n, p in brain.named_parameters() if not n.startswith("backbone.") and p.requires_grad]
     opt = torch.optim.AdamW(trainable_params, lr=lr, betas=(0.9, 0.95), weight_decay=0.01)
     rng = random.Random(seed * 1009 + 58 + k_slots * 13)
-    warmup = max(50, int(0.08 * steps))
+    warmup = max(100, int(0.10 * steps))
 
     print(
         f"\n[5R.2 Run: {run_name}] bb={bb_tag} (D={brain.dim}) | K_slots={k_slots} "
@@ -1249,7 +1261,7 @@ def train_and_eval_span_arm(
             q_vkey=out["q_vkey"], verb_start_mask=v_mask,
         )
 
-        loss = l_ce + 0.5 * l_gate + 0.4 * l_align + 0.12 * l_wg_sparse + 0.5 * l_vbce + 0.4 * l_vkey
+        loss = l_ce + 0.5 * l_gate + 0.8 * l_align + 0.25 * l_wg_sparse + 0.5 * l_vbce + 0.4 * l_vkey
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)

@@ -1,0 +1,33 @@
+{
+  "bb_tag": "28m_champ_g6",
+  "seed": 42,
+  "steps": 1500,
+  "active_params": 28649026,
+  "total_params": 62203458,
+  "deployed_bytes": {
+    "backbone_w4_exact_mib": 14.16,
+    "total_w4_ram4_mib": 32.16,
+    "total_w4_ram8_mib": 48.16
+  },
+  "val_ppl": 37.162,
+  "val_bpb": 1.28965,
+  "w4a8_all_val_ppl": 38.046,
+  "test_ppl": 36.252,
+  "train_sec": 963.7,
+  "verify_trained": {
+    "seq_len": 256,
+    "splits_checked": 7,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 10.1283,
+    "max_kv_decode_diff": 2.384e-05,
+    "max_cpu_offload_decode_diff": 2.384e-05,
+    "max_weight_fold_diff": 2.48e-05
+  },
+  "compact_ckpt": {
+    "export_path": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5r/tmp_5r2_backbones/5r2_backbone_28m_champ_g6_s42_compact.pt",
+    "file_bytes": 93022059,
+    "file_mib": 88.713,
+    "format": "gate5m_folded_fp16_engram_int8_v1",
+    "folded_direct_ag": true
+  }
+}
