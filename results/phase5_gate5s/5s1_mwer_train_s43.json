@@ -1,0 +1,93 @@
+{
+  "seed": 43,
+  "epochs": 3,
+  "clips_per_step": 16,
+  "lr_dense": 2e-05,
+  "lr_engram": 2e-05,
+  "alpha_ce": 0.08,
+  "beta_kl": 0.1,
+  "tau_train": 0.25,
+  "best_epoch_val_only": 3,
+  "best_val_norm_wer": 7.822,
+  "best_val_tc_wer": 10.101,
+  "final_epoch_val_norm_wer": 7.822,
+  "final_epoch_cml_dev_wer": 59.354,
+  "wall_sec": 617.1,
+  "history": [
+    {
+      "epoch": 0,
+      "val_mean_norm_wer": 7.943,
+      "val_mean_tc_wer": 10.262,
+      "cml_dev_noisy_wer": 59.399
+    },
+    {
+      "epoch": 1,
+      "opt_steps": 379,
+      "mean_l_mwer": -0.00463,
+      "mean_l_ce": 3.0723,
+      "mean_l_kl": 0.01364,
+      "val_mean_norm_wer": 7.877,
+      "val_mean_tc_wer": 10.172,
+      "val_locked_weights": {
+        "w_neural": 0.55,
+        "w_4gram": 0.0,
+        "w_ilm": 0.25,
+        "len_bonus": 0.15,
+        "val_clean_norm_wer": 7.339,
+        "val_spk_norm_wer": 8.414,
+        "val_mean_norm_wer": 7.877,
+        "val_clean_tc_wer": 9.646,
+        "val_spk_tc_wer": 10.699,
+        "val_mean_tc_wer": 10.172
+      },
+      "cml_dev_noisy_wer": 59.25,
+      "elapsed_sec": 206.5
+    },
+    {
+      "epoch": 2,
+      "opt_steps": 758,
+      "mean_l_mwer": -0.00613,
+      "mean_l_ce": 2.9376,
+      "mean_l_kl": 0.02614,
+      "val_mean_norm_wer": 7.834,
+      "val_mean_tc_wer": 10.13,
+      "val_locked_weights": {
+        "w_neural": 0.6,
+        "w_4gram": 0.0,
+        "w_ilm": 0.3,
+        "len_bonus": 0.15,
+        "val_clean_norm_wer": 7.315,
+        "val_spk_norm_wer": 8.353,
+        "val_mean_norm_wer": 7.834,
+        "val_clean_tc_wer": 9.61,
+        "val_spk_tc_wer": 10.651,
+        "val_mean_tc_wer": 10.13
+      },
+      "cml_dev_noisy_wer": 59.31,
+      "elapsed_sec": 411.6
+    },
+    {
+      "epoch": 3,
+      "opt_steps": 1137,
+      "mean_l_mwer": -0.007,
+      "mean_l_ce": 2.8843,
+      "mean_l_kl": 0.03051,
+      "val_mean_norm_wer": 7.822,
+      "val_mean_tc_wer": 10.101,
+      "val_locked_weights": {
+        "w_neural": 0.6,
+        "w_4gram": 0.0,
+        "w_ilm": 0.3,
+        "len_bonus": 0.15,
+        "val_clean_norm_wer": 7.303,
+        "val_spk_norm_wer": 8.341,
+        "val_mean_norm_wer": 7.822,
+        "val_clean_tc_wer": 9.574,
+        "val_spk_tc_wer": 10.627,
+        "val_mean_tc_wer": 10.101
+      },
+      "cml_dev_noisy_wer": 59.354,
+      "elapsed_sec": 617.1
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "step": "5S.2_step_2_3_fwedu_28m_4slot_fwem",
+  "backbone": "5s_fwedu_champ_g6 (28.65M active, FineWeb-Edu 40.96M tok, frozen)",
+  "backbone_meta": {
+    "arm": "5s_fwedu_champ_g6",
+    "seed": 42,
+    "fwedu_test_ppl": 29.998
+  },
+  "k_slots": 4,
+  "seeds": [
+    42,
+    43
+  ],
+  "steps": 1000,
+  "adapter_params": 14600992,
+  "adapter_deployed_bytes": {
+    "adapter_w4_fp16_bytes": 7654728,
+    "adapter_w4_fp16_mib": 7.3001
+  },
+  "store_bytes": {
+    "k_slots": 4,
+    "store_neurons": 768,
+    "store_dim": 256,
+    "int8_bytes": 396288,
+    "int8_mib": 0.3779,
+    "verbatim_slots": 64,
+    "verbatim_bytes": 5120,
+    "verbatim_kib": 5.0
+  },
+  "max_wy_parity_diff": 1.430511474609375e-06,
+  "max_slot_orth_err": 4.76837158203125e-07,
+  "max_lm_mem_off_diff": 0.0,
+  "regimes_2seed_mean": {
+    "id4_on_i8": {
+      "gist_all_em_pct": 32.62,
+      "gist_all_f1_pct": 41.02,
+      "gist_std_em_pct": 34.38,
+      "gist_ovw_em_pct": 30.86,
+      "gist_ovw_f1_pct": 39.37,
+      "gist_ovw_stale_pct": 19.14,
+      "verb_em_pct": 95.7,
+      "verb_f1_pct": 97.66,
+      "local_em_pct": 98.05,
+      "gate_f1_pct": 99.81
+    },
+    "id4_off": {
+      "gist_all_em_pct": 2.54,
+      "gist_all_f1_pct": 18.41,
+      "gist_std_em_pct": 2.74,
+      "gist_ovw_em_pct": 2.34,
+      "gist_ovw_f1_pct": 18.05,
+      "gist_ovw_stale_pct": 1.17,
+      "verb_em_pct": 0.0,
+      "verb_f1_pct": 16.47,
+      "local_em_pct": 98.05,
+      "gate_f1_pct": 99.81
+    },
+    "id4_deranged_i8": {
+      "gist_all_em_pct": 9.57,
+      "gist_all_f1_pct": 20.69,
+      "gist_std_em_pct": 12.11,
+      "gist_ovw_em_pct": 7.03,
+      "gist_ovw_f1_pct": 19.02,
+      "gist_ovw_stale_pct": 10.55,
+      "verb_em_pct": 11.32,
+      "verb_f1_pct": 41.47,
+      "local_em_pct": 97.66,
+      "gate_f1_pct": 100.0
+    },
+    "id4_gate0": {
+      "gist_all_em_pct": 2.73,
+      "gist_all_f1_pct": 17.05,
+      "gist_std_em_pct": 1.56,
+      "gist_ovw_em_pct": 3.91,
+      "gist_ovw_f1_pct": 17.8,
+      "gist_ovw_stale_pct": 1.95,
+      "verb_em_pct": 0.0,
+      "verb_f1_pct": 32.16,
+      "local_em_pct": 98.44,
+      "gate_f1_pct": 99.81
+    },
+    "id4_no_xattn": {
+      "gist_all_em_pct": 2.73,
+      "gist_all_f1_pct": 17.05,
+      "gist_std_em_pct": 1.56,
+      "gist_ovw_em_pct": 3.91,
+      "gist_ovw_f1_pct": 17.8,
+      "gist_ovw_stale_pct": 1.95,
+      "verb_em_pct": 0.0,
+      "verb_f1_pct": 32.16,
+      "local_em_pct": 98.44,
+      "gate_f1_pct": 99.81
+    },
+    "id4_no_verb_i8": {
+      "gist_all_em_pct": 32.42,
+      "gist_all_f1_pct": 40.91,
+      "gist_std_em_pct": 34.38,
+      "gist_ovw_em_pct": 30.47,
+      "gist_ovw_f1_pct": 39.0,
+      "gist_ovw_stale_pct": 19.14,
+      "verb_em_pct": 0.0,
+      "verb_f1_pct": 48.7,
+      "local_em_pct": 98.05,
+      "gate_f1_pct": 99.81
+    },
+    "id4_w4_i8": {
+      "gist_all_em_pct": 31.84,
+      "gist_all_f1_pct": 40.38,
+      "gist_std_em_pct": 32.81,
+      "gist_ovw_em_pct": 30.86,
+      "gist_ovw_f1_pct": 39.67,
+      "gist_ovw_stale_pct": 18.36,
+      "verb_em_pct": 96.48,
+      "verb_f1_pct": 97.85,
+      "local_em_pct": 98.05,
+      "gate_f1_pct": 99.81
+    },
+    "ood8_on_i8": {
+      "gist_all_em_pct": 25.59,
+      "gist_all_f1_pct": 36.09,
+      "gist_std_em_pct": 28.91,
+      "gist_ovw_em_pct": 22.27,
+      "gist_ovw_f1_pct": 32.42,
+      "gist_ovw_stale_pct": 13.28,
+      "verb_em_pct": 90.62,
+      "verb_f1_pct": 94.6,
+      "local_em_pct": 99.22,
+      "gate_f1_pct": 100.0
+    },
+    "ood8_w4_i8": {
+      "gist_all_em_pct": 24.41,
+      "gist_all_f1_pct": 34.85,
+      "gist_std_em_pct": 26.17,
+      "gist_ovw_em_pct": 22.66,
+      "gist_ovw_f1_pct": 32.91,
+      "gist_ovw_stale_pct": 12.89,
+      "verb_em_pct": 89.84,
+      "verb_f1_pct": 94.14,
+      "local_em_pct": 99.61,
+      "gate_f1_pct": 100.0
+    }
+  },
+  "per_seed_files": [
+    "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5s/5r2_fwedu_28m_champ_g6_4slot_span_fwem_s42.json",
+    "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5s/5r2_fwedu_28m_champ_g6_4slot_span_fwem_s43.json"
+  ],
+  "comparison_vs_gate5r2_wt103_28m_4slot": {
+    "wt103_ref": {
+      "id4_gist_all_em": 36.52,
+      "id4_gist_std_em": 46.48,
+      "id4_verb_em": 94.92,
+      "ood8_gist_all_em": 29.49,
+      "ood8_w4_i8_gist_all_em": 27.34,
+      "ood8_verb_em": 89.45
+    },
+    "id4_gist_all_em_delta_pp": -3.9,
+    "id4_gist_std_em_delta_pp": -12.1,
+    "id4_verb_em_delta_pp": 0.78,
+    "ood8_gist_all_em_delta_pp": -3.9,
+    "ood8_w4_i8_gist_all_em_delta_pp": -2.93,
+    "ood8_verb_em_delta_pp": 1.17,
+    "h5s2b_pass": false
+  }
+}

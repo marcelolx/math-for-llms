@@ -1,0 +1,64 @@
+{
+  "device": "cpu",
+  "checks": {
+    "1_prereg_provenance": {
+      "prereg_sha256": "91fcbac699e5c9e737cf737546e9941baaaa63687419c6e5874531cf12a1543f",
+      "prereg_commit": "d6195ad5146e0c82b9b435c73074a83dd9ac5233",
+      "prereg_commit_ts": 1798444244,
+      "earliest_artifact_delta_sec": 469.2,
+      "n_core_artifact_jsons": 12,
+      "status": "PASS"
+    },
+    "2_rfc8259_json_strict": {
+      "files_checked": 14,
+      "non_finite_constants_found": 0,
+      "status": "PASS"
+    },
+    "3_track_5s1_mbr_mwer_onnx": {
+      "leakage_recheck": {
+        "rechecked_from_gz": true,
+        "train_clips_rechecked": 6073,
+        "dev_clips_rechecked": 400,
+        "exact_hits": 0,
+        "ngram7_hits": 0
+      },
+      "mbr_v3_bootstrap_discrepancy": 0.0,
+      "mwer_onnx_map_bootstrap_discrepancy": 0.0,
+      "mwer_onnx_mbr_bootstrap_discrepancy": 0.0,
+      "live_zero_pytorch_onnx": {
+        "zero_pytorch_verified": true,
+        "ort_providers": [
+          "CPUExecutionProvider"
+        ],
+        "max_abs_diff_vs_saved_gz": 1.7e-05,
+        "mean_abs_diff_vs_saved_gz": 5e-06,
+        "max_pad_leak": 0.0,
+        "live_bundle_verified": true,
+        "total_bundle_mib": 11.3507
+      },
+      "h5s1_promoted": false,
+      "status": "PASS"
+    },
+    "4_track_5s2_fwedu_and_fwem": {
+      "doc_hash_overlap": 0,
+      "prose_eval_overlap_dropped": 0,
+      "fwedu_bakeoff_h5s2a_pass": true,
+      "fwem_2seed_reaggregation_exact": true,
+      "fwem_h5s2b_pass": false,
+      "live_cpu_reload_fwem_s42": {
+        "live_cpu_reload_verified": true,
+        "lm_mem_off_max_diff": 0.0,
+        "slot_orth_max_err": 3.6e-07,
+        "wy_vs_seq_max_diff": 6e-07,
+        "fwem_int8_bytes": 396288,
+        "verbatim_bytes": 5120,
+        "cpu_16ep_on_gist_em_pct": 34.38,
+        "cpu_16ep_on_verb_em_pct": 100.0,
+        "cpu_16ep_no_xattn_gist_em_pct": 3.12,
+        "cpu_16ep_gate0_verb_em_pct": 0.0
+      },
+      "status": "PASS"
+    }
+  },
+  "verdict": "4/4_ALL_PASS"
+}

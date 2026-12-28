@@ -1,0 +1,69 @@
+{
+  "step": "5S.1_step_1_2_mwer_nbest_corpus",
+  "wall_sec": 1235.2,
+  "bemtevi_v2_parity": {
+    "clips_checked": 6,
+    "exact_top1_matches": 6,
+    "max_ac_diff_on_matched": 0.3586,
+    "max_lm4g_diff_on_matched": 0.0,
+    "max_ilm_diff_on_matched": 2.3883
+  },
+  "heldout_guard": {
+    "n_heldout_texts": 793,
+    "n_heldout_7grams": 8669,
+    "train_post_audit_exact_hits": 0,
+    "train_post_audit_7gram_hits": 0,
+    "dev_post_audit_exact_hits": 0,
+    "dev_post_audit_7gram_hits": 0
+  },
+  "scan_and_filter_stats": {
+    "fleurs_scanned": 2793,
+    "fleurs_drop_exact": 0,
+    "fleurs_drop_7gram": 0,
+    "fleurs_drop_short": 0,
+    "cml_train_scanned": 3148,
+    "cml_train_drop_exact": 0,
+    "cml_train_drop_7gram": 0,
+    "cml_train_drop_short": 0,
+    "cml_dev_scanned": 567,
+    "cml_dev_drop_exact": 0,
+    "cml_dev_drop_7gram": 0,
+    "cml_dev_drop_short": 68,
+    "raw_train_decoded": 7051,
+    "train_kept_var_gt0": 5896,
+    "train_kept_var_eq0_calib": 177,
+    "train_dropped_var_eq0": 978
+  },
+  "train_summary": {
+    "n_clips": 6073,
+    "n_noisy": 2528,
+    "n_clean": 3545,
+    "n_fleurs": 3439,
+    "n_cml": 2634,
+    "total_ref_words": 146702,
+    "beam8_top1_wer_pct": 9.13,
+    "beam8_oracle_wer_pct": 7.51,
+    "oracle_headroom_pp": 1.61,
+    "mean_hyps_per_clip": 8.0
+  },
+  "cml_dev_noisy_summary": {
+    "n_clips": 400,
+    "n_noisy": 193,
+    "n_clean": 207,
+    "n_fleurs": 0,
+    "n_cml": 400,
+    "total_ref_words": 6751,
+    "beam8_top1_wer_pct": 59.41,
+    "beam8_oracle_wer_pct": 56.84,
+    "oracle_headroom_pp": 2.58,
+    "mean_hyps_per_clip": 8.0
+  },
+  "tmp_files": {
+    "train_nbest_gz": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5s/tmp_mwer_corpus/mwer_train_nbest_k8.json.gz",
+    "train_nbest_sha256": "d3bb6cd0b514153f1b0bf4df4bbc20cb41701b97327d1858393a9c5ae9956501",
+    "train_nbest_mib": 1.95,
+    "dev_nbest_gz": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5s/tmp_mwer_corpus/cml_dev_noisy_nbest_k8.json.gz",
+    "dev_nbest_sha256": "913570983e3774b452dabc6a362cb6f25756ebfaf924346d7519944a387e706c",
+    "dev_nbest_mib": 0.14
+  }
+}

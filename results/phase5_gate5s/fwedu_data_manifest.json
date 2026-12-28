@@ -1,0 +1,34 @@
+{
+  "step": "5S.2_step_2_1_fineweb_edu_stream",
+  "dataset": "HuggingFaceFW/fineweb-edu",
+  "config": "sample-10BT",
+  "tokenizer": "data/wikitext103_8k/tokenizer.json (ByteLevel BPE vocab=8192)",
+  "wall_sec": 138.3,
+  "scanned_docs": 31928,
+  "dup_docs_dropped": 2,
+  "prose_eval_overlap_dropped": 0,
+  "ngram7_overlap_dropped": 97,
+  "doc_hash_overlap_verified": 0,
+  "train_docs": 30479,
+  "val_docs": 371,
+  "test_docs": 415,
+  "train_tokens": 40985482,
+  "val_tokens": 524288,
+  "test_tokens": 524288,
+  "test_bigram_slice_counts": {
+    "unseen_2gram_tokens": 22121,
+    "unseen_2gram_pct": 4.22,
+    "rare_1to5_2gram_tokens": 35079,
+    "rare_1to5_2gram_pct": 6.69,
+    "common_gt5_2gram_tokens": 467087,
+    "common_gt5_2gram_pct": 89.09
+  },
+  "tmp_files": {
+    "train_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5s/tmp_fwedu_data/fwedu_train.bin",
+    "val_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5s/tmp_fwedu_data/fwedu_val.bin",
+    "test_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5s/tmp_fwedu_data/fwedu_test.bin",
+    "test_bigram_masks_npz": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5s/tmp_fwedu_data/fwedu_test_bigram_masks.npz",
+    "val_sha256": "75d42d1e2342e1de0d39dcf96a7af076a82fb8a821b756c4b81cf58789e77e2e",
+    "test_sha256": "332b42b26db00654a628c1d2c67db5024528314e1ea9074385bbba1fea33675c"
+  }
+}
