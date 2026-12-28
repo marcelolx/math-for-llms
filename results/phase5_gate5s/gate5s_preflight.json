@@ -1,0 +1,39 @@
+{
+  "device": "mps",
+  "prereg_sha256": "91fcbac699e5c9e737cf737546e9941baaaa63687419c6e5874531cf12a1543f",
+  "checks": {
+    "1_subflop_accounting_t512": {
+      "ratio_with_head": 0.97687,
+      "ratio_no_head": 0.97316,
+      "kv_2048_dense_kib": 8192.0,
+      "kv_2048_champ_kib": 3238.02,
+      "status": "PASS"
+    },
+    "2_track_5s1_mbr_and_mwer_grad": {
+      "source_v3_sha256": "904f4ce67a8715e9b32d37ea5ef11fe44a59be0e56307988005fd995d78a8aba",
+      "bundle_sha256": "54e1ab540d55ab3d6b63811fcc5edb3e7072fa1b05f4e427c23e7e96d9fbfb7a",
+      "mbr_unit_test": {
+        "map_idx": 0,
+        "mbr_idx": 1,
+        "risk_map": 0.3495,
+        "risk_mbr": 0.1505,
+        "status": "PASS"
+      },
+      "mwer_smoke_loss": 0.84451,
+      "nz_dense_grads": 146,
+      "nz_engram_grads": 24,
+      "status": "PASS"
+    },
+    "3_track_5s2_t512_and_fwem": {
+      "causality_t512_max_leak": 0.0,
+      "weight_fold_max_diff": 1.034e-05,
+      "lm_mem_off_max_diff": 0.0,
+      "slot_orth_max_err": 4.8e-07,
+      "wy_vs_seq_max_diff": 2.4e-07,
+      "fwem_int8_bytes": 396288,
+      "verbatim_bytes": 5120,
+      "status": "PASS"
+    }
+  },
+  "verdict": "ALL_PASS"
+}
