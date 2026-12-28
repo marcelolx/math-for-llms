@@ -1,0 +1,85 @@
+{
+  "device": "mps",
+  "prereg_sha256": "7f260f1ab8024924d123b1bb6d533a26280834f6bfc8e102ef816b23d1c8b819",
+  "checks": {
+    "1_track_5r1_wise_and_filter": {
+      "source_v3_sha256": "904f4ce67a8715e9b32d37ea5ef11fe44a59be0e56307988005fd995d78a8aba",
+      "wise_err_lam0": 0.0,
+      "wise_err_lam1": 0.0,
+      "wise_err_lam05": 0.0,
+      "spoken_filter_unit_tests": "PASS",
+      "status": "PASS"
+    },
+    "2_track_5r2_span_fwem": {
+      "split_audit": {
+        "vocab_size": 8192,
+        "special_trigger_tokens": 0,
+        "n_train_entities": 1296,
+        "n_eval_entities": 400,
+        "entity_overlap": 0,
+        "entity_word_overlap": 0,
+        "query_template_overlap": 0,
+        "fact_template_overlap": 0,
+        "n_cities": 45,
+        "n_divisions": 22,
+        "n_affiliations": 16,
+        "answer_bpe_len_range": [
+          2,
+          5
+        ],
+        "verbatim_code_bpe_len": 6
+      },
+      "configs": {
+        "12m_champ_g6_k1": {
+          "dim": 384,
+          "k_slots": 1,
+          "adapter_params_m": 7.9026,
+          "adapter_w4_fp16_mib": 3.9753,
+          "store_int8_mib": 0.3779,
+          "verbatim_kib": 5.0,
+          "lm_mem_off_diff": 0.0,
+          "slot_orth_max_err": 0.0,
+          "wy_vs_sequential_max_diff": 9.220093488693237e-08,
+          "mps_grad_and_decode_ok": false
+        },
+        "12m_champ_g6_k4": {
+          "dim": 384,
+          "k_slots": 4,
+          "adapter_params_m": 8.4936,
+          "adapter_w4_fp16_mib": 4.2675,
+          "store_int8_mib": 0.3779,
+          "verbatim_kib": 5.0,
+          "lm_mem_off_diff": 0.0,
+          "slot_orth_max_err": 4.76837158203125e-07,
+          "wy_vs_sequential_max_diff": 2.980232238769531e-07,
+          "mps_grad_and_decode_ok": true
+        },
+        "28m_champ_g6_k1": {
+          "dim": 512,
+          "k_slots": 1,
+          "adapter_params_m": 13.8785,
+          "adapter_w4_fp16_mib": 6.9427,
+          "store_int8_mib": 0.3779,
+          "verbatim_kib": 5.0,
+          "lm_mem_off_diff": 0.0,
+          "slot_orth_max_err": 0.0,
+          "wy_vs_sequential_max_diff": 1.043081283569336e-07,
+          "mps_grad_and_decode_ok": false
+        },
+        "28m_champ_g6_k4": {
+          "dim": 512,
+          "k_slots": 4,
+          "adapter_params_m": 14.601,
+          "adapter_w4_fp16_mib": 7.3001,
+          "store_int8_mib": 0.3779,
+          "verbatim_kib": 5.0,
+          "lm_mem_off_diff": 0.0,
+          "slot_orth_max_err": 5.364418029785156e-07,
+          "wy_vs_sequential_max_diff": 4.172325134277344e-07,
+          "mps_grad_and_decode_ok": true
+        }
+      },
+      "status": "PASS"
+    }
+  }
+}

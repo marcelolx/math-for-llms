@@ -8,6 +8,8 @@ refs/
 *.npz
 results/phase5_gate5q/onnx_rescorer_*/
 results/phase5_gate5q/tmp_*/
+results/phase5_gate5r/onnx_rescorer_*/
+results/phase5_gate5r/tmp_*/
 .venv/
 *.egg-info/
 __pycache__/
