@@ -1,0 +1,196 @@
+{
+  "gate": "5Q",
+  "title": "Phase 5 Gate 5Q: Zero-PyTorch ONNX Runtime CPU Deployment Proof for 5p_ptbr_15m_100mtok (11.15 MiB 9.45% Rescorer), 28.6M-Tier PT-BR Rescorer v4 (5q_ptbr_28m_100mtok, 16.98 MiB W4+RAM4), and Real Permissive Python Code Transfer Proof (champ_g6 vs Iso-FLOP Dense)",
+  "branch": "phase5-gate5q",
+  "hardware": "Apple MacBook Pro M4 Pro (MPS, 24 GB unified memory, $0.00 cloud spend)",
+  "hard_constraints": {
+    "cloud_spend_usd": 0.0,
+    "never_touch_delevo": true,
+    "hf_datasets_streaming_only": true,
+    "max_disk_during_run_mb": 500,
+    "max_disk_after_cleanup_mb": 55,
+    "min_free_disk_gib": 90
+  },
+  "optimizer_recipe": {
+    "lm_backbone_2d": "Muon(lr=0.025, wd=0.05)",
+    "lm_embeddings_1d_gates_engram_projs": "AdamW(lr=0.003, betas=(0.9, 0.95), wd=0.05)",
+    "lm_engram_tables": "SparseAdam(lr=0.003, betas=(0.9, 0.95), wd=0.0)",
+    "rel_fkl_scales": "AdamW(lr=0.015, wd=0.0, top_k=64 forward KL, 200 steps x 409.6k unique train tokens, 0 extra deployed bytes)",
+    "lr_schedule": "warmup + cosine decay to 0.1x"
+  },
+  "track_5q1": {
+    "description": "Real Zero-PyTorch ONNX Runtime CPU deployment proof for 5p_ptbr_15m_100mtok (ptbr_champ_v3_100m_fp16.pt) using real MatMulNBits W4A8 ONNX graph + pure-NumPy bit-packed INT4 HostRAM Engram table",
+    "source_checkpoint": "results/phase5_gate5p/ptbr_champ_v3_100m_fp16.pt",
+    "source_checkpoint_sha256": "904f4ce67a8715e9b32d37ea5ef11fe44a59be0e56307988005fd995d78a8aba",
+    "rel_fkl_calibration": {
+      "unique_train_tokens": 409600,
+      "steps": 200,
+      "batch_size": 8,
+      "seq_len": 256,
+      "seed": 202652,
+      "extra_deployed_bytes": 0
+    },
+    "onnx_bundle_dir": "results/phase5_gate5q/onnx_rescorer_v3",
+    "artifacts": {
+      "backbone_onnx": "rescorer_backbone_w4a8.onnx",
+      "engram_int4": "rescorer_engram_int4.bin",
+      "engram_meta": "rescorer_engram_meta.json"
+    },
+    "size_budgets": {
+      "engram_int4_max_mib": 4.5,
+      "total_bundle_max_mib": 12.0
+    },
+    "verification": {
+      "zero_pytorch_at_inference": true,
+      "execution_provider": "CPUExecutionProvider",
+      "parity_sample_hyps": 64,
+      "blind_wer_target_4mean_pct": 9.45,
+      "blind_wer_tolerance_pp": 0.05,
+      "cpu_latency_threads": [4, 6],
+      "nbest_bundle_sha256": "54e1ab540d55ab3d6b63811fcc5edb3e7072fa1b05f4e427c23e7e96d9fbfb7a",
+      "locked_weights_source": "results/phase5_gate5p/nbest_eval_5p_ptbr_15m_100mtok.json (rel_fkl_w4_all pure_neural_w4gram_0, tuned strictly on val_clean + val_spk)"
+    }
+  },
+  "track_5q2": {
+    "description": "Scale PT-BR rescorer to 28.6M architecture tier (d=512, 8L, 8h/2kv, mlp=1536, 262k x 32 Engram -> 25.241M active / 33.630M total at vocab=1536, 16.984 MiB W4+RAM4) on exact same 102M leak-free PT-BR stream + Gate 3G zero-byte rel_fkl PTQ",
+    "arm": "5q_ptbr_28m_100mtok",
+    "dim": 512,
+    "layers": 8,
+    "heads": 8,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "mlp_hidden": 1536,
+    "vocab_size": 1536,
+    "engram_layers": [1, 2],
+    "engram_orders": [2, 3],
+    "engram_heads": 2,
+    "engram_num_rows": 32768,
+    "engram_table_dim": 32,
+    "active_params": 25241490,
+    "total_params": 33630098,
+    "deployed_w4_ram4_mib": 16.984,
+    "baseline_reference": "5p_ptbr_15m_100mtok (11.151 MiB W4+RAM4, 100.01M tok, blind pure-neural rel_fkl W4-all = 9.45% 4-mean / 8.59% CV17 Clean / 11.66% CV17 Spoken)",
+    "corpus_mix_streaming": {
+      "wikimedia_wikipedia_20231101_pt_cc_by_sa_4": 0.6,
+      "huggingfacefw_fineweb2_por_latn_odc_by_1": 0.3,
+      "helsinki_nlp_europarl_en_pt_cc0": 0.1,
+      "stream_target_tokens": 102000000
+    },
+    "anti_leakage_guard": {
+      "source": "https://raw.githubusercontent.com/marcelolx/bemtevi/main/phase4/heldout_dedup_texts.json",
+      "heldout_texts": 793,
+      "policy": "Zero exact normalized sentence AND zero normalized word 7-gram overlap post-tokenization on both train and val"
+    },
+    "seed": 44,
+    "steps": 12208,
+    "batch_size": 32,
+    "grad_accum": 1,
+    "seq_len": 256,
+    "tokens_per_run": 100007936,
+    "rel_fkl_ptq": {
+      "unique_train_tokens": 409600,
+      "steps": 200,
+      "batch_size": 8,
+      "extra_deployed_bytes": 0
+    },
+    "nbest_bundle_sha256": "54e1ab540d55ab3d6b63811fcc5edb3e7072fa1b05f4e427c23e7e96d9fbfb7a",
+    "tune_splits_only": ["val_clean", "val_spk"],
+    "blind_test_splits": ["fleurs_test_clean", "fleurs_test_spk", "cv_test_clean", "cv_test_spk"],
+    "total_blind_clips": 2418,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "single_model_tuning_grid": {
+      "w_neural": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5],
+      "w_4gram": [0.0, 0.03, 0.06, 0.09, 0.12, 0.15],
+      "w_ilm": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3],
+      "len_bonus": [-0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15]
+    },
+    "ensemble_tuning_grid": {
+      "w_neural_tot": [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5],
+      "alpha_v4": [0.25, 0.4, 0.5, 0.6, 0.75, 1.0],
+      "w_4gram": [0.0, 0.05, 0.1],
+      "w_ilm": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25],
+      "tok_bonus": [-0.1, -0.05, 0.0, 0.05, 0.1],
+      "word_bonus": [-0.2, -0.1, 0.0, 0.1, 0.2]
+    },
+    "promote_criterion": "Paired 10,000-resample 4-split macro cluster bootstrap p < 0.05 vs 5p_ptbr_15m_100mtok (9.45% rel_fkl W4-all pure-neural)",
+    "promote_onnx_bundle_dir": "results/phase5_gate5q/onnx_rescorer_v4",
+    "promote_max_bundle_mib": 20.0
+  },
+  "track_5q3": {
+    "description": "Real Python code transfer proof for 20W Brain Core v2 (champ_g6 vs iso-FLOP dense) on strictly permissive streamed Python code",
+    "dataset_source": "codeparrot/codeparrot-clean (streaming=True)",
+    "allowed_licenses": ["mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause"],
+    "exclude_autogenerated": true,
+    "split_policy": "Deterministic SHA-256 repo_name bucketing (0..95 train, 96..97 code_val, 98..99 code_test) + global content hash deduplication -> 0 repo overlap AND 0 file overlap",
+    "target_tokens": {
+      "code_train_min": 14000000,
+      "code_val_min": 200000,
+      "code_test_min": 200000
+    },
+    "tokenizer": {
+      "type": "ByteLevel BPE (tokenizers)",
+      "vocab_size": 8192,
+      "trained_strictly_on": "code_train subset ONLY (0 code_val / 0 code_test files)"
+    },
+    "seeds": [42, 43],
+    "steps": 1500,
+    "batch_size": 16,
+    "grad_accum": 1,
+    "seq_len": 512,
+    "tokens_per_run": 12288000,
+    "arms": {
+      "5q_code_dense": {
+        "dim": 384,
+        "layers": 6,
+        "heads": 6,
+        "kv_heads": 2,
+        "mlp_hidden": 1024,
+        "active_params": 12589440,
+        "deployed_w4_mib": 6.198
+      },
+      "5q_code_champ_g6": {
+        "dim": 384,
+        "layers": 6,
+        "heads": 6,
+        "kv_heads": 2,
+        "mlp_hidden": 1024,
+        "global_layers": [2, 5],
+        "swa_window": 64,
+        "attn_gate_mode": "all",
+        "use_direct_ag": true,
+        "engram_layers": [1, 2],
+        "engram_num_rows": 65536,
+        "engram_table_dim": 32,
+        "active_params": 12819110,
+        "total_params": 29596326,
+        "mac_ratio_vs_dense": 0.97182,
+        "mac_no_head_ratio_vs_dense": 0.96347,
+        "deployed_w4_ram4_mib": 15.345
+      }
+    },
+    "evals": [
+      "code_val and code_test FP32, W4-all (w4a8_all), wfW4, rel_fkl W4-all (409.6k unique train Python tokens), E8-4bit (e8_4bit_all4)",
+      "Engram-On minus Engram-Off ablation (overall PPL/NLL + per-category breakdown)",
+      "Python tokenize-aligned NLL breakdown: identifier vs keyword vs operator_punct vs indent_ws vs literal_comment",
+      "Long-file Python extrapolation T=512 -> 1024 (2x) -> 2048 (4x) with position-bin PPL"
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H5Q.1",
+      "track": "5Q.1",
+      "desc": "5p_ptbr_15m_100mtok exports cleanly to a real zero-PyTorch ONNX Runtime CPU MatMulNBits W4A8 graph + bit-packed INT4 NumPy Engram table (total <= 12.0 MiB, Engram <= 4.5 MiB), reproduces blind 2,418-clip 4-split mean WER within 9.45% +/- 0.05% purely in NumPy + ONNX Runtime CPU, with tight log-probability parity vs PyTorch rel_fkl W4-all and low CPU latency at threads=4 and threads=6"
+    },
+    {
+      "id": "H5Q.2",
+      "track": "5Q.2",
+      "desc": "Scaling the PT-BR rescorer from 13.4M active (11.15 MiB) to the 28.6M architecture tier (25.24M active at vocab=1536, 16.98 MiB W4+RAM4) on the exact same 102M leak-free PT-BR stream + Gate 3G zero-byte rel_fkl PTQ reduces PT-BR val PPL and blind 2,418-clip 4-split WER below 5p_ptbr_15m_100mtok (9.45%), tested via 10,000 paired cluster bootstraps (strictly val-only tuned)"
+    },
+    {
+      "id": "H5Q.3",
+      "track": "5Q.3",
+      "desc": "On strictly permissive Python code (0 repo/file overlap, seq_len=512, 2 seeds), sub-FLOP 5q_code_champ_g6 (0.9718x MACs) beats iso-FLOP 5q_code_dense on code_val and code_test across FP32, W4-all, rel_fkl W4-all, and E8-4bit, exhibits positive Engram gain concentrated on identifiers/APIs and idiomatic code tokens, and achieves substantially better T=512 -> 2048 (4x) long-file extrapolation via 2:1 SWA-RoPE + Global-NoPE"
+    }
+  ]
+}

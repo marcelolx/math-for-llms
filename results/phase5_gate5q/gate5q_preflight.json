@@ -1,0 +1,95 @@
+{
+  "device": "mps",
+  "accounting": {
+    "5p_ptbr_15m_100mtok": {
+      "active_params": 13419954,
+      "active_params_m": 13.42,
+      "total_params": 21808562,
+      "total_params_m": 21.8086,
+      "engram_table_params": 8388608,
+      "engram_table_to_active_ratio": 0.625,
+      "total_train_fwd_macs": 13901568.0,
+      "total_train_fwd_no_head_macs": 13311744.0,
+      "kv_2k_fp16_kib": 3236.52,
+      "kv_8k_fp16_kib": 12452.52,
+      "backbone_w4_exact_mib": 6.651,
+      "total_w4_ram4_mib": 11.151,
+      "total_w4_ram8_mib": 15.151
+    },
+    "5q_ptbr_28m_100mtok": {
+      "active_params": 25241154,
+      "active_params_m": 25.2412,
+      "total_params": 33629762,
+      "total_params_m": 33.6298,
+      "engram_table_params": 8388608,
+      "engram_table_to_active_ratio": 0.332,
+      "total_train_fwd_macs": 25883648.0,
+      "total_train_fwd_no_head_macs": 25097216.0,
+      "kv_2k_fp16_kib": 3238.02,
+      "kv_8k_fp16_kib": 12454.02,
+      "backbone_w4_exact_mib": 12.484,
+      "total_w4_ram4_mib": 16.984,
+      "total_w4_ram8_mib": 20.984
+    },
+    "5q_code_dense": {
+      "active_params": 12588672,
+      "active_params_m": 12.5887,
+      "total_params": 12588672,
+      "total_params_m": 12.5887,
+      "engram_table_params": 0,
+      "engram_table_to_active_ratio": 0.0,
+      "total_train_fwd_macs": 13762560.0,
+      "total_train_fwd_no_head_macs": 10616832.0,
+      "kv_2k_fp16_kib": 6144.0,
+      "kv_8k_fp16_kib": 24576.0,
+      "backbone_w4_exact_mib": 6.198,
+      "total_w4_ram4_mib": 6.198,
+      "total_w4_ram8_mib": 6.198
+    },
+    "5q_code_champ_g6": {
+      "active_params": 12819110,
+      "active_params_m": 12.8191,
+      "total_params": 29596326,
+      "total_params_m": 29.5963,
+      "engram_table_params": 16777216,
+      "engram_table_to_active_ratio": 1.309,
+      "total_train_fwd_macs": 13374720.0,
+      "total_train_fwd_no_head_macs": 10228992.0,
+      "kv_2k_fp16_kib": 2180.52,
+      "kv_8k_fp16_kib": 8324.52,
+      "backbone_w4_exact_mib": 6.345,
+      "total_w4_ram4_mib": 15.345,
+      "total_w4_ram8_mib": 23.345,
+      "mac_ratio_vs_dense": 0.97182,
+      "mac_no_head_ratio_vs_dense": 0.96347
+    }
+  },
+  "checks": {
+    "ort_matmul_nbits": {
+      "onnx_version": "1.24.0",
+      "ort_version": "1.32.0",
+      "acc1_max_abs_vs_fp32_ref": 0.0,
+      "acc1_mean_abs_vs_fp32_ref": 0.0,
+      "acc4_max_abs_vs_fp32_ref": 0.099194,
+      "acc4_mean_abs_vs_fp32_ref": 0.012104
+    },
+    "5q_ptbr_28m_100mtok": {
+      "seq_len": 128,
+      "splits_checked": 7,
+      "max_prefix_leak": 0.0,
+      "min_future_diff": 2.4526,
+      "max_kv_decode_diff": 7.391e-06,
+      "max_cpu_offload_decode_diff": 7.391e-06,
+      "max_weight_fold_diff": 0.0
+    },
+    "5q_code_champ_g6": {
+      "seq_len": 128,
+      "splits_checked": 7,
+      "max_prefix_leak": 0.0,
+      "min_future_diff": 1.8413,
+      "max_kv_decode_diff": 4.292e-06,
+      "max_cpu_offload_decode_diff": 4.292e-06,
+      "max_weight_fold_diff": 0.0
+    }
+  }
+}

@@ -4,6 +4,10 @@ refs/
 *.pt
 *.bin
 *.safetensors
+*.onnx
+*.npz
+results/phase5_gate5q/onnx_rescorer_*/
+results/phase5_gate5q/tmp_*/
 .venv/
 *.egg-info/
 __pycache__/
