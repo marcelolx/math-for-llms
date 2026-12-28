@@ -1,0 +1,85 @@
+{
+  "device": "cpu",
+  "checks": {
+    "1_prereg_provenance": {
+      "prereg_sha256": "b08b86a2e848a7bb32f74b7856df5409bca2e424e66b8128a64c296b80a37305",
+      "prereg_commit": "d7b825cae8b9da5eb1eccbd0510e9c29ebd50738",
+      "prereg_commit_ts": 1798423652,
+      "earliest_artifact_delta_sec": 499.0,
+      "n_core_artifact_jsons": 10,
+      "status": "PASS"
+    },
+    "2_rfc8259_json_strict": {
+      "files_checked": 14,
+      "non_finite_constants_found": 0,
+      "status": "PASS"
+    },
+    "3_track_5q1_onnx_zero_pytorch": {
+      "onnx_mib": 6.8491,
+      "engram_int4_mib": 4.5,
+      "total_bundle_mib": 11.3507,
+      "sha256_all_match": true,
+      "live_zero_pytorch_spotcheck_32hyps": {
+        "zero_pytorch_verified": true,
+        "ort_providers": [
+          "CPUExecutionProvider"
+        ],
+        "max_abs_diff_vs_saved_gz": 8.9e-05,
+        "mean_abs_diff_vs_saved_gz": 9e-06,
+        "max_pad_leak": 0.0
+      },
+      "recomputed_blind_4mean_wer_pct": 9.447,
+      "abs_diff_vs_report_pp": 0.0,
+      "status": "PASS"
+    },
+    "4_track_5q2_ptbr_v4_leak_and_bootstrap": {
+      "anti_leakage": {
+        "re_audited_raw_bins": true,
+        "train_sents_decoded": 1961933,
+        "val_sents_decoded": 2000,
+        "train_exact_hits": 0,
+        "train_7gram_hits": 0,
+        "val_exact_hits": 0,
+        "val_7gram_hits": 0
+      },
+      "modes_reverified_10k_bootstrap": {
+        "fp32": {
+          "pure_4mean_wer_pct": 9.652,
+          "p_vs_beam8": 0.0,
+          "diff_vs_v3_pp": 0.186,
+          "p_vs_v3": 0.0442
+        },
+        "w4a8_all": {
+          "pure_4mean_wer_pct": 9.65,
+          "p_vs_beam8": 0.0,
+          "diff_vs_v3_pp": 0.195,
+          "p_vs_v3": 0.0364
+        },
+        "rel_fkl_w4_all": {
+          "pure_4mean_wer_pct": 9.685,
+          "p_vs_beam8": 0.0,
+          "diff_vs_v3_pp": 0.233,
+          "p_vs_v3": 0.0124
+        }
+      },
+      "ensemble_rel_fkl_4mean_wer_pct": 9.51,
+      "max_wer_or_p_discrepancy": 0.0,
+      "status": "PASS"
+    },
+    "5_track_5q3_python_code_audit": {
+      "licenses_verified_permissive_only": [
+        "apache-2.0",
+        "bsd-2-clause",
+        "bsd-3-clause",
+        "mit"
+      ],
+      "overlap_all_zero": true,
+      "code_val_tokens": 262037,
+      "code_test_tokens": 261434,
+      "sub_flop_mac_ratio": 0.97182,
+      "seed_aggregation_exact": true,
+      "status": "PASS"
+    }
+  },
+  "verdict": "ALL_5_CHECKS_PASS"
+}
