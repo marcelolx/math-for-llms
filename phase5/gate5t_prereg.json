@@ -1,0 +1,301 @@
+{
+  "gate": "5T",
+  "title": "Phase 5 Gate 5T: Zero-Shortcut Open-Domain FWEM 10x Template Diversity + Dropout/Early-Stop Fix and 58.8M Zero-PyTorch ONNX W4A8 + NumPy INT4 Engram CPU Edge Decode Proof",
+  "branch": "phase5-gate5t",
+  "hardware": "Apple MacBook Pro M4 Pro (MPS, 24 GB unified memory, 14-core CPU, $0.00 cloud spend)",
+  "hard_constraints": {
+    "cloud_spend_usd": 0.0,
+    "never_touch_delevo": true,
+    "max_committed_results_mb": 5.0,
+    "delete_all_temp_bin_pt_onnx_after_audit": true
+  },
+  "model_accounting": {
+    "5t_fwedu_champ_g6": {
+      "dim": 512,
+      "layers": 8,
+      "heads": 8,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "mlp_hidden": 1536,
+      "vocab_size": 8192,
+      "seq_len": 512,
+      "arch": "hybrid_swa_nope",
+      "global_layers": [
+        2,
+        5,
+        7
+      ],
+      "swa_window": 64,
+      "attn_gate_mode": "all",
+      "use_direct_ag": true,
+      "use_engram": true,
+      "engram_layers": [
+        1,
+        2
+      ],
+      "engram_num_rows": 131072,
+      "engram_table_dim": 32,
+      "active_params": 28649026,
+      "total_params": 62203458,
+      "deployed_w4_ram4_mib": 32.16,
+      "kv_state_fp16_kib_by_T": {
+        "512": 934.02,
+        "2048": 3238.02,
+        "4096": 6310.02,
+        "8192": 12454.02
+      }
+    },
+    "5t_lrg_dense": {
+      "dim": 640,
+      "layers": 12,
+      "heads": 10,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "mlp_hidden": 1792,
+      "vocab_size": 8192,
+      "seq_len": 256,
+      "arch": "dense",
+      "global_layers": [],
+      "swa_window": 64,
+      "attn_gate_mode": "none",
+      "use_direct_ag": false,
+      "use_engram": false,
+      "engram_layers": [
+        1,
+        2
+      ],
+      "engram_num_rows": 65536,
+      "engram_table_dim": 32,
+      "active_params": 58344576,
+      "total_params": 58344576,
+      "deployed_w4_ram4_mib": 28.715,
+      "kv_state_fp16_kib_by_T": {
+        "512": 3072.0,
+        "2048": 12288.0,
+        "4096": 24576.0,
+        "8192": 49152.0
+      }
+    },
+    "5t_lrg_champ_g6": {
+      "dim": 640,
+      "layers": 12,
+      "heads": 10,
+      "kv_heads": 2,
+      "head_dim": 64,
+      "mlp_hidden": 1792,
+      "vocab_size": 8192,
+      "seq_len": 256,
+      "arch": "hybrid_swa_nope",
+      "global_layers": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "swa_window": 64,
+      "attn_gate_mode": "all",
+      "use_direct_ag": true,
+      "use_engram": true,
+      "engram_layers": [
+        1,
+        2
+      ],
+      "engram_num_rows": 131072,
+      "engram_table_dim": 32,
+      "active_params": 58805498,
+      "total_params": 92359930,
+      "deployed_w4_ram4_mib": 47.036,
+      "kv_state_fp16_kib_by_T": {
+        "512": 1287.52,
+        "2048": 4359.52,
+        "4096": 8455.52,
+        "8192": 16647.52
+      }
+    }
+  },
+  "track_5t1": {
+    "hypothesis": "H5T.1",
+    "description": "Re-train frozen 28.65M FineWeb-Edu champ_g6 (40.96M tok, 2,500 st, s42; verify test_ppl ~ 30.00), expand ONLY training template pool ~10x with strictly disjoint validation split, train 2 seeds (42, 43) of MultiSlotSpanFWEM5T(k_slots=4, adapter_dropout=0.15, weight_decay=0.02) for 1,500 steps with periodic disjoint-val checkpointing every 100 steps (best_val_step selected strictly on val; fixed step=1000 also logged transparently), and evaluate on the EXACT Gate 5P.1/5R.2/5S.2 OpenDomainProseDataset('eval') held-out benchmark (400 unseen entities, 64 episodes/regime).",
+    "backbone_training": {
+      "arm": "5t_fwedu_champ_g6",
+      "dataset": "HuggingFaceFW/fineweb-edu (sample-10BT)",
+      "tokenizer": "data/wikitext103_8k/tokenizer.json (vocab=8192)",
+      "train_tokens": 40960000,
+      "steps": 2500,
+      "effective_batch_size": 32,
+      "micro_batch_size": 16,
+      "grad_accum": 2,
+      "seq_len": 512,
+      "seed": 42,
+      "expected_test_ppl_approx": 30.0
+    },
+    "dataset_disjointness_audit": {
+      "n_train_entities": 1600,
+      "n_val_entities": 100,
+      "n_eval_entities": 400,
+      "n_train_fact_init_templates": 112,
+      "n_train_fact_overwrite_templates": 84,
+      "n_train_query_templates": 112,
+      "n_val_fact_init_templates": 12,
+      "n_val_fact_overwrite_templates": 8,
+      "n_val_query_templates": 12,
+      "n_eval_fact_init_templates": 11,
+      "n_eval_fact_overwrite_templates": 7,
+      "n_eval_query_templates": 11,
+      "per_rel_train_counts": {
+        "location": {
+          "init": 32,
+          "overwrite": 24,
+          "query": 32
+        },
+        "division": {
+          "init": 32,
+          "overwrite": 24,
+          "query": 32
+        },
+        "affiliation": {
+          "init": 32,
+          "overwrite": 24,
+          "query": 32
+        },
+        "serial": {
+          "init": 16,
+          "overwrite": 12,
+          "query": 16
+        }
+      },
+      "overlaps": {
+        "train_eval_entities": 0,
+        "train_val_entities": 0,
+        "val_eval_entities": 0,
+        "train_eval_entity_words": 0,
+        "train_val_entity_words": 0,
+        "val_eval_entity_words": 0,
+        "train_eval_fact_templates": 0,
+        "train_val_fact_templates": 0,
+        "val_eval_fact_templates": 0,
+        "train_eval_query_templates": 0,
+        "train_val_query_templates": 0,
+        "val_eval_query_templates": 0
+      },
+      "all_zero_overlap": true
+    },
+    "fwem_training": {
+      "k_slots": 4,
+      "seeds": [
+        42,
+        43
+      ],
+      "max_steps": 1500,
+      "fixed_ref_step": 1000,
+      "val_every_steps": 100,
+      "val_episodes": 32,
+      "val_eval_seed": 77001,
+      "val_selection_rule": "Strictly highest disjoint-val ID4 Gist All EM, tie-broken by val ID4 Gist All F1 (NEVER touching held-out eval split!)",
+      "batch_size": 8,
+      "lr": 0.001,
+      "adapter_dropout": 0.15,
+      "weight_decay": 0.02,
+      "eval_episodes_per_regime": 64,
+      "eval_id4_seed": 91001,
+      "eval_ood8_seed": 92001
+    },
+    "zero_shortcut_invariants": {
+      "special_trigger_tokens": 0,
+      "pure_h_t_read_gate_in_features": 512,
+      "has_hit_m2": false,
+      "has_m_tok_res": false,
+      "has_v_res": false,
+      "has_rel_q_code_tokens": false,
+      "lm_mem_off_max_diff": 0.0,
+      "fwem_int8_bytes": 396288,
+      "verbatim_bytes": 5120,
+      "max_wy_parity_diff": 1e-05,
+      "max_slot_orth_err": 1e-05
+    },
+    "references": {
+      "gate5r2_wt103_28m_4slot": {
+        "id4_gist_all_em": 36.52,
+        "id4_gist_all_f1": 43.16,
+        "id4_gist_std_em": 46.48,
+        "id4_gist_ovw_em": 26.56,
+        "id4_verb_em": 94.92,
+        "ood8_gist_all_em": 29.49,
+        "ood8_w4_i8_gist_all_em": 27.34,
+        "ood8_verb_em": 89.45
+      },
+      "gate5s2_fwedu_28m_4slot_st1000": {
+        "id4_gist_all_em": 32.62,
+        "id4_gist_all_f1": 41.02,
+        "id4_gist_std_em": 34.38,
+        "id4_gist_ovw_em": 30.86,
+        "id4_verb_em": 95.7,
+        "ood8_gist_all_em": 25.59,
+        "ood8_w4_i8_gist_all_em": 24.41,
+        "ood8_verb_em": 90.62
+      }
+    },
+    "pass_criteria": {
+      "id4_gist_all_em_min_pct": 46.5,
+      "id4_gist_all_em_stretch_pct": 55.0,
+      "ood8_gist_all_em_min_pct": 35.5,
+      "ood8_gist_all_em_stretch_pct": 42.0,
+      "id4_verb_em_min_pct": 94.0,
+      "ood8_verb_em_min_pct": 88.0,
+      "lm_mem_off_diff_exact": 0.0,
+      "wy_parity_max_diff": 1e-05,
+      "slot_orth_max_err": 1e-05
+    }
+  },
+  "track_5t2": {
+    "hypothesis": "H5T.2",
+    "description": "Export folded 58.81M 5m_lrg_champ_g6 (2:1 SWA64-RoPE + Global-NoPE + all-layer g6 + folded direct_ag + external pure-NumPy bit-packed INT4 HostRAM Engram 131k x 32) and matched 58.34M 5m_lrg_dense (Full-RoPE) to real autoregressive KV-cached ONNX MatMulNBits W4A8 (block_size=32, symmetric 4-bit, accuracy_level=4), verify autoregressive token-by-token parity vs PyTorch W4A8 reference and 0.0 causal leak, and benchmark strict zero-PyTorch ('torch' not in sys.modules) CPUExecutionProvider B=1 autoregressive decode at T=512, 2048, 4096, 8192 (threads=4 and 6).",
+    "models": [
+      "5t_lrg_champ_g6",
+      "5t_lrg_dense"
+    ],
+    "weight_quant": {
+      "op": "com.microsoft::MatMulNBits",
+      "bits": 4,
+      "symmetric": true,
+      "block_size": 32,
+      "accuracy_level": 4,
+      "engram_format": "Pure-NumPy bit-packed INT4 + FP16 per-row scales (18.000 MiB for 1,048,576 x 32)"
+    },
+    "parity_protocol": {
+      "init_seed": 42,
+      "perturb_seed": 514159,
+      "prefill_tokens": 16,
+      "decode_tokens": 16,
+      "total_tokens_verified": 32,
+      "max_abs_logit_diff_vs_pytorch_w4a8_max": 0.01,
+      "causal_leak_exact": 0.0
+    },
+    "benchmark_protocol": {
+      "provider": "CPUExecutionProvider",
+      "zero_pytorch_guard": "assert 'torch' not in sys.modules",
+      "batch_size": 1,
+      "context_lengths": [
+        512,
+        2048,
+        4096,
+        8192
+      ],
+      "threads_list": [
+        4,
+        6
+      ],
+      "warmup_tokens": 8,
+      "timed_decode_tokens": 64,
+      "repeats": 3,
+      "expected_8k_kv_ratio_dense_over_champ": 2.9525
+    },
+    "pass_criteria": {
+      "max_logit_diff_lt": 0.01,
+      "causal_leak_exact": 0.0,
+      "kv_8k_ratio_min": 2.9,
+      "cpu_b1_t8192_speedup_min": 1.25,
+      "zero_pytorch_verified": true
+    }
+  }
+}
