@@ -21,4 +21,56 @@
    - **`Freeze-Slow` (`DROP`):** Under-adapts (`6.268`) while still forgetting `+22.78` PPL because mutating Engram + norm/gate scales corrupts general lexical memory.
 4. **5A.4 Unified "20W Brain" Prototype (`4/4` Pooled-Holm SIG — Post-Audit `CONDITIONAL / PROTOTYPE ONLY`):**
    - Composing `Forget-Sparse FWEM` (`0.378 MiB` INT8) + `5.00 KiB` Verbatim (`1.091 MiB` W4/FP16 static adapter → **`16.818 MiB` true deployed total**, `31.591M / 14.814M` active params) onto **100% frozen `5a_champ_g6`** gives **exact `0.00e+00` `val.bin` LM interference**, `ID4 Gist = 98.63%` (`Off = 2.96%`, `Der = 18.98%`), `ID4 W4+INT8 = 98.37%`, **`2× OOD8 W4-all + INT8 FWEM` = `87.04%` Gist / `100.00%` Verbatim EM / `99.61%` Local / `100.00%` Gate F1**, `100.0%` intra-chunk overwrite via exact triangular WY delta (`H3`), `0.0%` gate-0 verbatim bypass (`H2`), and `2.15×–2.22×` real `B=1` short-circuit skip speedup (`M3`).
-   - **Audit-verified caveats carried to Phase 6 (`REVIEW_5A HIGH-1`, `HIGH-2`, `H1`):** Do NOT ship open-domain until removing (a) `hit_m2` token-equality read-gate shortcut (zeroing drops `local_acc` to `3.12%`, `HIGH-1`), (b) `v_res` additive verbatim highway + hardcoded `REL_CODE/Q_CODE` parser (zeroing `v_res` drops `verbatim_em_acc` to `0.00%`, `HIGH-2`), and (c) step-0 `m_tok_res` highway (`no_res_highway = 2.34%`, `H1`) on natural multi-token prose. Also note `gsq2s` skipped `tok_emb` (`24.59%`, `MEDIUM-3`) and `5A.3` tested one `pre_lr = 5e-4` on a base non-RL LM (`MEDIUM-4`).
+   - **Audit-verified caveats carried to Phase 6 (`REVIEW_5A HIGH-1`, `HIGH-2`, `H1`):** Do NOT ship open-domain until removing (a) `hit_m2` token-equality read-gate shortcut (zeroing drops `local_acc` to `3.12%`, `HIGH-1`), (b) `v_res` additive verbatim highway + hardcoded `REL_CODE/Q_CODE` parser (zeroing `v_res` drops `verbatim_em_acc` to `0.00%`, `HIGH-2`), and (c) step-0 `m_tok_res` highway (`no_res_highway = 2.34%`, `H1`) on natural multi-token prose. Also note `gsq2s` skipped `tok_emb` (`24.59%`, `MEDIUM-3`) and `5A.3` tested one `pre_lr = 5e-4` on a base non-RL LM (`MEDIUM-4`). *(All three FWEM shortcuts were subsequently eliminated and independently CPU-audited in Gates `5P.1`, `5R.2`, and `5S.2` below!)*
+
+---
+
+## Gate 5M — Scaling Curve (`12.8M → 58.8M`), Multi-Stream Continuous Patching & Leak-Free PT-BR Rescorer v1 (`phase5-gate5m`, MacBook Pro M4 Pro MPS, `$0.00` Cloud)
+
+- **Reports:** [GATE5M_REPORT.md](file:///C:/Users/marce/projects/math-for-llms/phase5/GATE5M_REPORT.md) | [REVIEW_5M.md](file:///C:/Users/marce/projects/math-for-llms/phase5/REVIEW_5M.md) (**`7/7 PASS`**, CPU-only audit).
+- **Scaling (`12.8M → 28.6M → 58.8M`, 2 seeds):** Strictly sub-FLOP `28.6M` `med_champ_g6` (`37.169` val / `38.109` W4-all) beat `58.3M` `lrg_dense` (`37.541 / 38.434`) at **`0.49×` active params**; `58.8M` `lrg_champ_g6` hit **`35.474` val / `34.567` test / `36.187` W4-all**, `2.95×` smaller 8K KV, **`1.79×` faster MPS `B=16 @8K`**, zero unseen-2g OOD regression (`2/2` seeds), and `0.0` causal leak / `2.10e-5` `Multi-Stream` continuous-patch prefill-to-decode parity.
+- **PT-BR Rescorer v1 (`5m_ptbr_champ_g6`, `8.90 MiB` W4+R4):** `0` held-out 7-grams across `503,917` train + `2,000` val sentences; beat dense on clean PT-BR val PPL (`10.473` vs `10.853`, W4 `10.700` vs `11.179`) and proper nouns (`9.332` vs `9.832`) at `14.8–20.6 ms`/8-hyp CPU.
+
+---
+
+## Gate 5N — Sub-10% Blind PT-BR Neural Rescorer v2 (`9.88%`), `T=1024 → 8K` Long-Context Extrapolation & Fused INT4 HostRAM Engram (`phase5-gate5n`, MacBook Pro M4 Pro, `$0.00` Cloud)
+
+- **Reports:** [GATE5N_REPORT.md](file:///C:/Users/marce/projects/math-for-llms/phase5/GATE5N_REPORT.md) | [REVIEW_5N.md](file:///C:/Users/marce/projects/math-for-llms/phase5/REVIEW_5N.md) (**`7/7 PASS`**, `5/5` hypotheses passed).
+- **Blind 2,418-Clip `bemtevi v2.0.1` Rescoring:** Leak-free `11.15 MiB` W4+R4 `5n_ptbr_champ_v2` (`42.6M` Wiki+FineWeb-2+Europarl PT-BR tokens, `262k×32` Engram, `18.6 ms` CPU/8-hyp) broke **sub-10% 4-split mean WER (`9.88%` pure-neural `w_4gram=0`, `p < 2e-4`, `-0.75 pp` vs `beam4_lm`; `CV17 Clean = 8.90%`, `FLEURS Spoken = 6.38%`)**.
+- **`T=1024 → 8K` Extrapolation (`28.6M`, 2 seeds, `0.947×` sub-FLOP):** `5n_lc_champ_g6` beat dense by **`-4.53` val PPL (`-11.7%`)**, extrapolated smoothly to **8K (`33.08` vs `60.24`; `4K–8K` tail `33.17` vs `85.69`)** with `7.7×` stronger 4K Passkey retrieval gain.
+- **Fused Bit-Packed INT4 HostRAM Engram Kernel:** `0.00e+00` CPU / `4.77e-6` MPS parity, **`1.31×` faster MPS `B=1 @8K`**, and **up to `1.20×` faster than dense on CPU `B=1` across `1K–8K`**.
+
+---
+
+## Gate 5P — Zero-Shortcut Open-Domain Prose FWEM, `9.45%` 100M-Tok PT-BR Rescorer v3 & `100M` 4-Point Scaling Anchor (`phase5-gate5p`, MacBook Pro M4 Pro, `$0.00` Cloud)
+
+- **Reports:** [GATE5P_REPORT.md](file:///C:/Users/marce/projects/math-for-llms/phase5/GATE5P_REPORT.md) | [REVIEW_5P.md](file:///C:/Users/marce/projects/math-for-llms/phase5/REVIEW_5P.md) (**`5/5 PASS`**).
+- **Track 5P.1 (Zero-Shortcut Open-Domain Prose FWEM):** Closed ALL Gate `5A.4` shortcuts (`0` special tokens, `0` `hit_m2`, `0` `m_tok_res`/`v_res`, `0` `REL_CODE`/`Q_CODE`, `0.00e+00` LM diff): `99.7–99.9%` pure-`h_t` Gate F1, `94–98%` Local EM, `Forget-Sparse` `+7.0 pp` ID4 Overwrite EM & `2×` lower OOD8 stale rate, `81.6%` ID4 / `63.3%` OOD8 schema-free `5 KiB` Verbatim EM.
+- **Track 5P.2 (Promoted PT-BR Rescorer v3 — `9.45%` Pure Neural):** Iso-size `11.15 MiB` `5p_ptbr_15m_100mtok` (`100M` leak-free PT-BR tok) + Gate `3G` zero-byte `rel_fkl` W4-all cut blind 2,418-clip 4-mean WER from **`9.88% → 9.45%` (`p = 0.0012` vs `5n_v2`, `-1.18 pp` vs `v2.0.1 beam4_lm`; `FLEURS Clean = 8.24%` / `6.23%` Spoken KP, `FLEURS-Spk = 9.32%`, `CV17 Clean = 8.59%`, `CV17-Spk = 11.66%`)**, recovering `34.0%` of the entire `K=8` Oracle ceiling!
+- **Track 5P.3 (`100M`-Tier 4-Point Power-Law Anchor):** `94.2M` `champ_g6` beat `93.6M` dense (**`34.501` vs `36.363` val**, **`35.154` vs `37.130` W4-all**, all OOD N-grams negative, `2.95×` smaller 8K KV, **`1.23×` faster CPU `B=1` & `1.87×` faster MPS `B=16 @8K`**), projecting **`300M / 500M` `champ_g6` ≡ `464M / 727M` Dense**!
+
+---
+
+## Gate 5Q — Zero-PyTorch ONNX W4A8 Edge Rescorer (`11.35 MiB`, `9.45%`, `12.65 ms`), `28.6M` PT-BR Study & Python Code Transfer (`phase5-gate5q`, MacBook Pro M4 Pro, `$0.00` Cloud)
+
+- **Reports:** [GATE5Q_REPORT.md](file:///C:/Users/marce/projects/math-for-llms/phase5/GATE5Q_REPORT.md) | [REVIEW_5Q.md](file:///C:/Users/marce/projects/math-for-llms/phase5/REVIEW_5Q.md) (**`5/5 PASS`**).
+- **Track 5Q.1 (Promoted Production Edge Bundle):** Exported `5p_ptbr_15m_100mtok` to a **`11.351 MiB` zero-PyTorch bundle** (`6.849 MiB` ONNX `MatMulNBits` W4A8 + `4.500 MiB` pure-NumPy bit-packed INT4 Engram, `assert 'torch' not in sys.modules`), reproducing **`9.447%`** blind 2,418-clip WER at **`12.65 ms` (`t=6`) / `14.27 ms` (`t=4`) CPU** per 8-hyp batch!
+- **Track 5Q.2 (Honest Negative — Written-Domain Over-Scaling):** Scaling PT-BR rescorer to `25.24M` (`16.98 MiB`) improved written PPL (`9.86 → 9.48`) & Punct F1 (`70.54%`) but regressed colloquial `cv_test_spk` (`11.66% → 12.23%`, 4-mean `9.69%`, `p = 0.0124` — not promoted).
+- **Track 5Q.3 (Python Code Transfer `PASS`):** Sub-FLOP `5q_code_champ_g6` (`0.9718×` MACs, 0/0/0 file overlap, 2 seeds) beat dense by **`-4.22%` FP32 / `-4.56%` W4 test PPL**, `-0.059 nats` on identifiers, and **`-11.8%` at `4×` `T=2048` extrapolation**.
+
+---
+
+## Gate 5R — Spoken-Domain `WiSE-FT` Diagnostic & `K=4` Multi-Slot Span-Write Prose FWEM (`12.8M` & `28.6M`) (`phase5-gate5r`, MacBook Pro M4 Pro, `$0.00` Cloud)
+
+- **Reports:** [GATE5R_REPORT.md](file:///C:/Users/marce/projects/math-for-llms/phase5/GATE5R_REPORT.md) | [REVIEW_5R.md](file:///C:/Users/marce/projects/math-for-llms/phase5/REVIEW_5R.md) (**`4/4 PASS`**).
+- **Track 5R.1 (Honest Diagnostic):** `14.0M` leak-free spoken PT-BR `WiSE-FT` cut spoken val PPL `17.57 → 15.23` (`λ=0.75`) and hit `p = 0.0356` win on `fleurs_test_spk` (`9.27%`), but ONNX `λ=0.25` scored `9.480%` (5P-locked) / `9.518%` (val-retuned, `p = 0.3152` vs `9.447%`) — not promoted.
+- **Track 5R.2 (`K=4` Span-Write FWEM `PASS`):** Orthonormal `K=4` quaternion/Gram-Schmidt span writes via exact batched WY updates (`< 1e-6` parity, exact same `0.3779 MiB` INT8 store, `0.00e+00` LM diff, `0` shortcuts) beat `K=1` on BOTH `12.8M` & `28.6M`, lifting frozen `28.6M` `champ_g6` to **`36.52%` ID4 Gist EM (`46.48%` Std, `94.92%` Verb)** and **`29.49%` OOD8 Gist EM (`27.34%` W4+I8, `89.45%` OOD8 W4+I8 Verb, `100.0%` pure-`h_t` Gate F1)**.
+
+---
+
+## Gate 5S — Discriminative MWER + MBR `bemtevi` Push & `FineWeb-Edu` Diverse-Web `28.6M` Bake-Off + FWEM (`phase5-gate5s`, MacBook Pro M4 Pro, `$0.00` Cloud)
+
+- **Reports:** [GATE5S_REPORT.md](file:///C:/Users/marce/projects/math-for-llms/phase5/GATE5S_REPORT.md) | [REVIEW_5S.md](file:///C:/Users/marce/projects/math-for-llms/phase5/REVIEW_5S.md) (**`4/4 PASS`**).
+- **Track 5S.1 (`bemtevi` Text-Only Ceiling Proved):** Decoded **`6,073`** leak-free real `bemtevi v2` `K=8` speech clips (`0` held-out hits) and ran Discriminative MWER + KL-anchored fine-tuning + zero-byte MBR decoding. Reached our **all-time best single-model `11.351 MiB` ONNX W4A8 blind WER (`9.357%` Hybrid MBR, `cv_s = 11.50%`, `KP Spoken = 8.35%`; MAP `9.402%` with `71.09%` Punct F1 & `27.94%` Prop err; Pure MBR `p = 0.0094` on `fleurs_test_spk = 9.24%`)**, `-0.087 pp` vs `9.447%` (`p = 0.2422` ns — honestly not promoted). Conclusively establishes **`~9.36–9.45%`** as the **text-only rescoring floor** of `bemtevi v2`'s `K=8` beam (`5p_v3` remains promoted).
+- **Track 5S.2 (`FineWeb-Edu` `41M` Tok Bake-Off `H5S.2a` DECISIVE PASS):** On modern diverse web text (`HuggingFaceFW/fineweb-edu` `sample-10BT`, `0` doc overlap), sub-FLOP `5s_fwedu_champ_g6` (`0.97687×` MACs) beat iso-FLOP `5s_fwedu_dense` across EVERY metric: **FP32 test PPL `29.998` vs `31.185` (`-3.81%`)**, **`W4-all` `30.936` vs `32.441` (`-4.64%`)**, **`4×` `T=2048` extrapolation `29.385` vs `32.795` (`-10.40%`; tail `-18.3%`)**, and **unseen 2-gram OOD NLL `-0.0708 nats`**!
+- **Track 5S.2 (`K=4` FWEM Overfitting Diagnosis):** On frozen `FineWeb-Edu` `28.6M`, `K=4` FWEM converged `2×` faster and **peaked at `42.2%–43.8%` ID4 Gist EM at steps `500–750` (`+6.5 pp` above `WT103` `36.52%`)**, setting all-time highs on Verbatim (`95.70%` ID4 / `90.62%` OOD8) and Overwrite (`30.86%` ID4) before overfitting the small `3–5` training template pool by step `1000` (`32.62%` ID4 / `25.59%` OOD8) — pinpointing `10×` template diversity + adapter dropout/early stopping (Gate `5T`) as the direct unlock.

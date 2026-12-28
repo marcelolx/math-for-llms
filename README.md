@@ -5,6 +5,7 @@
 - **Interactive Blog & Charts:** [marcelolx.github.io/math-for-llms](https://marcelolx.github.io/math-for-llms/)
 - **Full Technical Report (Suites 1–3):** [REPORT.md](REPORT.md)
 - **Phase 3 Audited Gate Reports (COMPLETE 9/9):** [Gate 3A](phase3/GATE3A_REPORT.md) · [Gate 3B](phase3/GATE3B_REPORT.md) · [Gate 3B+](phase3/GATE3B_PLUS_REPORT.md) · [Gate 3C](phase3/GATE3C_REPORT.md) · [Gate 3D](phase3/GATE3D_REPORT.md) · [Gate 3E](phase3/GATE3E_REPORT.md) · **[Gate 3F Finale](phase3/GATE3F_REPORT.md)** · [Gate 3G](phase3/GATE3G_REPORT.md) · [Gate 3H](phase3/GATE3H_REPORT.md) · [results.tsv](phase3/results.tsv)
+- **Phase 5 Audited Gate Reports ("20W Brain" Core v2 + `bemtevi` Edge Rescorer, `$0.00` Cloud):** [Phase 5 Notes](phase5/PHASE5_NOTES.md) · [Gate 5A](phase5/GATE5A_REPORT.md) · [Gate 5M](phase5/GATE5M_REPORT.md) · [Gate 5N](phase5/GATE5N_REPORT.md) · [Gate 5P](phase5/GATE5P_REPORT.md) · [Gate 5Q](phase5/GATE5Q_REPORT.md) · [Gate 5R](phase5/GATE5R_REPORT.md) · [Gate 5S](phase5/GATE5S_REPORT.md)
 - **Thematic Audit & Prior Art:** [00-formal-math-audit.md](00-formal-math-audit.md)
 - **On-Device PT-BR ASR Models:** [Bem-te-vi 81M (`marcelolx/bemtevi`)](https://huggingface.co/marcelolx/bemtevi) · [Whistle PT-BR v7/v10 (`marcelolx/whistle-ptbr`)](https://huggingface.co/marcelolx/whistle-ptbr)
 
