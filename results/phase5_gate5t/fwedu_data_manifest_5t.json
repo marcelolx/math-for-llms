@@ -1,0 +1,23 @@
+{
+  "step": "5T.1_fwedu_stream",
+  "dataset": "HuggingFaceFW/fineweb-edu",
+  "config": "sample-10BT",
+  "tokenizer": "data/wikitext103_8k/tokenizer.json (vocab=8192)",
+  "wall_sec": 131.8,
+  "scanned_docs": 31928,
+  "dup_docs_dropped": 2,
+  "prose_eval_and_val_overlap_dropped": 0,
+  "ngram7_overlap_dropped": 97,
+  "doc_hash_overlap_verified": 0,
+  "train_docs": 30479,
+  "val_docs": 371,
+  "test_docs": 415,
+  "train_tokens": 40985482,
+  "val_tokens": 524288,
+  "test_tokens": 524288,
+  "tmp_files": {
+    "train_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5t/tmp_fwedu_data/fwedu_train.bin",
+    "val_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5t/tmp_fwedu_data/fwedu_val.bin",
+    "test_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5t/tmp_fwedu_data/fwedu_test.bin"
+  }
+}

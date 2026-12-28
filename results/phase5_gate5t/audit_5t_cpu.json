@@ -1,0 +1,79 @@
+{
+  "device": "cpu",
+  "checks": {
+    "1_prereg_provenance": {
+      "prereg_sha256": "c857d134a122fe243763a072d339fecc9d80140ac8138cf0ea830f03c54740cc",
+      "prereg_commit": "84d59ad2eb6fce46c99689ac92d47ce04fdd41fe",
+      "prereg_commit_ts": 1798457315,
+      "earliest_artifact_delta_sec": 297.0,
+      "n_core_artifact_jsons": 6,
+      "status": "PASS"
+    },
+    "2_rfc8259_json_strict": {
+      "files_checked": 7,
+      "non_finite_constants_found": 0,
+      "status": "PASS"
+    },
+    "3_track_5t1_diverse_fwem": {
+      "disjointness_all_zero_overlap": true,
+      "n_train_templates": {
+        "init": 112,
+        "overwrite": 84,
+        "query": 112
+      },
+      "val_only_early_stop_verified": true,
+      "best_val_steps": {
+        "s42": 900,
+        "s43": 1100
+      },
+      "two_seed_reaggregation_discrepancy": 0.0,
+      "live_cpu_reload_s42": {
+        "lm_mem_off_max_diff": 0.0,
+        "slot_orth_max_err": 4.8e-07,
+        "wy_vs_seq_max_diff": 9.5e-07,
+        "fwem_int8_bytes": 396288,
+        "verbatim_bytes": 5120,
+        "cpu_16ep_on_gist_em_pct": 59.38,
+        "cpu_16ep_on_verb_em_pct": 93.75,
+        "cpu_16ep_no_xattn_gist_em_pct": 1.56,
+        "cpu_16ep_gate0_verb_em_pct": 0.0
+      },
+      "h5t1_pass": false,
+      "status": "PASS"
+    },
+    "4_track_5t2_zero_pytorch_onnx_58m": {
+      "sha256_verified": true,
+      "live_zero_pytorch_audit": {
+        "zero_pytorch_verified": true,
+        "models": {
+          "5t_lrg_champ_g6": {
+            "causal_leak": 0.0,
+            "T512_ms_per_tok": 1.115,
+            "T512_tok_per_s": 896.78,
+            "T8192_ms_per_tok": 2.041,
+            "T8192_tok_per_s": 489.85,
+            "T8192_kv_fp16_bytes": 17047040,
+            "T8192_kv_runtime_bytes": 34094080,
+            "T8192_rss_mib": 179.62
+          },
+          "5t_lrg_dense": {
+            "causal_leak": 0.0,
+            "T512_ms_per_tok": 1.199,
+            "T512_tok_per_s": 833.89,
+            "T8192_ms_per_tok": 3.993,
+            "T8192_tok_per_s": 250.45,
+            "T8192_kv_fp16_bytes": 50331648,
+            "T8192_kv_runtime_bytes": 100663296,
+            "T8192_rss_mib": 250.7
+          }
+        },
+        "live_8k_kv_ratio": 2.9525,
+        "live_T512_speedup": 1.0754,
+        "live_T8192_speedup": 1.9559
+      },
+      "h5t2_pass": true,
+      "status": "PASS"
+    }
+  },
+  "verdict": "4/4_ALL_PASS"
+}

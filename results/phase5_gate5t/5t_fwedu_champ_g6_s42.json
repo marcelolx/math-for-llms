@@ -1,0 +1,84 @@
+{
+  "arm": "5t_fwedu_champ_g6",
+  "seed": 42,
+  "steps": 2500,
+  "total_tokens": 40960000,
+  "train_sec": 3313.5,
+  "tok_per_s": 12361.6,
+  "active_params": 28649026,
+  "total_params": 62203458,
+  "deployed_w4_ram4_mib": 32.16,
+  "fwedu_val_fp32": {
+    "tokens": 523776,
+    "nll": 3.42354,
+    "ppl": 30.678
+  },
+  "fwedu_test_fp32": {
+    "tokens": 523776,
+    "nll": 3.40124,
+    "ppl": 30.001
+  },
+  "fwedu_test_w4_all": {
+    "tokens": 523776,
+    "nll": 3.43088,
+    "ppl": 30.904
+  },
+  "causality_and_decode_parity": {
+    "seq_len": 128,
+    "splits_checked": 7,
+    "max_prefix_leak": 0.0,
+    "min_future_diff": 13.7064,
+    "max_kv_decode_diff": 1.907e-05,
+    "max_cpu_offload_decode_diff": 1.907e-05,
+    "max_weight_fold_diff": 2.384e-05
+  },
+  "history": [
+    {
+      "step": 500,
+      "tokens": 8192000,
+      "train_loss": 4.8708,
+      "val_ppl": 56.652,
+      "val_nll": 4.03692,
+      "sec": 636.1
+    },
+    {
+      "step": 1000,
+      "tokens": 16384000,
+      "train_loss": 3.7544,
+      "val_ppl": 42.651,
+      "val_nll": 3.75305,
+      "sec": 1299.1
+    },
+    {
+      "step": 1500,
+      "tokens": 24576000,
+      "train_loss": 3.5047,
+      "val_ppl": 36.624,
+      "val_nll": 3.60071,
+      "sec": 1964.9
+    },
+    {
+      "step": 2000,
+      "tokens": 32768000,
+      "train_loss": 3.3237,
+      "val_ppl": 32.551,
+      "val_nll": 3.48282,
+      "sec": 2641.4
+    },
+    {
+      "step": 2500,
+      "tokens": 40960000,
+      "train_loss": 3.1816,
+      "val_ppl": 30.678,
+      "val_nll": 3.42354,
+      "sec": 3313.5
+    }
+  ],
+  "tmp_ckpt": {
+    "export_path": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5t/tmp_5t1_ckpt/5t_fwedu_champ_g6_s42_fp16.pt",
+    "file_bytes": 93020099,
+    "file_mib": 88.711,
+    "format": "gate5m_folded_fp16_engram_int8_v1",
+    "folded_direct_ag": true
+  }
+}
