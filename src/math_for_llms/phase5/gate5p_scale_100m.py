@@ -351,7 +351,10 @@ def train_100m_arm(
         }
         del m_wf
     if len(model.engram_modules) > 0:
-        ev_off = eval_val_full(model, val_arr, token_bytes, cfg.seq_len, eval_bs, device, max_batches=0, engram_enabled=False)
+        ev_off = eval_val_full(
+            model, val_arr, token_bytes, cfg.seq_len, eval_bs, device,
+            max_batches=0, quant_override="none", forward_kwargs={"engram_enabled": False},
+        )
         engram_ablation = {
             "engram_on_ppl": ev_val["val_ppl"],
             "engram_off_ppl": ev_off["val_ppl"],
@@ -359,8 +362,8 @@ def train_100m_arm(
         }
 
     # Save per-token NLLs for OOD unseen-2g / rare-2g breakdown!
-    nll_val = eval_split_per_token_nll(model, val_arr, cfg.seq_len, eval_bs, device)
-    nll_test = eval_split_per_token_nll(model, test_arr, cfg.seq_len, eval_bs, device)
+    nll_val, gate_val = eval_split_per_token_nll(model, val_arr, cfg.seq_len, eval_bs, device)
+    nll_test, gate_test = eval_split_per_token_nll(model, test_arr, cfg.seq_len, eval_bs, device)
     nll_val_p.parent.mkdir(parents=True, exist_ok=True)
     np.save(str(nll_val_p), nll_val.astype(np.float32))
     np.save(str(nll_test_p), nll_test.astype(np.float32))
@@ -409,22 +412,29 @@ def fit_4point_power_law(dense_100m: dict[str, Any], champ_100m: dict[str, Any])
     def _mean(xs):
         return float(np.mean(xs))
 
+    def _w4_ppl(r: dict[str, Any]) -> float:
+        ptq = r["ptq"]
+        return float(ptq["w4a8_all"]["val_ppl"] if "w4a8_all" in ptq else ptq["w4a8"]["val_ppl"])
+
+    def _test_ppl(r: dict[str, Any]) -> float:
+        return float(r["test_eval"]["fp32"]["val_ppl"])
+
     dense_pts = [
         {"tier": "12.6M (3f_base)", "active_m": round(g3f_base[0]["active_params"] / 1e6, 3),
          "val_ppl": round(_mean([r["val_ppl"] for r in g3f_base]), 3),
          "val_loss": round(_mean([r["val_loss"] for r in g3f_base]), 5),
-         "w4_ppl": round(_mean([r["ptq"]["w4a8_all"]["val_ppl"] for r in g3f_base]), 3),
-         "test_ppl": round(_mean([r["test_ppl"] for r in g3f_base]), 3)},
+         "w4_ppl": round(_mean([_w4_ppl(r) for r in g3f_base]), 3),
+         "test_ppl": round(_mean([_test_ppl(r) for r in g3f_base]), 3)},
         {"tier": "28.3M (5m_med_dense)", "active_m": round(g5m_med_d[0]["active_params_m"], 3),
          "val_ppl": round(_mean([r["val_ppl"] for r in g5m_med_d]), 3),
          "val_loss": round(_mean([r["val_loss"] for r in g5m_med_d]), 5),
-         "w4_ppl": round(_mean([r["ptq"]["w4a8_all"]["val_ppl"] for r in g5m_med_d]), 3),
-         "test_ppl": round(_mean([r["test_ppl"] for r in g5m_med_d]), 3)},
+         "w4_ppl": round(_mean([_w4_ppl(r) for r in g5m_med_d]), 3),
+         "test_ppl": round(_mean([_test_ppl(r) for r in g5m_med_d]), 3)},
         {"tier": "58.3M (5m_lrg_dense)", "active_m": round(g5m_lrg_d[0]["active_params_m"], 3),
          "val_ppl": round(_mean([r["val_ppl"] for r in g5m_lrg_d]), 3),
          "val_loss": round(_mean([r["val_loss"] for r in g5m_lrg_d]), 5),
-         "w4_ppl": round(_mean([r["ptq"]["w4a8_all"]["val_ppl"] for r in g5m_lrg_d]), 3),
-         "test_ppl": round(_mean([r["test_ppl"] for r in g5m_lrg_d]), 3)},
+         "w4_ppl": round(_mean([_w4_ppl(r) for r in g5m_lrg_d]), 3),
+         "test_ppl": round(_mean([_test_ppl(r) for r in g5m_lrg_d]), 3)},
         {"tier": "93.6M (5p_100m_dense)", "active_m": round(dense_100m["active_params_m"], 3),
          "val_ppl": dense_100m["val_fp32"]["val_ppl"],
          "val_loss": dense_100m["val_fp32"]["val_loss"],
@@ -436,18 +446,18 @@ def fit_4point_power_law(dense_100m: dict[str, Any], champ_100m: dict[str, Any])
         {"tier": "12.8M (5a_champ_g6)", "active_m": round(g5a_g6[0]["active_params"] / 1e6, 3),
          "val_ppl": round(_mean([r["val_ppl"] for r in g5a_g6]), 3),
          "val_loss": round(_mean([r["val_loss"] for r in g5a_g6]), 5),
-         "w4_ppl": round(_mean([r["ptq"]["w4a8_all"]["val_ppl"] for r in g5a_g6]), 3),
-         "test_ppl": round(_mean([r["test_ppl"] for r in g5a_g6]), 3)},
+         "w4_ppl": round(_mean([_w4_ppl(r) for r in g5a_g6]), 3),
+         "test_ppl": round(_mean([_test_ppl(r) for r in g5a_g6]), 3)},
         {"tier": "28.6M (5m_med_champ_g6)", "active_m": round(g5m_med_c[0]["active_params_m"], 3),
          "val_ppl": round(_mean([r["val_ppl"] for r in g5m_med_c]), 3),
          "val_loss": round(_mean([r["val_loss"] for r in g5m_med_c]), 5),
-         "w4_ppl": round(_mean([r["ptq"]["w4a8_all"]["val_ppl"] for r in g5m_med_c]), 3),
-         "test_ppl": round(_mean([r["test_ppl"] for r in g5m_med_c]), 3)},
+         "w4_ppl": round(_mean([_w4_ppl(r) for r in g5m_med_c]), 3),
+         "test_ppl": round(_mean([_test_ppl(r) for r in g5m_med_c]), 3)},
         {"tier": "58.8M (5m_lrg_champ_g6)", "active_m": round(g5m_lrg_c[0]["active_params_m"], 3),
          "val_ppl": round(_mean([r["val_ppl"] for r in g5m_lrg_c]), 3),
          "val_loss": round(_mean([r["val_loss"] for r in g5m_lrg_c]), 5),
-         "w4_ppl": round(_mean([r["ptq"]["w4a8_all"]["val_ppl"] for r in g5m_lrg_c]), 3),
-         "test_ppl": round(_mean([r["test_ppl"] for r in g5m_lrg_c]), 3)},
+         "w4_ppl": round(_mean([_w4_ppl(r) for r in g5m_lrg_c]), 3),
+         "test_ppl": round(_mean([_test_ppl(r) for r in g5m_lrg_c]), 3)},
         {"tier": "94.2M (5p_100m_champ_g6)", "active_m": round(champ_100m["active_params_m"], 3),
          "val_ppl": champ_100m["val_fp32"]["val_ppl"],
          "val_loss": champ_100m["val_fp32"]["val_loss"],

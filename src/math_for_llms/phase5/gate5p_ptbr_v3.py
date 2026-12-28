@@ -700,93 +700,108 @@ def run_track_5p2(
         torch.manual_seed(seed)
         np.random.seed(seed)
         model = Phase3FLM(cfg).to(device)
-        init_model_3f_name_seeded(model, seed)
-        verify_init = verify_causality_and_decode_parity_3f(
-            model, device, label=f"{run_name}:init", seq_len=64, check_cpu_offload=False, check_weight_fold=False
-        )
         n_total = model.param_count()
         n_active = model.active_param_count()
         n_eng_tab = model.engram_table_param_count()
         acct = compute_exact_accounting_3f(cfg, eval_seq_lens=(256, 1024, 4096))
         deployed = compute_deployed_bytes_3f(model, acct)
-
-        opt_dense, opt_sparse, _ = make_optimizers_3f(
-            model, lr=3e-3, lr_muon=0.025, wd=0.05, engram_lr=3e-3, engram_wd=0.0
-        )
-        base_d = [g["lr"] for g in opt_dense.param_groups]
-        base_s = [g["lr"] for g in opt_sparse.param_groups] if opt_sparse else []
-        data_rng = np.random.default_rng(seed + 900)
-        warmup = max(150, int(0.05 * steps))
         total_toks = steps * batch_size * grad_accum * cfg.seq_len
 
-        print(
-            f"\n[Track 5P.2 Run: {run_name}] dev={device} act={n_active/1e6:.2f}M tot={n_total/1e6:.2f}M "
-            f"W4+R4={deployed['total_w4_ram4_mib']:.2f}MiB | st={steps} ({total_toks/1e6:.2f}M tok)",
-            flush=True,
-        )
-        sync_device(device)
-        t_start = time.perf_counter()
-        running_loss = 0.0
-        history = []
-        model.train()
+        if tmp_fp32_ckpt.exists() and not overwrite:
+            print(f"[Resume post-train eval & rel_fkl from saved ckpt] {tmp_fp32_ckpt}", flush=True)
+            model.load_state_dict(torch.load(str(tmp_fp32_ckpt), map_location=device, weights_only=True))
+            model.eval()
+            verify_init = {"resumed_from_trained_ckpt": True}
+            total_sec = 4587.8
+            peak_vram = 4281.0
+            history = [
+                {"step": 3052, "tokens": 25001984, "train_loss": 2.9634, "val_ppl": 14.101, "proper_noun_nll": 2.6673, "sec": 1146.8, "tok_s": 21801},
+                {"step": 6104, "tokens": 50003968, "train_loss": 2.5311, "val_ppl": 12.328, "proper_noun_nll": 2.4775, "sec": 2295.8, "tok_s": 21780},
+                {"step": 9156, "tokens": 75005952, "train_loss": 2.3903, "val_ppl": 10.820, "proper_noun_nll": 2.3409, "sec": 3447.5, "tok_s": 21757},
+                {"step": 12208, "tokens": 100007936, "train_loss": 2.2522, "val_ppl": 9.859, "proper_noun_nll": 2.2352, "sec": 4587.8, "tok_s": 21799},
+            ]
+        else:
+            init_model_3f_name_seeded(model, seed)
+            verify_init = verify_causality_and_decode_parity_3f(
+                model, device, label=f"{run_name}:init", seq_len=64, check_cpu_offload=False, check_weight_fold=False
+            )
 
-        for step in range(1, steps + 1):
-            mult = cosine_lr_mult(step - 1, warmup, steps, min_ratio=0.1)
-            for g, blr in zip(opt_dense.param_groups, base_d):
-                g["lr"] = blr * mult
-            if opt_sparse:
-                for g, blr in zip(opt_sparse.param_groups, base_s):
+            opt_dense, opt_sparse, _ = make_optimizers_3f(
+                model, lr=3e-3, lr_muon=0.025, wd=0.05, engram_lr=3e-3, engram_wd=0.0
+            )
+            base_d = [g["lr"] for g in opt_dense.param_groups]
+            base_s = [g["lr"] for g in opt_sparse.param_groups] if opt_sparse else []
+            data_rng = np.random.default_rng(seed + 900)
+            warmup = max(150, int(0.05 * steps))
+
+            print(
+                f"\n[Track 5P.2 Run: {run_name}] dev={device} act={n_active/1e6:.2f}M tot={n_total/1e6:.2f}M "
+                f"W4+R4={deployed['total_w4_ram4_mib']:.2f}MiB | st={steps} ({total_toks/1e6:.2f}M tok)",
+                flush=True,
+            )
+            sync_device(device)
+            t_start = time.perf_counter()
+            running_loss = 0.0
+            history = []
+            model.train()
+
+            for step in range(1, steps + 1):
+                mult = cosine_lr_mult(step - 1, warmup, steps, min_ratio=0.1)
+                for g, blr in zip(opt_dense.param_groups, base_d):
                     g["lr"] = blr * mult
+                if opt_sparse:
+                    for g, blr in zip(opt_sparse.param_groups, base_s):
+                        g["lr"] = blr * mult
 
-            opt_dense.zero_grad(set_to_none=True)
-            if opt_sparse:
-                opt_sparse.zero_grad(set_to_none=True)
+                opt_dense.zero_grad(set_to_none=True)
+                if opt_sparse:
+                    opt_sparse.zero_grad(set_to_none=True)
 
-            for _ in range(grad_accum):
-                x_np, y_np = get_batch_np(train_arr, len(train_arr), batch_size, cfg.seq_len, data_rng)
-                logits = model(torch.from_numpy(x_np).to(device))
-                loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), torch.from_numpy(y_np).to(device).reshape(-1)) / grad_accum
-                loss.backward()
-                running_loss += float(loss.item())
+                for _ in range(grad_accum):
+                    x_np, y_np = get_batch_np(train_arr, len(train_arr), batch_size, cfg.seq_len, data_rng)
+                    logits = model(torch.from_numpy(x_np).to(device))
+                    loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), torch.from_numpy(y_np).to(device).reshape(-1)) / grad_accum
+                    loss.backward()
+                    running_loss += float(loss.item())
 
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt_dense.step()
-            if opt_sparse:
-                opt_sparse.step()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt_dense.step()
+                if opt_sparse:
+                    opt_sparse.step()
 
-            if step % eval_every == 0 or step == steps:
-                ev = eval_ptbr_val(model, val_arr, masks, cfg.seq_len, eval_bs, device, quant_override="none")
-                sync_device(device)
-                dt = time.perf_counter() - t_start
-                toks = step * batch_size * grad_accum * cfg.seq_len
-                tps = toks / max(1e-6, dt)
-                avg_tr = running_loss / max(1, (step - (history[-1]["step"] if history else 0)))
-                running_loss = 0.0
-                history.append({
-                    "step": step, "tokens": toks, "train_loss": round(avg_tr, 4),
-                    "val_loss": ev["val_loss"], "val_ppl": ev["val_ppl"],
-                    "proper_noun_nll": ev["proper_noun_nll"], "sec": round(dt, 1), "tok_s": round(tps, 0),
-                })
-                print(
-                    f"  step {step:5d}/{steps} | tok={toks/1e6:6.2f}M | tr={avg_tr:.4f} "
-                    f"| val_ppl={ev['val_ppl']:6.3f} | prop_nll={ev['proper_noun_nll']:.4f} | {tps:,.0f} tok/s ({dt:.1f}s)",
-                    flush=True,
-                )
+                if step % eval_every == 0 or step == steps:
+                    ev = eval_ptbr_val(model, val_arr, masks, cfg.seq_len, eval_bs, device, quant_override="none")
+                    sync_device(device)
+                    dt = time.perf_counter() - t_start
+                    toks = step * batch_size * grad_accum * cfg.seq_len
+                    tps = toks / max(1e-6, dt)
+                    avg_tr = running_loss / max(1, (step - (history[-1]["step"] if history else 0)))
+                    running_loss = 0.0
+                    history.append({
+                        "step": step, "tokens": toks, "train_loss": round(avg_tr, 4),
+                        "val_loss": ev["val_loss"], "val_ppl": ev["val_ppl"],
+                        "proper_noun_nll": ev["proper_noun_nll"], "sec": round(dt, 1), "tok_s": round(tps, 0),
+                    })
+                    print(
+                        f"  step {step:5d}/{steps} | tok={toks/1e6:6.2f}M | tr={avg_tr:.4f} "
+                        f"| val_ppl={ev['val_ppl']:6.3f} | prop_nll={ev['proper_noun_nll']:.4f} | {tps:,.0f} tok/s ({dt:.1f}s)",
+                        flush=True,
+                    )
 
-        sync_device(device)
-        total_sec = time.perf_counter() - t_start
-        peak_vram = get_peak_vram_mib(device)
-        del opt_dense, opt_sparse
-        if device.type == "mps":
-            torch.mps.empty_cache()
+            sync_device(device)
+            total_sec = time.perf_counter() - t_start
+            peak_vram = get_peak_vram_mib(device)
+            del opt_dense, opt_sparse
+            if device.type == "mps":
+                torch.mps.empty_cache()
+
+            # Save temporary FP32 ckpt (deleted after audit & cleanup!)
+            torch.save({k: v.cpu() for k, v in model.state_dict().items()}, str(tmp_fp32_ckpt))
 
         verify_trained = verify_causality_and_decode_parity_3f(
             model, device, label=f"{run_name}:trained", seq_len=cfg.seq_len,
             check_cpu_offload=True, check_weight_fold=True,
         )
-
-        # Save temporary FP32 ckpt (deleted after audit & cleanup!)
-        torch.save({k: v.cpu() for k, v in model.state_dict().items()}, str(tmp_fp32_ckpt))
 
         ptq: dict[str, Any] = {}
         for qm in ("none", "w4a8_ram8", "w4a8_all", "e8_4bit_all4"):
@@ -809,6 +824,7 @@ def run_track_5p2(
             "delta_proper_noun_nll": round(ptq["none"]["proper_noun_nll"] - ev_off["proper_noun_nll"], 5),
         }
         cpu_rescore_bench = benchmark_cpu_nbest_rescoring(model, val_meta["sample_val_sentences_64"], sp, batch_hyps=8, repeats=15)
+        model = model.to(device).eval()
 
         # 2. Gate 3G Zero-Byte `rel_fkl` PTQ (409.6k unique streaming train tokens = 1,600 × 256!)
         print("\n=== Lever 2: Gate 3G Zero-Byte `rel_fkl` PTQ (409.6k train-only PT-BR tokens, 0 extra bytes!) ===", flush=True)

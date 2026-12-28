@@ -1,0 +1,66 @@
+{
+  "corpus_mix": {
+    "wikipedia_20231101_pt": {
+      "source": "wikipedia_pt",
+      "docs_seen": 22487,
+      "docs_dropped_exact": 0,
+      "docs_dropped_7gram": 27,
+      "train_sentences_kept": 1124718,
+      "train_tokens": 61200972,
+      "train_unk_frac": 0.000193,
+      "val_sentences": 1200,
+      "stream_sec": 52.6
+    },
+    "fineweb2_por_latn": {
+      "source": "fineweb2_por_latn",
+      "docs_seen": 22441,
+      "docs_dropped_exact": 0,
+      "docs_dropped_7gram": 2,
+      "train_sentences_kept": 664298,
+      "train_tokens": 30601752,
+      "train_unk_frac": 0.000176,
+      "val_sentences": 600,
+      "stream_sec": 43.9
+    },
+    "europarl_en_pt": {
+      "source": "europarl_pt",
+      "docs_seen": 180912,
+      "docs_dropped_exact": 1,
+      "docs_dropped_7gram": 0,
+      "train_sentences_kept": 172917,
+      "train_tokens": 10200018,
+      "train_unk_frac": 0.00013,
+      "val_sentences": 200,
+      "stream_sec": 51.4
+    }
+  },
+  "tokenizer_sha256": "df5c3f8acf5241953643163db2542f849b66864053bbcc02641df831787c7532",
+  "vocab_size": 1536,
+  "heldout_guard": {
+    "source_url": "https://raw.githubusercontent.com/marcelolx/bemtevi/main/phase4/heldout_dedup_texts.json",
+    "sha256": "4f6024a0e09488fcfabfe8d21170d640969d3db5578e28bc53587efc0d8f71ce",
+    "heldout_exact_count": 793,
+    "heldout_unique_7grams": 8669
+  },
+  "totals": {
+    "train_tokens": 102002742,
+    "train_sentences_audited": 1961933,
+    "val_sentences": 2000,
+    "val_tokens": 100844,
+    "total_docs_dropped_exact": 1,
+    "total_docs_dropped_7gram": 29,
+    "prep_total_sec": 192.5
+  },
+  "post_tokenization_leakage_audit": {
+    "train_heldout_exact_hits": 0,
+    "train_heldout_7gram_hits": 0,
+    "val_heldout_exact_hits": 0,
+    "val_heldout_7gram_hits": 0,
+    "status": "PASS_ZERO_LEAKAGE"
+  },
+  "tmp_files": {
+    "train_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5p/tmp_ptbr_v3_data/ptbr_v3_train.bin",
+    "val_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5p/tmp_ptbr_v3_data/ptbr_v3_val.bin",
+    "val_masks_npz": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5p/tmp_ptbr_v3_data/ptbr_v3_val_masks.npz"
+  }
+}

@@ -621,7 +621,7 @@ class OpenDomainFWEM5P(nn.Module):
         )
         aux = None
         if return_aux:
-            aux = {"chunk_keys": ck, "verb_logits": verb_logits, "verb_keys": verb_keys_raw}
+            aux = {"chunk_keys": ck, "write_gates": cg.squeeze(-1), "verb_logits": verb_logits, "verb_keys": verb_keys_raw}
         return new_state, aux
 
     def write_all_chunks(
@@ -1146,77 +1146,76 @@ def _key_alignment_loss(
     q_type: torch.Tensor,            # (B, Q)
     q_vkey: torch.Tensor | None = None,
     verb_start_mask: torch.Tensor | None = None,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Training-only InfoNCE key alignment + verbatim salience BCE (ZERO test-time labels or shortcuts!)."""
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Training-only symmetric in-batch InfoNCE key alignment + write-gate sparsity + verbatim salience BCE.
+
+    Fixes self-negative collision: contrasts each `(query_key, chunk_pos_key)` strictly against OTHER
+    (entity, relation, step) keys across the batch (never against itself or an earlier overwrite of the
+    same entity+relation!), and applies L1 sparsity to `write_gates` so distractor prose does not flood FWEM.
+    ZERO test-time labels or shortcuts!
+    """
     B, Q, La, Dm = q_keys.shape
     dev = q_keys.device
-    all_ck = torch.stack([a["chunk_keys"] for a in aux_chunks], dim=1)  # (B, Nc, Lc-1, Dm)
-    Nc, Lm1 = all_ck.shape[1], all_ck.shape[2]
+    all_ck = torch.stack([a["chunk_keys"] for a in aux_chunks], dim=1)     # (B, Nc, Lc-1, Dm)
+    all_wg = torch.stack([a["write_gates"] for a in aux_chunks], dim=1)    # (B, Nc, Lc-1)
+    Lm1 = all_ck.shape[2]
 
-    # 1. Multi-step FWEM key alignment (cosine + in-episode InfoNCE against random chunk keys!)
-    align_losses = []
-    # Pool of negative chunk keys per batch item
-    neg_pool = all_ck.reshape(B, Nc * Lm1, Dm)  # (B, N_all, Dm)
+    # 1. Symmetric in-batch InfoNCE across all evicted answer-step pairs (q_vec <-> chunk_pos_vec)
+    q_vecs, p_vecs = [], []
     for b in range(B):
         valid_q = (q_needs_mem[b] > 0.5) & (q_align_chunk[b] >= 0)
         if not bool(valid_q.any().item()):
             continue
-        q_idxs = torch.where(valid_q)[0]
-        q_vecs = []
-        p_vecs = []
-        for qi in q_idxs.tolist():
+        for qi in torch.where(valid_q)[0].tolist():
             ci = int(q_align_chunk[b, qi].item())
-            p0 = int(q_align_pos[b, qi].item()) - 1  # position right before answer token 0!
+            p0 = int(q_align_pos[b, qi].item()) - 1
             slen = int(q_ans_mask[b, qi].sum().item())
             for s in range(slen):
                 pos = p0 + s
                 if 0 <= pos < Lm1:
                     q_vecs.append(q_keys[b, qi, s])
                     p_vecs.append(all_ck[b, ci, pos])
-        if q_vecs:
-            qv = torch.stack(q_vecs, dim=0)         # (K, Dm)
-            pv = torch.stack(p_vecs, dim=0)         # (K, Dm)
-            # Cosine similarity + temperature-scaled InfoNCE against all chunk positions in same episode
-            cos_pos = (qv * pv).sum(dim=-1)         # (K,)
-            logits_neg = torch.matmul(qv, neg_pool[b].detach().T) * 10.0  # (K, N_all)
-            logits_pos = (cos_pos * 10.0).unsqueeze(-1)
-            all_lg = torch.cat([logits_pos, logits_neg], dim=-1)
-            targets = torch.zeros((qv.shape[0],), dtype=torch.int64, device=dev)
-            align_losses.append(F.cross_entropy(all_lg, targets) + (1.0 - cos_pos).mean())
 
-    l_fwem_align = torch.stack(align_losses).mean() if align_losses else torch.tensor(0.0, device=dev)
+    if len(q_vecs) >= 2:
+        qv = torch.stack(q_vecs, dim=0)    # (K, Dm)
+        pv = torch.stack(p_vecs, dim=0)    # (K, Dm)
+        # Symmetric InfoNCE (clip-style) with temperature 12.0 + cosine pull
+        sim = torch.matmul(qv, pv.T) * 12.0  # (K, K)
+        targets = torch.arange(qv.shape[0], device=dev)
+        l_fwem_align = 0.5 * (F.cross_entropy(sim, targets) + F.cross_entropy(sim.T, targets)) + (1.0 - (qv * pv).sum(dim=-1)).mean()
+    else:
+        l_fwem_align = torch.tensor(0.0, device=dev)
 
-    # 2. Verbatim salience BCE + Verbatim key alignment (only when verbatim store enabled)
+    # 2. Pure L1 write-gate sparsity (prevents WikiText distractors from flooding the 768-neuron store!)
+    l_wg_sparse = all_wg.mean()
+
+    # 3. Verbatim salience BCE + symmetric in-batch Verbatim key alignment (only when verbatim store enabled)
     l_verb_bce = torch.tensor(0.0, device=dev)
     l_verb_key = torch.tensor(0.0, device=dev)
     if aux_chunks and aux_chunks[0]["verb_logits"] is not None and verb_start_mask is not None and q_vkey is not None:
         v_logits = torch.stack([a["verb_logits"] for a in aux_chunks], dim=1)  # (B, Nc, Lc-6)
         v_tgt = verb_start_mask[:, :, : v_logits.shape[2]]
-        # Positive weight to counter ~1/60 sparsity of verbatim starts in 128-tok prose chunks
         l_verb_bce = F.binary_cross_entropy_with_logits(
             v_logits, v_tgt, pos_weight=torch.tensor(20.0, device=dev)
         )
-        all_vk = torch.stack([a["verb_keys"] for a in aux_chunks], dim=1)     # (B, Nc, Lc-6, 64)
-        vk_losses = []
+        all_vk = torch.stack([a["verb_keys"] for a in aux_chunks], dim=1)      # (B, Nc, Lc-6, 64)
+        vq_list, vp_list = [], []
         for b in range(B):
             vq_mask = (q_type[b] == QTYPE_VERBATIM) & (q_align_chunk[b] >= 0)
-            if not bool(vq_mask.any().item()):
-                continue
-            neg_vk = all_vk[b].reshape(-1, all_vk.shape[-1])
             for qi in torch.where(vq_mask)[0].tolist():
                 ci = int(q_align_chunk[b, qi].item())
                 p0 = int(q_align_pos[b, qi].item()) - 1
                 if 0 <= p0 < all_vk.shape[2]:
-                    qv = q_vkey[b, qi]
-                    pv = all_vk[b, ci, p0]
-                    c_pos = (qv * pv).sum()
-                    lg_n = torch.mv(neg_vk.detach(), qv) * 10.0
-                    lg_all = torch.cat([(c_pos * 10.0).unsqueeze(0), lg_n], dim=0)
-                    vk_losses.append(F.cross_entropy(lg_all.unsqueeze(0), torch.zeros(1, dtype=torch.int64, device=dev)) + (1.0 - c_pos))
-        if vk_losses:
-            l_verb_key = torch.stack(vk_losses).mean()
+                    vq_list.append(q_vkey[b, qi])
+                    vp_list.append(all_vk[b, ci, p0])
+        if len(vq_list) >= 2:
+            vqv = torch.stack(vq_list, dim=0)
+            vpv = torch.stack(vp_list, dim=0)
+            vsim = torch.matmul(vqv, vpv.T) * 12.0
+            vtgt = torch.arange(vqv.shape[0], device=dev)
+            l_verb_key = 0.5 * (F.cross_entropy(vsim, vtgt) + F.cross_entropy(vsim.T, vtgt)) + (1.0 - (vqv * vpv).sum(dim=-1)).mean()
 
-    return l_fwem_align, l_verb_bce, l_verb_key
+    return l_fwem_align, l_wg_sparse, l_verb_bce, l_verb_key
 
 
 def train_and_eval_prose_arm(
@@ -1307,13 +1306,13 @@ def train_and_eval_prose_arm(
         # Pure h_t read-gate BCE
         l_gate = F.binary_cross_entropy_with_logits(out["gate_logits"], q_needs)
 
-        # Training-only key alignment + verbatim salience
-        l_align, l_vbce, l_vkey = _key_alignment_loss(
+        # Training-only key alignment + write-gate sparsity + verbatim salience
+        l_align, l_wg_sparse, l_vbce, l_vkey = _key_alignment_loss(
             out["q_keys"], aux_chunks, q_ac, q_ap, q_ans_mask, q_needs, q_type,
             q_vkey=out["q_vkey"], verb_start_mask=v_mask,
         )
 
-        loss = l_ce + 0.5 * l_gate + 0.5 * l_align + 0.5 * l_vbce + 0.5 * l_vkey
+        loss = l_ce + 0.5 * l_gate + 0.4 * l_align + 0.12 * l_wg_sparse + 0.5 * l_vbce + 0.4 * l_vkey
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
