@@ -1,0 +1,248 @@
+{
+  "gate": "5V",
+  "title": "Phase 5.5 Gate 5V: Wave 3 CyFA Recurrent Mixer & HorizonKV 1-Slot Residual Bake-Off + Complete 3-Tier '20W Brain' Memory Stack (2.5-bpw STE Engram + DeltaStore/Tombstone + Clean-Room Apple Hierarchical FFN-Memories + Gate 5T.1 Verbatim FWEM Fix)",
+  "branch": "phase5-gate5v",
+  "base_commit": "71d04c4",
+  "hardware": "Apple MacBook Pro M4 Pro (MPS, 24 GB unified RAM, 14-core CPU, $0.00 cloud)",
+  "hard_constraints": {
+    "cloud_spend_usd": 0.0,
+    "never_touch_delevo": true,
+    "min_free_disk_gib": 85,
+    "max_committed_results_mb": 5.0,
+    "clean_room_hydrastream_2p5bpw": true,
+    "clean_room_apple_hierarchical_ffn": true,
+    "teutonic_iso_token_iso_flop_iso_wallclock_and_w4": true,
+    "fwem_zero_shortcuts": true
+  },
+  "track_5v1_accounting": {
+    "5v_champ_g6_swa": {
+      "local_mixer": "swa",
+      "active_params": 28649026,
+      "total_params": 62203458,
+      "backbone_fwd_macs_per_tok_T512": 25530368.0,
+      "total_fwd_macs_per_tok_T512": 29724672.0,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_state_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 956416,
+          "total_fp16_mib": 0.9121
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_state_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 3315712,
+          "total_fp16_mib": 3.1621
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_state_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 6461440,
+          "total_fp16_mib": 6.1621
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_state_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 12752896,
+          "total_fp16_mib": 12.1621
+        }
+      },
+      "cyfa_spec": null
+    },
+    "5v_champ_g6_swa_hkv": {
+      "local_mixer": "swa_hkv",
+      "active_params": 28649026,
+      "total_params": 62203458,
+      "backbone_fwd_macs_per_tok_T512": 25535488.0,
+      "total_fwd_macs_per_tok_T512": 29729792.0,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_state_bytes": 166440,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 959016,
+          "total_fp16_mib": 0.9146
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_state_bytes": 166440,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 3318312,
+          "total_fp16_mib": 3.1646
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_state_bytes": 166440,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 6464040,
+          "total_fp16_mib": 6.1646
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_state_bytes": 166440,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 12755496,
+          "total_fp16_mib": 12.1646
+        }
+      },
+      "cyfa_spec": null
+    },
+    "5v_champ_g6_cyfa": {
+      "local_mixer": "cyfa",
+      "active_params": 28654166,
+      "total_params": 62208598,
+      "backbone_fwd_macs_per_tok_T512": 27860768.0,
+      "total_fwd_macs_per_tok_T512": 32055072.0,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_state_bytes": 123840,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 916416,
+          "total_fp16_mib": 0.874
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_state_bytes": 123840,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 3275712,
+          "total_fp16_mib": 3.124
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_state_bytes": 123840,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 6421440,
+          "total_fp16_mib": 6.124
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_state_bytes": 123840,
+          "engram_conv_bytes": 6144,
+          "total_fp16_bytes": 12712896,
+          "total_fp16_mib": 12.124
+        }
+      },
+      "cyfa_spec": {
+        "m_slots": 127,
+        "n_modes": 24,
+        "chunk_size": 64,
+        "delta_stopgrad": true,
+        "init_decay": 0.015
+      }
+    }
+  },
+  "track_5v1_protocol": {
+    "dataset": "HuggingFaceFW/fineweb-edu (sample-10BT, streaming=True, 0 doc & 0 7-gram & 0 prose-eval/val overlap)",
+    "train_tokens": 20480000,
+    "val_tokens": 524288,
+    "test_tokens": 524288,
+    "seq_len": 512,
+    "steps": 1250,
+    "effective_batch_size": 32,
+    "seeds": [
+      42,
+      43
+    ],
+    "arms": [
+      "5v_champ_g6_swa",
+      "5v_champ_g6_swa_hkv",
+      "5v_champ_g6_cyfa"
+    ],
+    "optimizer": "HybridMuon(lr_muon=0.02, lr_adamw=2.5e-3, wd=0.05) + SparseAdam(engram_lr=3e-3, wd=0.0)",
+    "evals": [
+      "fwedu_val_test_fp32_and_w4_all_ptq",
+      "iso_token_iso_flop_iso_wallclock_curves",
+      "length_extrapolation_T512_T1024_T2048_with_pos1536_2048_tail",
+      "unseen_and_rare_2gram_ood_nll_slice",
+      "zero_shortcut_mqar_q4_16_ID256_OOD512_OOD1024_2seeds",
+      "real_cpu_b1_and_mps_b1_b16_decode_latency_T512_T2048_T4096_T8192"
+    ],
+    "hypotheses": {
+      "H5V.1a": "5v_champ_g6_cyfa beats 5v_champ_g6_swa on FineWeb-Edu W4-all test PPL (>= 1.0%) OR 4x T=2048 tail PPL (>= 3.0%) OR 4x OOD MQAR (>= +5 pp) WITHOUT widening W4-all gap by > +0.5 PPL or slowing CPU B=1 @8K by > 1.25x",
+      "H5V.1b": "5v_champ_g6_swa_hkv improves 4x T=2048 tail PPL (>= 0.5%) OR W4-all test PPL at ~0 extra params and <= 5% CPU B=1 latency overhead"
+    }
+  },
+  "track_5v2_protocol": {
+    "step_2_1_tier1_engram": {
+      "backbone": "Frozen 28.65M 5v_champ_g6_swa (2 seeds: 42, 43)",
+      "clean_room_log2bit_bpw_max": 2.5,
+      "clean_room_ternary_bpw_max": 2.25,
+      "ste_polish_steps": 200,
+      "precisions_compared": [
+        "fp16_16bpw (64.00 MiB)",
+        "int4_4p5bpw (18.00 MiB)",
+        "log2bit_2p5bpw_ptq (10.00 MiB)",
+        "log2bit_2p5bpw_ste200 (10.00 MiB)",
+        "ternary_2p25bpw_ptq (9.00 MiB)",
+        "ternary_2p25bpw_ste200 (9.00 MiB)",
+        "unif_int2_2p5bpw_ptq (10.00 MiB)"
+      ],
+      "deltastore_tombstone_suite": {
+        "n_facts": 1000,
+        "insert": 200,
+        "update": 100,
+        "delete_tombstone": 100,
+        "untouched": 600,
+        "targets": {
+          "stale_leak_pct": 0.0,
+          "untouched_drift": 0.0,
+          "cpu_lookup_us_lt": 20.0
+        }
+      }
+    },
+    "step_2_2_tier2_hierarchical_ffn": {
+      "paper_clean_room": "Apple Pretraining with Hierarchical Memories (arXiv:2510.02375v3, 100% clean-room)",
+      "tree": {
+        "l1": 16,
+        "l2_per_l1": 16,
+        "l2_total": 256,
+        "fit_strictly_on": "fwedu_train"
+      },
+      "routing": "Once per document/session strictly from causal prefix [0:64]; memory masked OFF for t < 64 -> 0.0 causal leak",
+      "attach_layers": [
+        3,
+        5,
+        7
+      ],
+      "widths": {
+        "d_l1": 512,
+        "d_l2": 384,
+        "d_generic_ctrl": 896
+      },
+      "active_mem_params_per_session": 2752512,
+      "arms": [
+        "5v_tier2_base",
+        "5v_tier2_generic_ctrl",
+        "5v_tier2_hier_posthoc",
+        "5v_tier2_hier_cotrain"
+      ],
+      "seeds": [
+        42,
+        43
+      ],
+      "posthoc_steps": 1000,
+      "cotrain_steps": 500,
+      "hypothesis_H5V.2a": "5v_tier2_hier_posthoc (or cotrain) beats BOTH 5v_tier2_base AND iso-active-param 5v_tier2_generic_ctrl on fwedu_test FP32 & W4-all PPL (>= 2.0% over generic ctrl) at 0.0 causal leak and < 15% active param overhead"
+    },
+    "step_2_3_tier3_fwem_verbfix": {
+      "backbone": "Frozen 28.65M FineWeb-Edu 5v_champ_g6_swa (s42)",
+      "seeds": [
+        42,
+        43
+      ],
+      "max_steps": 1500,
+      "val_every": 100,
+      "fixes": [
+        "w_verb_key and w_verb_write read dropout-free enc_norm(z) (z_clean); adapter_dropout=0.15 only on Gist path",
+        "best_val_step selected on disjoint DiverseProseDataset5T('val') via 0.7 * val_id4_gist_em + 0.3 * val_id4_verb_em"
+      ],
+      "eval_split": "Exact untouched Gate 5P/5R/5S/5T OpenDomainProseDataset('eval')",
+      "hypothesis_H5V.2b": "Simultaneously achieves >= 60.0% ID4 & >= 50.0% OOD8 Gist EM AND >= 94.0% ID4 & >= 88.0% OOD8 Verbatim EM with 0.00e+00 LM diff, < 1e-5 WY parity, and 0 shortcuts"
+    }
+  }
+}
