@@ -1,0 +1,286 @@
+{
+  "gate": "5U",
+  "title": "Phase 5.5 Gate 5U: Wave 3 Probabilistic Latents (LeT vMF vs Clean-Room LLD Theorem 2 ELBO) & Next-Gen Looped Reasoning Core (Clean-Room NVIDIA Dory 2.0 / ELR + Polyphase) on champ_g6",
+  "branch": "phase5-gate5u",
+  "base_commit": "3a0825d",
+  "hardware": "Apple MacBook Pro M4 Pro (MPS, 24 GB unified RAM, 14-core CPU, $0.00 cloud)",
+  "hard_constraints": {
+    "cloud_spend_usd": 0.0,
+    "never_touch_delevo": true,
+    "min_free_disk_gib": 85,
+    "max_committed_results_mb": 5.0,
+    "clean_room_lld_no_external_repo": true,
+    "clean_room_dory_no_external_repo": true,
+    "teutonic_iso_token_and_iso_flop_and_w4": true,
+    "latentlab_batch_center_tokens_erank": true
+  },
+  "track1_accounting": {
+    "5u_ntp": {
+      "arm": "5u_ntp",
+      "dim": 384,
+      "layers": 8,
+      "vocab_size": 256,
+      "seq_len": 160,
+      "active_params": 12725680,
+      "let_num_codes": null,
+      "lld_s_min": null,
+      "lld_latent_dim": null
+    },
+    "5u_mse_sigreg": {
+      "arm": "5u_mse_sigreg",
+      "dim": 384,
+      "layers": 8,
+      "vocab_size": 256,
+      "seq_len": 160,
+      "active_params": 13119920,
+      "let_num_codes": null,
+      "lld_s_min": null,
+      "lld_latent_dim": null
+    },
+    "5u_let_vmf": {
+      "arm": "5u_let_vmf",
+      "dim": 384,
+      "layers": 8,
+      "vocab_size": 256,
+      "seq_len": 160,
+      "active_params": 13267633,
+      "let_num_codes": 1024,
+      "lld_s_min": null,
+      "lld_latent_dim": null
+    },
+    "5u_lld_clean": {
+      "arm": "5u_lld_clean",
+      "dim": 384,
+      "layers": 8,
+      "vocab_size": 256,
+      "seq_len": 160,
+      "active_params": 17809520,
+      "let_num_codes": null,
+      "lld_s_min": 0.05,
+      "lld_latent_dim": 64
+    },
+    "5u_ntp_wt": {
+      "arm": "5u_ntp",
+      "dim": 384,
+      "layers": 6,
+      "vocab_size": 8192,
+      "seq_len": 256,
+      "active_params": 12819110,
+      "let_num_codes": null,
+      "lld_s_min": null,
+      "lld_latent_dim": null
+    },
+    "5u_let_vmf_wt_k1024": {
+      "arm": "5u_let_vmf",
+      "dim": 384,
+      "layers": 6,
+      "vocab_size": 8192,
+      "seq_len": 256,
+      "active_params": 13368999,
+      "let_num_codes": 1024,
+      "lld_s_min": null,
+      "lld_latent_dim": null
+    },
+    "5u_let_vmf_wt_k4096": {
+      "arm": "5u_let_vmf",
+      "dim": 384,
+      "layers": 6,
+      "vocab_size": 8192,
+      "seq_len": 256,
+      "active_params": 14551719,
+      "let_num_codes": 4096,
+      "lld_s_min": null,
+      "lld_latent_dim": null
+    },
+    "5u_lld_wt": {
+      "arm": "5u_lld_clean",
+      "dim": 384,
+      "layers": 6,
+      "vocab_size": 8192,
+      "seq_len": 256,
+      "active_params": 18926694,
+      "let_num_codes": null,
+      "lld_s_min": 0.05,
+      "lld_latent_dim": 64
+    }
+  },
+  "track2_accounting": {
+    "5u_dense_champ_g6_iso_param": {
+      "type": "dense_champ_g6",
+      "layers": 8,
+      "active_params": 28649026,
+      "total_params": 62203458,
+      "deployed_w4_ram4_mib": 32.16,
+      "fwd_macs_per_tok_T512": 29705216.0
+    },
+    "5u_dense_champ_g6_iso_flop": {
+      "type": "dense_champ_g6",
+      "layers": 12,
+      "active_params": 40740962,
+      "total_params": 74295394,
+      "deployed_w4_ram4_mib": 38.136,
+      "fwd_macs_per_tok_T512": 42226688.0
+    },
+    "5u_dory_elr_champ_g6": {
+      "type": "dory_elr",
+      "unique_core_layers": 4,
+      "r_max": 4,
+      "active_params": 17885794,
+      "total_params": 51440226,
+      "active_param_ratio_vs_8L": 0.6242,
+      "fwd_macs_per_tok_k1": 17780736.0,
+      "fwd_macs_per_tok_k4": 57741312.0,
+      "use_polyphase": false,
+      "poly_k": 0,
+      "poly_gate_lambda": 0.0
+    },
+    "5u_dory_nodistill_ctrl": {
+      "type": "dory_elr",
+      "unique_core_layers": 4,
+      "r_max": 4,
+      "active_params": 17885794,
+      "total_params": 51440226,
+      "active_param_ratio_vs_8L": 0.6242,
+      "fwd_macs_per_tok_k1": 17780736.0,
+      "fwd_macs_per_tok_k4": 57741312.0,
+      "use_polyphase": false,
+      "poly_k": 0,
+      "poly_gate_lambda": 0.0
+    },
+    "5u_dory_polyphase_champ_g6": {
+      "type": "dory_polyphase",
+      "unique_core_layers": 4,
+      "r_max": 4,
+      "active_params": 17887331,
+      "total_params": 51441763,
+      "active_param_ratio_vs_8L": 0.6242,
+      "fwd_macs_per_tok_k1": 17780736.0,
+      "fwd_macs_per_tok_k4": 57741312.0,
+      "use_polyphase": true,
+      "poly_k": 4,
+      "poly_gate_lambda": 0.05
+    }
+  },
+  "track2_iso_flop_plan": {
+    "base_steps_iso_token": 1250,
+    "tokens_iso_token": 20480000,
+    "8L_fwd_macs_per_tok": 29705216.0,
+    "12L_fwd_macs_per_tok": 42226688.0,
+    "dory_fwd_macs_by_k": {
+      "k1": 17780736.0,
+      "k2": 31100928.0,
+      "k3": 44421120.0,
+      "k4": 57741312.0
+    },
+    "dory_avg_train_fwd_macs_per_tok": 47351562.2,
+    "steps_12l_exact_iso_flop_vs_dory": 1402,
+    "tokens_12l_iso_flop": 22970368,
+    "polyphase_r3_fwd_macs_g0": 44421120.0,
+    "polyphase_r3_fwd_macs_g25": 61935616.0,
+    "polyphase_r3_fwd_macs_g100": 114479104.0
+  },
+  "track_5u1": {
+    "test_1_branching_deduction": {
+      "datasets": {
+        "prontoqa_5hop": "12,000 train / 400 val / 800 held-out test chains; strict unseen main-chain entities AND 0% directed edge overlap; mirror distractor chain -> 50.0% trivial baseline",
+        "forking_mazes": "12,000 train / 400 val / 800 held-out test diamond-fork mazes (2 binary forks = 4 valid paths + 6 dead-end traps); 0% directed edge overlap"
+      },
+      "arms": [
+        "5u_ntp",
+        "5u_mse_sigreg",
+        "5u_let_vmf",
+        "5u_lld_clean"
+      ],
+      "seeds": [
+        42,
+        43
+      ],
+      "steps_per_run": 2000,
+      "batch_size": 48,
+      "optimizer": "HybridMuon(lr_muon=0.02, lr_adamw=2e-3, wd=0.02)",
+      "metrics": [
+        "prontoqa_final_ans_acc_fp32_and_w4",
+        "prontoqa_full_chain_valid_fp32_and_w4",
+        "forking_mazes_goal_reach_fp32_and_w4",
+        "forking_mazes_valid_edge_rate_fp32_and_w4",
+        "forking_mazes_mode_coverage_4samples",
+        "centered_batch_center_tokens_erank_and_raw_erank",
+        "lld_shannon_reverse_waterfilling_rms_branch_over_filler"
+      ]
+    },
+    "test_2_wikitext103_lm": {
+      "arms": [
+        "5u_ntp_wt",
+        "5u_let_vmf_wt_k1024",
+        "5u_let_vmf_wt_k4096",
+        "5u_lld_wt"
+      ],
+      "seed": 42,
+      "steps": 1500,
+      "batch_size": 32,
+      "seq_len": 256,
+      "metrics": [
+        "val_test_nll_ppl_fp32",
+        "test_w4_all_ppl",
+        "centered_erank",
+        "lld_elbo_breakdown"
+      ]
+    }
+  },
+  "track_5u2": {
+    "pretraining_fineweb_edu": {
+      "dataset": "HuggingFaceFW/fineweb-edu (sample-10BT, streaming=True)",
+      "train_tokens_iso_token": 20480000,
+      "val_tokens": 524288,
+      "test_tokens": 524288,
+      "seq_len": 512,
+      "effective_batch_size": 32,
+      "seeds": [
+        42,
+        43
+      ],
+      "arms": [
+        "5u_dense_champ_g6_iso_param",
+        "5u_dense_champ_g6_iso_flop",
+        "5u_dory_elr_champ_g6",
+        "5u_dory_polyphase_champ_g6"
+      ],
+      "ablation_control": "5u_dory_nodistill_ctrl (s42, no depth-distillation, no 12% k=1 override)",
+      "evals": [
+        "fwedu_val_test_fp32_and_w4_all_across_k1_k2_k3_k4",
+        "iso_token_iso_flop_iso_wallclock_curves",
+        "polyphase_gate_open_pct_fwedu_vs_web_of_lies",
+        "web_of_lies_L6_to_L12_accuracy_and_w4",
+        "mqar_q4_16_ID_and_2x_OOD_with_key_deranged_control",
+        "real_m4pro_mps_and_cpu_b1_ms_per_tok_and_flops"
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H5U.1a",
+      "track": "5U.1",
+      "desc": "Clean-room 5u_lld_clean (Theorem 2 parameter-free ELBO: L_CE + L_diff + L_prior(s_min=0.05), ZERO SIGReg/EMA/stop_grad/beta-KL) breaks Gate 3E's 50.0% wall on 5-hop ProntoQA (>= 90% test acc) AND beats 5u_mse_sigreg by >= +30 pp on Forking Mazes, with measurable Shannon reverse waterfilling (rms_branch / rms_filler >= 2.0x)."
+    },
+    {
+      "id": "H5U.1b",
+      "track": "5U.1",
+      "desc": "Clean-room 5u_let_vmf (vMF MixtureHead, kappa=8*sqrt(D), gate_stopgrad=True, unit-RMS embed_output_norm) beats 5u_mse_sigreg decisively on Forking Mazes (>= +25 pp) AND achieves competitive WikiText-103 LM NLL (within <= 3% of NTP or beating NTP) with healthy centered eRank."
+    },
+    {
+      "id": "H5U.2a",
+      "track": "5U.2",
+      "desc": "5u_dory_elr_champ_g6 shows strictly monotonic k=1 -> k=4 improvement on FineWeb-Edu test PPL (k=4 beats k=1 by >= 4% AND k=1 beats no-distill/no-override control) with exact 1.0x last-loop KV cache and <= 3% W4-all degradation."
+    },
+    {
+      "id": "H5U.2b",
+      "track": "5U.2",
+      "desc": "5u_dory_polyphase_champ_g6 beats 5u_dory_elr_champ_g6 on FineWeb-Edu test PPL (>= 1.5%) AND Web of Lies accuracy (>= +10 pp), while the lambda=0.05 per-token gate opens sparsely (< 35% of general prose tokens, lighting up selectively on harder/reasoning tokens)."
+    },
+    {
+      "id": "H5U.2c",
+      "track": "5U.2",
+      "desc": "Honest iso-param (8L) AND iso-FLOP (12L) comparison of 5u_dory_polyphase_champ_g6 on FineWeb-Edu test PPL, W4-all, Web of Lies, MQAR, and B=1 latency \u2014 promote ONLY if beating iso-param decisively AND competitive/winning on reasoning or Pareto size-vs-quality."
+    }
+  ]
+}
