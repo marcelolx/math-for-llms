@@ -1,0 +1,16 @@
+{
+  "arm": "5u_dory_elr_champ_g6",
+  "seed": 42,
+  "steps": 1500,
+  "train_sec": 347.2,
+  "ID_T256": {
+    "acc_pct": 4.93,
+    "key_deranged_old_pct": 4.74,
+    "key_deranged_new_pct": 5.52
+  },
+  "OOD2x_T512": {
+    "acc_pct": 4.83,
+    "key_deranged_old_pct": 4.93,
+    "key_deranged_new_pct": 4.54
+  }
+}

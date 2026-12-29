@@ -22,11 +22,13 @@ Executes STRICTLY on CPU (`device='cpu'`, `map_location='cpu'`, ZERO MPS calls) 
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import inspect
 import json
 import math
 import subprocess
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -126,12 +128,19 @@ def run_cpu_audit() -> dict[str, Any]:
     ov = verify_deduction_zero_overlap(ds)
     assert ov["all_zero_overlap"]
 
-    # Clean-room source audit on CleanRoomLLDHead
-    lld_src = inspect.getsource(CleanRoomLLDHead)
-    assert "sigreg" not in lld_src.lower(), "LLD must NOT contain SIGReg!"
-    assert "ema" not in lld_src.lower(), "LLD must NOT contain EMA!"
-    assert "BatchNorm" not in lld_src, "LLD must NOT contain BatchNorm!"
-    assert ".detach()" not in lld_src, "LLD must NOT use stop_grad / .detach()!"
+    # Clean-room AST source audit on CleanRoomLLDHead (checks executable code identifiers/calls, not comments/docstrings)
+    lld_tree = ast.parse(textwrap.dedent(inspect.getsource(CleanRoomLLDHead)))
+    lld_idents: set[str] = set()
+    for node in ast.walk(lld_tree):
+        if isinstance(node, ast.Name):
+            lld_idents.add(node.id)
+        elif isinstance(node, ast.Attribute):
+            lld_idents.add(node.attr)
+    lld_idents_lower = {x.lower() for x in lld_idents}
+    assert not any("sigreg" in x for x in lld_idents_lower), "LLD must NOT contain SIGReg!"
+    assert not any(x == "ema" or x.startswith("ema_") or x.endswith("_ema") for x in lld_idents_lower), "LLD must NOT contain EMA!"
+    assert not any("batchnorm" in x for x in lld_idents_lower), "LLD must NOT contain BatchNorm!"
+    assert "detach" not in lld_idents_lower, "LLD must NOT use stop_grad / .detach()!"
 
     # Live CPU reload of 5u_lld_clean (s42, PQ & MZ) & 5u_let_vmf (s42, MZ)
     t1_cfgs = get_track1_configs()

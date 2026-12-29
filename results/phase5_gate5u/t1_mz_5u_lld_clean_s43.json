@@ -1,0 +1,73 @@
+{
+  "test": "5U.1_test1_branching_deduction",
+  "task": "mz",
+  "arm": "5u_lld_clean",
+  "seed": 43,
+  "active_params": 12839600,
+  "steps": 1500,
+  "batch_size": 48,
+  "train_sec": 190.5,
+  "test_fp32": {
+    "n_samples": 800,
+    "goal_reach_pct": 0.0,
+    "valid_edge_rate_pct": 6.9,
+    "multimodal_ge2_paths_pct": 0.0,
+    "mean_distinct_valid_paths_4samp": 0.0
+  },
+  "test_w4_all": {
+    "n_samples": 800,
+    "goal_reach_pct": 0.0,
+    "valid_edge_rate_pct": 6.79
+  },
+  "extra_evals": {},
+  "erank_and_waterfilling": {
+    "backbone_erank": {
+      "n_rows": 4096,
+      "dim": 384,
+      "centered_erank": 72.36,
+      "centered_erank_ratio": 0.1884,
+      "raw_erank": 35.04,
+      "per_dim_std_mean": 0.6974,
+      "frac_dead_dims_lt_005": 0.0
+    },
+    "lld_latent_erank": {
+      "n_rows": 4096,
+      "dim": 16,
+      "centered_erank": 14.41,
+      "centered_erank_ratio": 0.9007,
+      "raw_erank": 13.66,
+      "per_dim_std_mean": 0.449,
+      "frac_dead_dims_lt_005": 0.0
+    },
+    "waterfilling": {
+      "rms_branch": 0.567,
+      "rms_filler": 0.2177,
+      "rms_branch_over_filler": 2.605,
+      "l_ce_nats": 0.0034,
+      "l_diff_nats": 1.6287,
+      "l_prior_nats": 0.0977,
+      "elbo_nats": 1.7298
+    }
+  },
+  "history": [
+    {
+      "step": 500,
+      "train_loss": 4.7648,
+      "val_metric": 0.0,
+      "sec": 62.9
+    },
+    {
+      "step": 1000,
+      "train_loss": 1.6632,
+      "val_metric": 0.0,
+      "sec": 126.4
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.113,
+      "val_metric": 0.0,
+      "sec": 189.7
+    }
+  ],
+  "tmp_ckpt": null
+}

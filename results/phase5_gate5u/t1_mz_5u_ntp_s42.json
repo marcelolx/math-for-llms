@@ -1,0 +1,55 @@
+{
+  "test": "5U.1_test1_branching_deduction",
+  "task": "mz",
+  "arm": "5u_ntp",
+  "seed": 42,
+  "active_params": 12725680,
+  "steps": 1500,
+  "batch_size": 48,
+  "train_sec": 191.7,
+  "test_fp32": {
+    "n_samples": 800,
+    "goal_reach_pct": 95.25,
+    "valid_edge_rate_pct": 98.02,
+    "multimodal_ge2_paths_pct": 95.5,
+    "mean_distinct_valid_paths_4samp": 2.435
+  },
+  "test_w4_all": {
+    "n_samples": 800,
+    "goal_reach_pct": 95.12,
+    "valid_edge_rate_pct": 97.94
+  },
+  "extra_evals": {},
+  "erank_and_waterfilling": {
+    "backbone_erank": {
+      "n_rows": 4096,
+      "dim": 384,
+      "centered_erank": 76.05,
+      "centered_erank_ratio": 0.1981,
+      "raw_erank": 36.97,
+      "per_dim_std_mean": 0.6999,
+      "frac_dead_dims_lt_005": 0.0
+    }
+  },
+  "history": [
+    {
+      "step": 500,
+      "train_loss": 1.0345,
+      "val_metric": 67.97,
+      "sec": 63.0
+    },
+    {
+      "step": 1000,
+      "train_loss": 0.2574,
+      "val_metric": 82.81,
+      "sec": 126.9
+    },
+    {
+      "step": 1500,
+      "train_loss": 0.2148,
+      "val_metric": 91.41,
+      "sec": 191.2
+    }
+  ],
+  "tmp_ckpt": null
+}

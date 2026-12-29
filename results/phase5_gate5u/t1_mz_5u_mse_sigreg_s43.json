@@ -1,0 +1,61 @@
+{
+  "test": "5U.1_test1_branching_deduction",
+  "task": "mz",
+  "arm": "5u_mse_sigreg",
+  "seed": 43,
+  "active_params": 13119920,
+  "steps": 1500,
+  "batch_size": 48,
+  "train_sec": 189.5,
+  "test_fp32": {
+    "n_samples": 800,
+    "goal_reach_pct": 89.62,
+    "valid_edge_rate_pct": 97.19,
+    "multimodal_ge2_paths_pct": 0.0,
+    "mean_distinct_valid_paths_4samp": 0.91
+  },
+  "test_w4_all": {
+    "n_samples": 800,
+    "goal_reach_pct": 89.12,
+    "valid_edge_rate_pct": 96.98
+  },
+  "extra_evals": {
+    "nearest_tok_fp32": {
+      "n_samples": 800,
+      "goal_reach_pct": 99.88,
+      "valid_edge_rate_pct": 99.96
+    }
+  },
+  "erank_and_waterfilling": {
+    "backbone_erank": {
+      "n_rows": 4096,
+      "dim": 384,
+      "centered_erank": 36.58,
+      "centered_erank_ratio": 0.0953,
+      "raw_erank": 30.81,
+      "per_dim_std_mean": 0.6886,
+      "frac_dead_dims_lt_005": 0.0
+    }
+  },
+  "history": [
+    {
+      "step": 500,
+      "train_loss": 0.3079,
+      "val_metric": 85.16,
+      "sec": 62.4
+    },
+    {
+      "step": 1000,
+      "train_loss": 0.0769,
+      "val_metric": 90.62,
+      "sec": 125.5
+    },
+    {
+      "step": 1500,
+      "train_loss": 0.0712,
+      "val_metric": 92.19,
+      "sec": 188.9
+    }
+  ],
+  "tmp_ckpt": null
+}

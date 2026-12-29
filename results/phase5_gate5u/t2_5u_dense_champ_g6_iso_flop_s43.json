@@ -1,0 +1,111 @@
+{
+  "track": "5U.2",
+  "arm": "5u_dense_champ_g6_iso_flop",
+  "seed": 43,
+  "active_params": 40740962,
+  "total_params": 74295394,
+  "steps": 1402,
+  "total_tokens": 22970368,
+  "cum_train_fwd_tmacs": 969.963,
+  "train_sec": 2697.9,
+  "tok_per_s": 8514.2,
+  "iso_token_snapshot": {
+    "step": 1250,
+    "tokens": 20480000,
+    "cum_fwd_tmacs": 864.803,
+    "wall_sec": 2369.8,
+    "val_ppl": 36.02,
+    "test_ppl": 36.047
+  },
+  "fwedu_eval": {
+    "val_fp32": {
+      "tokens": 523776,
+      "nll": 3.5593,
+      "ppl": 35.139
+    },
+    "test_fp32": {
+      "tokens": 523776,
+      "nll": 3.55958,
+      "ppl": 35.148
+    },
+    "test_w4_all": {
+      "tokens": 523776,
+      "nll": 3.58642,
+      "ppl": 36.104
+    }
+  },
+  "web_of_lies": {
+    "ft_steps": 350,
+    "ft_sec": 71.8,
+    "fp32": {
+      "overall_acc_pct": 51.12,
+      "by_length_acc_pct": {
+        "L6": 56.0,
+        "L8": 45.5,
+        "L10": 51.0,
+        "L12": 52.0
+      }
+    },
+    "w4_all": {
+      "overall_acc_pct": 51.12,
+      "by_length_acc_pct": {
+        "L6": 53.5,
+        "L8": 44.5,
+        "L10": 52.5,
+        "L12": 54.0
+      }
+    }
+  },
+  "latency_bench_b1": null,
+  "history": [
+    {
+      "step": 250,
+      "tokens": 4096000,
+      "cum_fwd_tmacs": 172.961,
+      "wall_sec": 459.0,
+      "train_loss": 5.4055,
+      "val_ppl": 92.803
+    },
+    {
+      "step": 500,
+      "tokens": 8192000,
+      "cum_fwd_tmacs": 345.921,
+      "wall_sec": 934.4,
+      "train_loss": 4.0682,
+      "val_ppl": 53.948
+    },
+    {
+      "step": 750,
+      "tokens": 12288000,
+      "cum_fwd_tmacs": 518.882,
+      "wall_sec": 1410.8,
+      "train_loss": 3.7156,
+      "val_ppl": 44.55
+    },
+    {
+      "step": 1000,
+      "tokens": 16384000,
+      "cum_fwd_tmacs": 691.842,
+      "wall_sec": 1890.9,
+      "train_loss": 3.4992,
+      "val_ppl": 39.036
+    },
+    {
+      "step": 1250,
+      "tokens": 20480000,
+      "cum_fwd_tmacs": 864.803,
+      "wall_sec": 2369.8,
+      "train_loss": 3.3273,
+      "val_ppl": 36.02
+    },
+    {
+      "step": 1402,
+      "tokens": 22970368,
+      "cum_fwd_tmacs": 969.963,
+      "wall_sec": 2682.4,
+      "train_loss": 3.2444,
+      "val_ppl": 35.139
+    }
+  ],
+  "tmp_ckpt": null
+}

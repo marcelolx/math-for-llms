@@ -1,0 +1,76 @@
+{
+  "test": "5U.1_test1_branching_deduction",
+  "task": "pq",
+  "arm": "5u_lld_clean",
+  "seed": 42,
+  "active_params": 12839600,
+  "steps": 1500,
+  "batch_size": 48,
+  "train_sec": 204.8,
+  "test_fp32": {
+    "n_samples": 800,
+    "final_ans_acc_pct": 52.0,
+    "full_chain_valid_pct": 0.0,
+    "per_hop_entity_acc_pct": 6.78
+  },
+  "test_w4_all": {
+    "n_samples": 800,
+    "final_ans_acc_pct": 51.75,
+    "full_chain_valid_pct": 0.0,
+    "per_hop_entity_acc_pct": 6.7
+  },
+  "extra_evals": {},
+  "erank_and_waterfilling": {
+    "backbone_erank": {
+      "n_rows": 4096,
+      "dim": 384,
+      "centered_erank": 60.84,
+      "centered_erank_ratio": 0.1584,
+      "raw_erank": 33.01,
+      "per_dim_std_mean": 0.6723,
+      "frac_dead_dims_lt_005": 0.0
+    },
+    "lld_latent_erank": {
+      "n_rows": 4096,
+      "dim": 16,
+      "centered_erank": 14.22,
+      "centered_erank_ratio": 0.8888,
+      "raw_erank": 11.92,
+      "per_dim_std_mean": 0.4264,
+      "frac_dead_dims_lt_005": 0.0
+    },
+    "waterfilling": {
+      "rms_branch": 0.5377,
+      "rms_filler": 0.226,
+      "rms_branch_over_filler": 2.379,
+      "l_ce_nats": 0.005,
+      "l_diff_nats": 2.5438,
+      "l_prior_nats": 0.0901,
+      "elbo_nats": 2.6389
+    }
+  },
+  "history": [
+    {
+      "step": 500,
+      "train_loss": 5.2647,
+      "val_metric": 53.91,
+      "sec": 67.5
+    },
+    {
+      "step": 1000,
+      "train_loss": 2.0202,
+      "val_metric": 49.22,
+      "sec": 135.8
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.5972,
+      "val_metric": 51.56,
+      "sec": 204.0
+    }
+  ],
+  "tmp_ckpt": {
+    "path": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5u/tmp_ckpts/t1_pq_5u_lld_clean_s42_fp16.pt",
+    "mib": 24.53
+  }
+}

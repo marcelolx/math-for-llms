@@ -1,0 +1,16 @@
+{
+  "arm": "5u_dory_polyphase_champ_g6",
+  "seed": 42,
+  "steps": 1500,
+  "train_sec": 632.4,
+  "ID_T256": {
+    "acc_pct": 4.98,
+    "key_deranged_old_pct": 4.79,
+    "key_deranged_new_pct": 5.71
+  },
+  "OOD2x_T512": {
+    "acc_pct": 5.32,
+    "key_deranged_old_pct": 5.32,
+    "key_deranged_new_pct": 5.03
+  }
+}

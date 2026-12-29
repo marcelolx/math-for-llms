@@ -1,0 +1,16 @@
+{
+  "arm": "5u_dense_champ_g6_iso_param",
+  "seed": 43,
+  "steps": 1500,
+  "train_sec": 168.6,
+  "ID_T256": {
+    "acc_pct": 6.05,
+    "key_deranged_old_pct": 6.2,
+    "key_deranged_new_pct": 6.25
+  },
+  "OOD2x_T512": {
+    "acc_pct": 6.93,
+    "key_deranged_old_pct": 7.03,
+    "key_deranged_new_pct": 6.4
+  }
+}

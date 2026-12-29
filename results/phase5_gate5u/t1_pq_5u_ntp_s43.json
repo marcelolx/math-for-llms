@@ -1,0 +1,55 @@
+{
+  "test": "5U.1_test1_branching_deduction",
+  "task": "pq",
+  "arm": "5u_ntp",
+  "seed": 43,
+  "active_params": 12725680,
+  "steps": 1500,
+  "batch_size": 48,
+  "train_sec": 208.4,
+  "test_fp32": {
+    "n_samples": 800,
+    "final_ans_acc_pct": 100.0,
+    "full_chain_valid_pct": 100.0,
+    "per_hop_entity_acc_pct": 100.0
+  },
+  "test_w4_all": {
+    "n_samples": 800,
+    "final_ans_acc_pct": 100.0,
+    "full_chain_valid_pct": 100.0,
+    "per_hop_entity_acc_pct": 100.0
+  },
+  "extra_evals": {},
+  "erank_and_waterfilling": {
+    "backbone_erank": {
+      "n_rows": 4096,
+      "dim": 384,
+      "centered_erank": 64.16,
+      "centered_erank_ratio": 0.1671,
+      "raw_erank": 60.11,
+      "per_dim_std_mean": 1.0929,
+      "frac_dead_dims_lt_005": 0.0
+    }
+  },
+  "history": [
+    {
+      "step": 500,
+      "train_loss": 1.2421,
+      "val_metric": 95.31,
+      "sec": 70.2
+    },
+    {
+      "step": 1000,
+      "train_loss": 0.0192,
+      "val_metric": 100.0,
+      "sec": 139.4
+    },
+    {
+      "step": 1500,
+      "train_loss": 0.0068,
+      "val_metric": 100.0,
+      "sec": 207.8
+    }
+  ],
+  "tmp_ckpt": null
+}

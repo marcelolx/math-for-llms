@@ -1,0 +1,17 @@
+{
+  "dataset": "HuggingFaceFW/fineweb-edu",
+  "config": "sample-10BT",
+  "wall_sec": 32.6,
+  "scanned_docs": 18177,
+  "dup_dropped": 1,
+  "ngram7_overlap_dropped": 67,
+  "doc_hash_overlap": 0,
+  "train_tokens": 21962701,
+  "val_tokens": 524288,
+  "test_tokens": 524288,
+  "tmp_files": {
+    "train_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5u/tmp_fwedu/fwedu_train.bin",
+    "val_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5u/tmp_fwedu/fwedu_val.bin",
+    "test_bin": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5u/tmp_fwedu/fwedu_test.bin"
+  }
+}

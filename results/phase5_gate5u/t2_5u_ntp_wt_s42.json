@@ -1,0 +1,64 @@
+{
+  "test": "5U.1_test2_wikitext103_lm",
+  "arm_key": "5u_ntp_wt",
+  "arm": "5u_ntp",
+  "seed": 42,
+  "active_params": 12819110,
+  "steps": 1500,
+  "total_tokens": 12288000,
+  "train_sec": 476.3,
+  "tok_per_s": 25798.9,
+  "val_fp32": {
+    "n_seqs": 1107,
+    "tokens": 283392,
+    "nll": 3.70702,
+    "ppl": 40.732
+  },
+  "test_fp32": {
+    "n_seqs": 1269,
+    "tokens": 324864,
+    "nll": 3.67253,
+    "ppl": 39.351,
+    "centered_erank": {
+      "n_rows": 4096,
+      "dim": 384,
+      "centered_erank": 143.51,
+      "centered_erank_ratio": 0.3737,
+      "raw_erank": 143.93,
+      "per_dim_std_mean": 1.2252,
+      "frac_dead_dims_lt_005": 0.0
+    }
+  },
+  "test_w4_all": {
+    "n_seqs": 1269,
+    "tokens": 324864,
+    "nll": 3.70175,
+    "ppl": 40.518
+  },
+  "history": [
+    {
+      "step": 500,
+      "tokens": 4096000,
+      "train_nll": 5.1451,
+      "val_nll": 4.29633,
+      "val_ppl": 73.43,
+      "sec": 157.5
+    },
+    {
+      "step": 1000,
+      "tokens": 8192000,
+      "train_nll": 4.0341,
+      "val_nll": 3.88741,
+      "val_ppl": 48.785,
+      "sec": 315.3
+    },
+    {
+      "step": 1500,
+      "tokens": 12288000,
+      "train_nll": 3.7155,
+      "val_nll": 3.70702,
+      "val_ppl": 40.732,
+      "sec": 473.5
+    }
+  ]
+}

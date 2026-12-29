@@ -1,0 +1,195 @@
+{
+  "track": "5U.2",
+  "arm": "5u_dory_elr_champ_g6",
+  "seed": 42,
+  "active_params": 17885794,
+  "total_params": 51440226,
+  "steps": 1250,
+  "total_tokens": 20480000,
+  "cum_train_fwd_tmacs": 926.658,
+  "train_sec": 2726.6,
+  "tok_per_s": 7511.2,
+  "iso_token_snapshot": null,
+  "fwedu_eval": {
+    "test_by_k_fp32": {
+      "k1": {
+        "tokens": 523776,
+        "n_loops": 1,
+        "nll": 3.69214,
+        "ppl": 40.13
+      },
+      "k2": {
+        "tokens": 523776,
+        "n_loops": 2,
+        "nll": 3.67425,
+        "ppl": 39.419
+      },
+      "k3": {
+        "tokens": 523776,
+        "n_loops": 3,
+        "nll": 3.67252,
+        "ppl": 39.351
+      },
+      "k4": {
+        "tokens": 523776,
+        "n_loops": 4,
+        "nll": 3.67241,
+        "ppl": 39.347
+      }
+    },
+    "test_by_k_w4_all": {
+      "k1": {
+        "tokens": 523776,
+        "n_loops": 1,
+        "nll": 3.72082,
+        "ppl": 41.298
+      },
+      "k2": {
+        "tokens": 523776,
+        "n_loops": 2,
+        "nll": 3.70355,
+        "ppl": 40.591
+      },
+      "k3": {
+        "tokens": 523776,
+        "n_loops": 3,
+        "nll": 3.7019,
+        "ppl": 40.524
+      },
+      "k4": {
+        "tokens": 523776,
+        "n_loops": 4,
+        "nll": 3.70161,
+        "ppl": 40.512
+      }
+    },
+    "val_k4_fp32": {
+      "tokens": 523776,
+      "n_loops": 4,
+      "nll": 3.67834,
+      "ppl": 39.581
+    },
+    "lastloop_kv_check": {
+      "kv_bytes_k1": 131072,
+      "kv_bytes_k4": 131072,
+      "kv_ratio_k4_over_k1": 1.0,
+      "sample64_par_k4_nll": 2.6779,
+      "sample64_lastloop_kv_k4_nll": 3.7947
+    }
+  },
+  "web_of_lies": {
+    "ft_steps": 350,
+    "ft_sec": 92.4,
+    "fp32": {
+      "overall_acc_pct": 49.25,
+      "by_length_acc_pct": {
+        "L6": 46.0,
+        "L8": 56.5,
+        "L10": 48.5,
+        "L12": 46.0
+      }
+    },
+    "w4_all": {
+      "overall_acc_pct": 49.75,
+      "by_length_acc_pct": {
+        "L6": 50.5,
+        "L8": 56.0,
+        "L10": 49.5,
+        "L12": 43.0
+      }
+    },
+    "k1_fp32": {
+      "overall_acc_pct": 48.88,
+      "by_length_acc_pct": {
+        "L6": 47.5,
+        "L8": 54.0,
+        "L10": 48.0,
+        "L12": 46.0
+      }
+    }
+  },
+  "latency_bench_b1": {
+    "mps_b1_k1": {
+      "device": "mps",
+      "context_len": 256,
+      "n_loops": 1,
+      "run_polyphase": false,
+      "ms_per_tok": 1.662,
+      "tok_per_s": 601.8,
+      "gate_open_frac": 0.0
+    },
+    "mps_b1_k4": {
+      "device": "mps",
+      "context_len": 256,
+      "n_loops": 4,
+      "run_polyphase": false,
+      "ms_per_tok": 4.662,
+      "tok_per_s": 214.5,
+      "gate_open_frac": 0.0
+    },
+    "cpu_b1_k1": {
+      "device": "cpu",
+      "context_len": 256,
+      "n_loops": 1,
+      "run_polyphase": false,
+      "ms_per_tok": 1.522,
+      "tok_per_s": 657.2,
+      "gate_open_frac": 0.0
+    },
+    "cpu_b1_k4": {
+      "device": "cpu",
+      "context_len": 256,
+      "n_loops": 4,
+      "run_polyphase": false,
+      "ms_per_tok": 5.004,
+      "tok_per_s": 199.8,
+      "gate_open_frac": 0.0
+    }
+  },
+  "history": [
+    {
+      "step": 250,
+      "tokens": 4096000,
+      "cum_fwd_tmacs": 218.504,
+      "wall_sec": 645.1,
+      "train_loss": 5.4269,
+      "val_ppl": 93.424
+    },
+    {
+      "step": 500,
+      "tokens": 8192000,
+      "cum_fwd_tmacs": 399.361,
+      "wall_sec": 1176.1,
+      "train_loss": 4.1291,
+      "val_ppl": 56.844
+    },
+    {
+      "step": 750,
+      "tokens": 12288000,
+      "cum_fwd_tmacs": 569.416,
+      "wall_sec": 1674.1,
+      "train_loss": 3.7879,
+      "val_ppl": 47.035
+    },
+    {
+      "step": 1000,
+      "tokens": 16384000,
+      "cum_fwd_tmacs": 749.292,
+      "wall_sec": 2202.9,
+      "train_loss": 3.5944,
+      "val_ppl": 41.662
+    },
+    {
+      "step": 1250,
+      "tokens": 20480000,
+      "cum_fwd_tmacs": 926.658,
+      "wall_sec": 2723.8,
+      "train_loss": 3.455,
+      "val_ppl": 39.475
+    }
+  ],
+  "tmp_ckpt": {
+    "path": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5u/tmp_ckpts/t2_5u_dory_elr_champ_g6_s42_fp16.pt",
+    "mib": 98.15
+  }
+}

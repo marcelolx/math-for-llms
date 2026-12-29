@@ -1,0 +1,51 @@
+{
+  "device": "cpu",
+  "checks": {
+    "1_prereg_provenance": {
+      "prereg_sha256": "985f60ec259512efdab25d8763767346c7e8e44afe7bc184cf9fe1218f5107e9",
+      "prereg_commit": "19278ccdab36eea5b3e8dfddb955f633c1fad648",
+      "prereg_commit_ts": 1798509811,
+      "earliest_run_json_delta_sec": 224.8,
+      "n_run_jsons_checked": 40,
+      "status": "PASS"
+    },
+    "2_rfc8259_json_strict": {
+      "files_checked": 42,
+      "non_finite_constants_found": 0,
+      "status": "PASS"
+    },
+    "3_track_5u1_probabilistic_latents": {
+      "zero_overlap_verified": true,
+      "clean_room_lld_no_sigreg_ema_bn_stopgrad": true,
+      "lld_elbo_sum_error": 1.546e-07,
+      "lld_cpu_centered_erank": 59.21,
+      "lld_cpu_waterfilling_ratio_pq32": 2.387,
+      "lld_cpu_w4_spot32_pq_acc": 56.25,
+      "lld_cpu_w4_spot32_mz_goal": 0.0,
+      "let_cpu_centered_erank": 50.55,
+      "let_cpu_w4_spot32_mz_goal": 93.75,
+      "two_seed_reaggregation_discrepancy": 0.0,
+      "status": "PASS"
+    },
+    "4_track_5u2_dory_polyphase": {
+      "dory_par_causal_leak": 0.0,
+      "dory_lastloop_kv_causal_leak": 0.0,
+      "dory_kv_ratio_k4_over_k1": 1.0,
+      "dory_active_params": 17885794,
+      "poly_par_causal_leak": 0.0,
+      "poly_lastloop_kv_causal_leak": 0.0,
+      "poly_kv_ratio_k3_over_k1": 1.0,
+      "poly_active_params": 17887331,
+      "poly_log_mean_prob_norm_err": 1.478e-05,
+      "poly_ellipse_norms": {
+        "a": 1.4177,
+        "b": 1.4474
+      },
+      "poly_gate_lambda": 0.05,
+      "poly_cpu_sample_gate_mean": 0.0,
+      "two_seed_reaggregation_discrepancy": 0.0,
+      "status": "PASS"
+    }
+  },
+  "verdict": "4/4_ALL_PASS"
+}
