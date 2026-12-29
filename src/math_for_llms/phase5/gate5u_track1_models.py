@@ -194,21 +194,34 @@ class CleanRoomLLDHead(nn.Module):
     """100% Clean-Room Laminar Latent Diffusion (arXiv:2612.34917) Theorem 2 ELBO Module.
 
     Strictly ZERO `β`-KL, ZERO `stop_grad`, ZERO EMA, ZERO `SIGReg`, ZERO BatchNorm!
-    Derived solely from first-principles OU VP-SDE + I-MMSE + Girsanov calculus:
-      - `Z_s = α_s e + σ_s η`, `α_s = sqrt(1 - exp(-s))`, `σ_s = exp(-s/2)`, `s ∈ [s_min, s_max]`
-      - `r_s = σ_s e - α_s η` (exact v-target where `σ_s^2` cancels identically in I-MMSE!)
-      - `L_ELBO = L_CE(x | Z_{s_max}) + L_diff + L_prior(s_min)` (exact nats per token!)
+    Derived strictly from first-principles I-MMSE / Girsanov / Bayes-MMSE calculus:
+      - Unconstrained continuous token latent embeddings `E = E_phi(x) ∈ R^{V × d_lat}` (NO RMSNorm!)
+      - SNR schedule `γ ∈ [s_min, s_max]` (`s_min = 0.05`, `s_max = 64.0`)
+      - Forward Gaussian channel: `Z_γ = α_γ e + σ_γ η`, `α_γ = sqrt(γ/(1+γ))`, `σ_γ = sqrt(1/(1+γ))`
+      - Exact Bayes-optimal continuous MMSE denoiser `f_θ(Z_γ, γ, h_dec<t) = E[e | Z_γ, h_dec<t]`:
+          `w(Z_γ, γ, h) = softmax_v( ℓ_θ(h_dec<t) + sqrt(γ(1+γ)) (Z_γ · E_v) - 0.5 γ ||E_v||_2^2 )`
+          `e_hat(Z_γ, γ, h) = w(Z_γ, γ, h) @ E`
+        where `ℓ_θ(h_dec<t)` is trained EXCLUSIVELY via the Theorem 2 I-MMSE diffusion loss `L_diff`
+        (ZERO auxiliary CE on `ℓ_θ`, ZERO stop-gradient!).
+      - Exact Theorem 2 parameter-free ELBO in nats per token:
+          `L_ELBO = L_CE(x_t | Z_{s_max}) + L_diff + L_prior(s_min)`
+        where:
+          * `L_CE   = -log D_ψ(x_t | Z_{s_max})`
+          * `L_diff = 0.5 ∫_{s_min}^{s_max} E[ ||e - e_hat(Z_γ, γ, h_dec<t)||_2^2 ] dγ`
+            (stratified importance-sampled via `γ(u) = s_min + (s_max - s_min) u^2`, `dγ = 2(s_max-s_min) u du`)
+          * `L_prior(s_min) = KL(N(α_min e, σ_min^2 I) || N(0, I))`
+            `= 0.5 * (s_min / (1 + s_min)) * ||e||_2^2 + 0.5 * d_lat * (1 / (1 + s_min) - 1 + log(1 + s_min))`
     """
 
     def __init__(
         self,
         vocab_size: int,
         backbone_dim: int,
-        latent_dim: int = 64,
+        latent_dim: int = 16,
         s_min: float = 0.05,
-        s_max: float = 6.5,
-        hidden: int = 512,
-        n_blocks: int = 3,
+        s_max: float = 64.0,
+        hidden: int = 384,
+        n_blocks: int = 2,
     ):
         super().__init__()
         self.vocab_size = vocab_size
@@ -216,11 +229,13 @@ class CleanRoomLLDHead(nn.Module):
         self.latent_dim = latent_dim
         self.s_min = float(s_min)
         self.s_max = float(s_max)
-        self.alpha_min = math.sqrt(1.0 - math.exp(-self.s_min))
-        self.sigma_min = math.exp(-0.5 * self.s_min)
-        self.alpha_max = math.sqrt(1.0 - math.exp(-self.s_max))
-        self.sigma_max = math.exp(-0.5 * self.s_max)
-        self.prior_const_nats = 0.5 * latent_dim * (math.exp(-self.s_min) - 1.0 + self.s_min)
+        self.lam_min = math.log(self.s_min)
+        self.lam_max = math.log(self.s_max)
+        self.alpha_min = math.sqrt(self.s_min / (1.0 + self.s_min))
+        self.sigma_min = math.sqrt(1.0 / (1.0 + self.s_min))
+        self.alpha_max = math.sqrt(self.s_max / (1.0 + self.s_max))
+        self.sigma_max = math.sqrt(1.0 / (1.0 + self.s_max))
+        self.prior_const_nats = 0.5 * latent_dim * (1.0 / (1.0 + self.s_min) - 1.0 + math.log(1.0 + self.s_min))
 
         # Unconstrained continuous token latent encoder E_phi(x) (NO RMSNorm -> free reverse waterfilling!)
         self.lat_emb = nn.Embedding(vocab_size, latent_dim)
@@ -228,30 +243,40 @@ class CleanRoomLLDHead(nn.Module):
 
         # Continuous-state input projection into causal AR champ_g6 backbone (`Z_{s_max, <t} -> D`)
         self.lat_to_backbone = Phase3QuantLinear(latent_dim, backbone_dim, bias=True, tag="lld_io")
+        self.in_norm = RMSNorm(backbone_dim)
 
-        # Token decoder D_ψ(x | Z_{s_max}) (bias enabled so frequent filler tokens can sit near origin!)
+        # Token decoder D_ψ(x | Z_{s_max}) (bias enabled so predictable filler tokens sit near origin!)
         self.dec_proj = Phase3QuantLinear(latent_dim, vocab_size, bias=True, tag="lld_dec")
+        nn.init.normal_(self.dec_proj.weight, mean=0.0, std=1.0 / math.sqrt(float(latent_dim)) * 2.0)
+        nn.init.zeros_(self.dec_proj.bias)
 
-        # Continuous trajectory denoiser f_θ(Z_s, s, h_dec<t) -> r_hat ∈ R^{d_lat}
-        self.z_in = Phase3QuantLinear(latent_dim, hidden, bias=True, tag="lld_denoise")
-        self.cond_in = Phase3QuantLinear(backbone_dim + 64, hidden, bias=True, tag="lld_denoise")
-        self.blocks = nn.ModuleList([LLDDenoiserBlock(hidden, hidden) for _ in range(n_blocks)])
-        self.out_norm = RMSNorm(hidden)
-        self.r_out = Phase3QuantLinear(hidden, latent_dim, bias=True, tag="lld_denoise")
+        # Continuous prior-field projector for exact Bayes-MMSE denoiser f_θ(Z_γ, γ, h_dec<t)
+        self.prior_proj = Phase3QuantLinear(backbone_dim, vocab_size, bias=True, tag="lld_denoise")
 
-    def predict_r(
+    def _get_lat_table(self, quant_ctx: dict | None = None) -> torch.Tensor:
+        w = self.lat_emb.weight
+        if quant_ctx is not None and quant_ctx.get("mode", "none") != "none":
+            w = apply_phase3_weight_quant(w, quant_ctx)
+        return w
+
+    def predict_e(
         self,
-        z_s: torch.Tensor,
-        s: torch.Tensor,
-        h_cond: torch.Tensor,
+        z_gam: torch.Tensor,         # (N, d_lat)
+        gam: torch.Tensor,           # (N,) positive SNR
+        h_cond: torch.Tensor,        # (N, D)
         quant_ctx: dict | None = None,
+        prior_logits: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        s_emb = _sinusoidal_s_emb(s, 64).to(z_s.dtype)
-        c = F.silu(self.cond_in(torch.cat([h_cond, s_emb], dim=-1), quant_ctx))
-        x = self.z_in(z_s, quant_ctx)
-        for blk in self.blocks:
-            x = blk(x, c, quant_ctx)
-        return self.r_out(self.out_norm(x), quant_ctx)
+        """Exact Bayes-optimal MMSE denoiser `E[e | Z_γ, h_dec<t]` under Gaussian channel `Z_γ = α_γ e + σ_γ η`."""
+        E = self._get_lat_table(quant_ctx).float()  # (V, d_lat)
+        ell = self.prior_proj(h_cond, quant_ctx).float() if prior_logits is None else prior_logits.float()
+        g = gam.float().unsqueeze(-1)               # (N, 1)
+        scale_z = torch.sqrt(g * (1.0 + g))         # sqrt(γ(1+γ)) = α_γ / σ_γ^2
+        e_norm2 = E.pow(2).sum(dim=-1).unsqueeze(0) # (1, V)
+        # Exact Gaussian channel log-likelihood + causal prior field:
+        post_logits = ell + scale_z * (z_gam.float() @ E.T) - 0.5 * g * e_norm2
+        w = F.softmax(post_logits, dim=-1)          # (N, V)
+        return (w @ E).to(z_gam.dtype)
 
     def decode_logits(self, z_smax: torch.Tensor, quant_ctx: dict | None = None) -> torch.Tensor:
         return self.dec_proj(z_smax, quant_ctx)
@@ -264,13 +289,13 @@ class CleanRoomLLDHead(nn.Module):
         n_mc_s: int = 1,
     ) -> dict[str, torch.Tensor]:
         """Exact Theorem 2 parameter-free ELBO in nats/token (ZERO β, ZERO stop_grad, ZERO EMA, ZERO SIGReg!)."""
-        e = self.lat_emb(target_tokens)  # (N, d_lat) unconstrained!
+        E = self._get_lat_table(quant_ctx)
+        e = F.embedding(target_tokens, E)  # (N, d_lat) unconstrained!
         N = e.shape[0]
         dev = e.device
 
         # 1. Exact Prior Boundary Term at s_min > 0 (variational power control -> reverse waterfilling!)
-        # L_prior(s_min) = 0.5 * (1 - exp(-s_min)) * ||e||_2^2 + 0.5 * d_lat * (exp(-s_min) - 1 + s_min)
-        l_prior_per_tok = 0.5 * (1.0 - math.exp(-self.s_min)) * e.float().pow(2).sum(dim=-1) + self.prior_const_nats
+        l_prior_per_tok = 0.5 * (self.s_min / (1.0 + self.s_min)) * e.float().pow(2).sum(dim=-1) + self.prior_const_nats
 
         # 2. Reconstruction Term at s_max: L_CE = -log D_ψ(x_t | Z_{s_max})
         eta_max = torch.randn_like(e)
@@ -278,22 +303,22 @@ class CleanRoomLLDHead(nn.Module):
         dec_logits = self.decode_logits(z_smax, quant_ctx)
         l_ce_per_tok = F.cross_entropy(dec_logits.float(), target_tokens, reduction="none")
 
-        # 3. Exact Trajectory I-MMSE / Girsanov Diffusion Term over s ~ Uniform[s_min, s_max] (stratified!)
+        # 3. Exact I-MMSE Trajectory Integral via log-SNR λ ~ Uniform[log(s_min), log(s_max)] (stratified!)
+        # Exact Jacobian: γ = e^λ, dγ = e^λ dλ -> 0.5 ∫ MMSE(e|Z_γ,h) dγ = 0.5*(λ_max-λ_min)*E_λ[e^λ ||e - e_hat||^2]!
+        ell = self.prior_proj(h_cond, quant_ctx).float()
         l_diff_accum = torch.zeros(N, device=dev, dtype=torch.float32)
-        span = self.s_max - self.s_min
-        for k in range(n_mc_s):
-            # Low-variance stratified uniform sampling over [s_min, s_max]
+        span_lam = self.lam_max - self.lam_min
+        for _ in range(n_mc_s):
             u = (torch.arange(N, device=dev, dtype=torch.float32) + torch.rand(N, device=dev)) / float(max(1, N))
             u = u[torch.randperm(N, device=dev)]
-            s = self.s_min + span * u  # (N,)
-            alpha_s = torch.sqrt(1.0 - torch.exp(-s)).unsqueeze(-1)  # (N, 1)
-            sigma_s = torch.exp(-0.5 * s).unsqueeze(-1)              # (N, 1)
+            lam = self.lam_min + span_lam * u
+            gam = torch.exp(lam)  # SNR γ ∈ [s_min, s_max]
+            alpha = torch.sqrt(gam / (1.0 + gam)).unsqueeze(-1)
+            sigma = torch.sqrt(1.0 / (1.0 + gam)).unsqueeze(-1)
             eta = torch.randn_like(e)
-            z_s = (alpha_s * e.float() + sigma_s * eta.float()).to(e.dtype)
-            r_target = (sigma_s * e.float() - alpha_s * eta.float())
-            r_pred = self.predict_r(z_s, s, h_cond, quant_ctx).float()
-            # Exact sum over latent_dim multiplied by (s_max - s_min) / 2 -> exact nats!
-            l_diff_accum = l_diff_accum + 0.5 * span * (r_target - r_pred).pow(2).sum(dim=-1)
+            z_gam = (alpha * e.float() + sigma * eta.float()).to(e.dtype)
+            e_hat = self.predict_e(z_gam, gam, h_cond, quant_ctx, prior_logits=ell).float()
+            l_diff_accum = l_diff_accum + 0.5 * span_lam * gam * (e.float() - e_hat).pow(2).sum(dim=-1)
         l_diff_per_tok = l_diff_accum / float(n_mc_s)
 
         elbo_per_tok = l_ce_per_tok + l_diff_per_tok + l_prior_per_tok
@@ -311,17 +336,12 @@ class CleanRoomLLDHead(nn.Module):
     def sample_z_smax(
         self,
         h_cond: torch.Tensor,          # (B, D)
-        n_steps: int = 24,
+        n_steps: int = 20,
         quant_ctx: dict | None = None,
         stochastic: bool = True,
         generator: torch.Generator | None = None,
     ) -> torch.Tensor:
-        """Reverse OU VP-SDE / probability-flow DDIM sampler from `Z_{s_min} ~ N(0, I)` to `Z_{s_max}`.
-
-        Exact inverse of `Z_s = α_s e + σ_s η` with `r_s = σ_s e - α_s η`:
-          e_hat = α_s Z_s + σ_s r_hat
-          η_hat = σ_s Z_s - α_s r_hat
-        """
+        """Exact reverse-SDE / DDIM sampler from `Z_{s_min} ~ N(0, I)` to `Z_{s_max}` via Bayes-MMSE denoiser."""
         B = h_cond.shape[0]
         dev = h_cond.device
         dtype = h_cond.dtype
@@ -330,33 +350,30 @@ class CleanRoomLLDHead(nn.Module):
         else:
             z = torch.randn((B, self.latent_dim), device=dev, dtype=torch.float32)
 
-        s_grid = torch.linspace(self.s_min, self.s_max, n_steps + 1, device=dev, dtype=torch.float32)
+        ell = self.prior_proj(h_cond, quant_ctx).float()
+        lam_grid = torch.linspace(self.lam_min, self.lam_max, n_steps + 1, device=dev, dtype=torch.float32)
         for i in range(n_steps):
-            s_cur = s_grid[i]
-            s_nxt = s_grid[i + 1]
-            s_vec = torch.full((B,), float(s_cur.item()), device=dev, dtype=torch.float32)
-            r_hat = self.predict_r(z.to(dtype), s_vec, h_cond, quant_ctx).float()
+            l_cur = float(lam_grid[i].item())
+            l_nxt = float(lam_grid[i + 1].item())
+            g_cur = math.exp(l_cur)
+            g_vec = torch.full((B,), g_cur, device=dev, dtype=torch.float32)
+            e_hat = self.predict_e(z.to(dtype), g_vec, h_cond, quant_ctx, prior_logits=ell).float()
 
-            a_cur = math.sqrt(1.0 - math.exp(-float(s_cur.item())))
-            sig_cur = math.exp(-0.5 * float(s_cur.item()))
-            a_nxt = math.sqrt(1.0 - math.exp(-float(s_nxt.item())))
-            sig_nxt = math.exp(-0.5 * float(s_nxt.item()))
+            a_cur = math.sqrt(g_cur / (1.0 + g_cur))
+            sig_cur = math.sqrt(1.0 / (1.0 + g_cur))
+            g_nxt = math.exp(l_nxt)
+            a_nxt = math.sqrt(g_nxt / (1.0 + g_nxt))
+            sig_nxt = math.sqrt(1.0 / (1.0 + g_nxt))
 
-            e_hat = a_cur * z + sig_cur * r_hat
-            eta_hat = sig_cur * z - a_cur * r_hat
-
+            eta_hat = (z - a_cur * e_hat) / max(1e-6, sig_cur)
             if stochastic and i < n_steps - 1:
-                # DDIM-eta=0.5 / reverse-SDE blend for crisp multi-modal bifurcation
-                eta_ddim = 0.5
-                sig_add = eta_ddim * math.sqrt(
-                    max(0.0, (sig_nxt ** 2) * (1.0 - (sig_nxt ** 2) / max(1e-8, sig_cur ** 2)))
-                )
-                sig_det = math.sqrt(max(0.0, sig_nxt ** 2 - sig_add ** 2))
+                sig_post = sig_nxt * math.sqrt(max(0.0, 1.0 - math.exp(l_cur - l_nxt)))
+                sig_det = math.sqrt(max(0.0, sig_nxt ** 2 - sig_post ** 2))
                 if generator is not None:
                     eps = torch.randn((B, self.latent_dim), generator=generator, device="cpu", dtype=torch.float32).to(dev)
                 else:
                     eps = torch.randn_like(z)
-                z = a_nxt * e_hat + sig_det * eta_hat + sig_add * eps
+                z = a_nxt * e_hat + sig_det * eta_hat + sig_post * eps
             else:
                 z = a_nxt * e_hat + sig_nxt * eta_hat
         return z.to(dtype)
@@ -552,7 +569,7 @@ class Gate5UTrack1LM(nn.Module):
             # Continuous-state AR-IMMSE: input to causal champ_g6 backbone is Z_{s_max, <t} (B=1 continuous state!)
             e_in = self.lld_head.lat_emb(input_ids)
             z_in_smax = self.lld_head.alpha_max * e_in + self.lld_head.sigma_max * torch.randn_like(e_in)
-            x_emb = self.lld_head.lat_to_backbone(z_in_smax, qctx)
+            x_emb = self.lld_head.in_norm(self.lld_head.lat_to_backbone(z_in_smax, qctx))
             # Note: pass tokens=input_ids so Engram (when enabled on WT-103) sees discrete history!
             h, _emb_w, qctx = self._run_backbone_hidden(input_ids, x_emb, quant_override=quant_override)
 
@@ -663,7 +680,7 @@ class Gate5UTrack1LM(nn.Module):
             e_prompt = self.lld_head.lat_emb(prompt_ids)
             z_seq = self.lld_head.alpha_max * e_prompt  # clean prompt continuous states
             for t in range(max_new_tokens):
-                x_emb = self.lld_head.lat_to_backbone(z_seq, qctx)
+                x_emb = self.lld_head.in_norm(self.lld_head.lat_to_backbone(z_seq, qctx))
                 h, _, _ = self._run_backbone_hidden(None, x_emb, quant_override=quant_override)
                 h_last = h[:, -1, :]
                 z_nxt = self.lld_head.sample_z_smax(

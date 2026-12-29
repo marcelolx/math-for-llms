@@ -101,12 +101,12 @@ def get_track1_configs() -> dict[str, Gate5UTrack1Config]:
         "5u_lld_clean": Gate5UTrack1Config(
             arm="5u_lld_clean",
             backbone=bb_ded,
-            lld_latent_dim=64,
+            lld_latent_dim=16,
             lld_s_min=0.05,
-            lld_s_max=6.5,
-            lld_denoiser_hidden=512,
-            lld_denoiser_blocks=3,
-            lld_sample_steps=24,
+            lld_s_max=64.0,
+            lld_denoiser_hidden=384,
+            lld_denoiser_blocks=2,
+            lld_sample_steps=20,
         ),
         # Test 2: WikiText-103 12.8M LM Check (s42, 1,500 steps)
         "5u_ntp_wt": Gate5UTrack1Config(arm="5u_ntp", backbone=bb_wt),
@@ -119,12 +119,12 @@ def get_track1_configs() -> dict[str, Gate5UTrack1Config]:
         "5u_lld_wt": Gate5UTrack1Config(
             arm="5u_lld_clean",
             backbone=bb_wt,
-            lld_latent_dim=64,
+            lld_latent_dim=32,
             lld_s_min=0.05,
-            lld_s_max=6.5,
-            lld_denoiser_hidden=512,
-            lld_denoiser_blocks=3,
-            lld_sample_steps=24,
+            lld_s_max=64.0,
+            lld_denoiser_hidden=384,
+            lld_denoiser_blocks=2,
+            lld_sample_steps=20,
         ),
     }
 
@@ -296,14 +296,14 @@ def build_gate5u_prereg() -> dict[str, Any]:
         "track_5u1": {
             "test_1_branching_deduction": {
                 "datasets": {
-                    "prontoqa_5hop": "Online leak-free train stream / 400 val / 800 held-out test chains; exact Gate 3E Latin-square disjoint directed edges (u+v)%8 ({0..4} train, {5} val, {6,7} test -> 0% edge & chain overlap, 100% atomic entity coverage); mirror distractor chain -> 50.0% trivial baseline",
-                    "forking_mazes": "Online leak-free train stream / 400 val / 800 held-out test diamond-fork mazes (2 binary forks = 4 valid paths + 6 isolated non-path distractor edges); 0% directed edge overlap",
+                    "prontoqa_5hop": "Online leak-free train stream / 400 val / 800 held-out test chains; cryptographic SHA-256 70/15/15 disjoint directed edges (0% edge & chain overlap, 100% atomic entity coverage); mirror distractor chain -> 50.0% trivial baseline",
+                    "forking_mazes": "Online leak-free train stream / 400 val / 800 held-out test 6-hop diamond-fork mazes (4 deterministic hops + 2 binary forks = 4 valid paths + 4 isolated distractor edges); SHA-256 70/15/15 0% directed edge overlap",
                 },
                 "arms": ["5u_ntp", "5u_mse_sigreg", "5u_let_vmf", "5u_lld_clean"],
                 "seeds": [42, 43],
-                "steps_per_run": 2000,
+                "steps_per_task_run": 1500,
                 "batch_size": 48,
-                "optimizer": "HybridMuon(lr_muon=0.02, lr_adamw=2e-3, wd=0.02)",
+                "optimizer": "HybridMuon(lr_muon=0.02, lr_adamw=2e-3, wd=0.02, trapezoid LR)",
                 "metrics": [
                     "prontoqa_final_ans_acc_fp32_and_w4",
                     "prontoqa_full_chain_valid_fp32_and_w4",

@@ -33,28 +33,28 @@
     "3_track1_models_forward_backward_w4": {
       "5u_ntp": {
         "active_params": 12725680,
-        "init_loss": 5.6405,
-        "init_w4_loss": 5.6361
+        "init_loss": 5.6287,
+        "init_w4_loss": 5.6139
       },
       "5u_mse_sigreg": {
         "active_params": 13119920,
-        "init_loss": 3.8224,
-        "init_w4_loss": 3.8193
+        "init_loss": 3.811,
+        "init_w4_loss": 3.805
       },
       "5u_let_vmf": {
         "active_params": 13267633,
-        "init_loss": 101.9312,
-        "init_w4_loss": 101.8011,
+        "init_loss": 100.4604,
+        "init_w4_loss": 100.4024,
         "factorized_vs_brute_max_diff": 9.537e-07,
         "kappa": 156.767
       },
       "5u_lld_clean": {
-        "active_params": 17809520,
-        "init_loss": 232.2645,
-        "init_w4_loss": 229.5473,
-        "prior_const_nats": 0.03934,
+        "active_params": 12839600,
+        "init_loss": 11.4396,
+        "init_w4_loss": 10.6293,
+        "prior_const_nats": 0.00937,
         "s_min": 0.05,
-        "s_max": 6.5
+        "s_max": 64.0
       }
     },
     "4_track2_dory_polyphase_invariants": {
@@ -65,7 +65,7 @@
         "kv_bytes_k1": 49152,
         "kv_bytes_k4": 49152,
         "kv_ratio_k4_over_k1": 1.0,
-        "k1_stream_vs_parallel_max_diff": 4.441e-06
+        "k1_stream_vs_parallel_max_diff": 4.59e-06
       },
       "5u_dory_polyphase_champ_g6": {
         "active_params": 17887331,
@@ -74,7 +74,7 @@
         "kv_bytes_k1": 49152,
         "kv_bytes_k4": 49152,
         "kv_ratio_k4_over_k1": 1.0,
-        "k1_stream_vs_parallel_max_diff": 4.65e-06
+        "k1_stream_vs_parallel_max_diff": 4.634e-06
       }
     }
   }

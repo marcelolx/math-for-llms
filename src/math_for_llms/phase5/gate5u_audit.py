@@ -133,18 +133,19 @@ def run_cpu_audit() -> dict[str, Any]:
     assert "BatchNorm" not in lld_src, "LLD must NOT contain BatchNorm!"
     assert ".detach()" not in lld_src, "LLD must NOT use stop_grad / .detach()!"
 
-    # Live CPU reload of 5u_lld_clean (s42) & 5u_let_vmf (s42)
+    # Live CPU reload of 5u_lld_clean (s42, PQ & MZ) & 5u_let_vmf (s42, MZ)
     t1_cfgs = get_track1_configs()
-    lld_ckpt = TMP_CKPT_DIR / "t1_5u_lld_clean_s42_fp16.pt"
-    let_ckpt = TMP_CKPT_DIR / "t1_5u_let_vmf_s42_fp16.pt"
-    assert lld_ckpt.exists() and let_ckpt.exists(), "Missing Track 5U.1 live audit checkpoints!"
+    lld_pq_ckpt = TMP_CKPT_DIR / "t1_pq_5u_lld_clean_s42_fp16.pt"
+    lld_mz_ckpt = TMP_CKPT_DIR / "t1_mz_5u_lld_clean_s42_fp16.pt"
+    let_mz_ckpt = TMP_CKPT_DIR / "t1_mz_5u_let_vmf_s42_fp16.pt"
+    assert lld_pq_ckpt.exists() and lld_mz_ckpt.exists() and let_mz_ckpt.exists(), "Missing Track 5U.1 live audit checkpoints!"
 
     m_lld = Gate5UTrack1LM(t1_cfgs["5u_lld_clean"]).to(cpu).eval()
-    _load_fp16_into_model(m_lld, lld_ckpt)
+    _load_fp16_into_model(m_lld, lld_pq_ckpt)
     batch_pq = collate_deduction_batch(ds["prontoqa"]["test"][:32], cpu)
     batch_mz = collate_deduction_batch(ds["forking_mazes"]["test"][:32], cpu)
     with torch.no_grad():
-        fw_lld = m_lld.forward_loss(batch_pq["input_ids"], batch_pq["targets"], return_hidden=True)
+        fw_lld = m_lld.forward_loss(batch_pq["input_ids"], batch_pq["targets"], n_mc_s=4, return_hidden=True)
         elbo_sum_err = abs(
             float(fw_lld["nll"].item())
             - (float(fw_lld["l_ce"].item()) + float(fw_lld["l_diff"].item()) + float(fw_lld["l_prior"].item()))
@@ -156,11 +157,13 @@ def run_cpu_audit() -> dict[str, Any]:
         wf_rms_f = float(fw_lld["lat_rms_per_tok"][batch_pq["filler_mask"][valid_pq]].mean().item())
         lld_wf_cpu = round(wf_rms_b / max(1e-6, wf_rms_f), 3)
         lld_pq_w4_spot = eval_prontoqa_split(m_lld, ds["prontoqa"]["test"][:32], cpu, batch_size=32, quant_override="w4a8_all")
+    _load_fp16_into_model(m_lld, lld_mz_ckpt)
+    with torch.no_grad():
         lld_mz_w4_spot = eval_forking_mazes_split(m_lld, ds["forking_mazes"]["test"][:32], cpu, batch_size=32, quant_override="w4a8_all", eval_diversity=False)
     del m_lld
 
     m_let = Gate5UTrack1LM(t1_cfgs["5u_let_vmf"]).to(cpu).eval()
-    _load_fp16_into_model(m_let, let_ckpt)
+    _load_fp16_into_model(m_let, let_mz_ckpt)
     with torch.no_grad():
         fw_let = m_let.forward_loss(batch_mz["input_ids"], batch_mz["targets"], return_hidden=True)
         let_erank_cpu = compute_centered_erank(fw_let["hidden"])
@@ -172,10 +175,12 @@ def run_cpu_audit() -> dict[str, Any]:
     # Exact 2-seed re-aggregation for Track 5U.1
     sum_5u1 = _strict_json_loads(OUT_DIR / "summary_5u1_probabilistic_latents.json")
     for arm in ("5u_ntp", "5u_mse_sigreg", "5u_let_vmf", "5u_lld_clean"):
-        r42 = _strict_json_loads(OUT_DIR / f"t1_{arm}_s42.json")
-        r43 = _strict_json_loads(OUT_DIR / f"t1_{arm}_s43.json")
-        re_pq = round(0.5 * (r42["prontoqa_test_fp32"]["final_ans_acc_pct"] + r43["prontoqa_test_fp32"]["final_ans_acc_pct"]), 2)
-        re_mz = round(0.5 * (r42["forking_mazes_test_fp32"]["goal_reach_pct"] + r43["forking_mazes_test_fp32"]["goal_reach_pct"]), 2)
+        pq42 = _strict_json_loads(OUT_DIR / f"t1_pq_{arm}_s42.json")
+        pq43 = _strict_json_loads(OUT_DIR / f"t1_pq_{arm}_s43.json")
+        mz42 = _strict_json_loads(OUT_DIR / f"t1_mz_{arm}_s42.json")
+        mz43 = _strict_json_loads(OUT_DIR / f"t1_mz_{arm}_s43.json")
+        re_pq = round(0.5 * (pq42["test_fp32"]["final_ans_acc_pct"] + pq43["test_fp32"]["final_ans_acc_pct"]), 2)
+        re_mz = round(0.5 * (mz42["test_fp32"]["goal_reach_pct"] + mz43["test_fp32"]["goal_reach_pct"]), 2)
         assert abs(re_pq - float(sum_5u1["test1_2seed_mean"][arm]["pq_ans_acc_fp32_mean"])) < 1e-6
         assert abs(re_mz - float(sum_5u1["test1_2seed_mean"][arm]["mz_goal_reach_fp32_mean"])) < 1e-6
 

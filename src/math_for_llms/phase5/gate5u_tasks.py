@@ -38,6 +38,7 @@ Provides:
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from typing import Any
 
@@ -79,50 +80,35 @@ MZ_N_NODES = 64
 FILLER_TOKEN_IDS = frozenset({SEP_ID, ARROW_ID, EQ_ID, EDGE_ID, STEP_SEP_ID, EOS_ID})
 
 
-def _pq_edge_residues(split: str) -> set[int]:
-    if split == "train":
-        return {0, 1, 2, 3, 4}
-    if split == "val":
-        return {5}
-    if split == "test":
-        return {6, 7}
-    raise ValueError(f"Unknown split: {split}")
+def _sha_edge_split(tag: str, u: int, v: int) -> str:
+    """Cryptographic SHA-256 disjoint directed-edge split (70% train / 15% val / 15% test).
+
+    Guarantees ZERO directed-edge overlap across splits AND 100% atomic entity coverage while
+    eliminating modular-arithmetic `(u+v)%8` MLP memorization shortcuts!
+    """
+    b = int.from_bytes(hashlib.sha256(f"{tag}:{u}:{v}".encode("utf-8")).digest()[:4], "little") % 100
+    if b < 70:
+        return "train"
+    if b < 85:
+        return "val"
+    return "test"
 
 
 def _build_pq_adj() -> dict[str, dict[int, list[int]]]:
-    """Exact Gate 3E Latin-square disjoint directed-edge partition `(u + v) % 8`:
-      - train: {0,1,2,3,4} (2,560 edges, 100% atomic entity coverage!)
-      - val:   {5}         (  512 edges, 0% overlap with train/test!)
-      - test:  {6,7}       (1,024 edges, 0% overlap with train/val!)
-    """
-    adj: dict[str, dict[int, list[int]]] = {}
-    for sp in ("train", "val", "test"):
-        res = _pq_edge_residues(sp)
-        adj[sp] = {
-            u: [v for v in range(PQ_N_ENT) if v != u and ((u + v) % 8) in res]
-            for u in range(PQ_N_ENT)
-        }
+    adj: dict[str, dict[int, list[int]]] = {sp: {u: [] for u in range(PQ_N_ENT)} for sp in ("train", "val", "test")}
+    for u in range(PQ_N_ENT):
+        for v in range(PQ_N_ENT):
+            if u != v:
+                adj[_sha_edge_split("pq", u, v)][u].append(v)
     return adj
 
 
-def _mz_edge_residues(split: str) -> set[int]:
-    if split == "train":
-        return {0, 1, 2, 3, 4}
-    if split == "val":
-        return {5}
-    if split == "test":
-        return {6, 7}
-    raise ValueError(f"Unknown split: {split}")
-
-
 def _build_mz_adj() -> dict[str, dict[int, list[int]]]:
-    adj: dict[str, dict[int, list[int]]] = {}
-    for sp in ("train", "val", "test"):
-        res = _mz_edge_residues(sp)
-        adj[sp] = {
-            u: [v for v in range(MZ_N_NODES) if v != u and ((u + v) % 8) in res]
-            for u in range(MZ_N_NODES)
-        }
+    adj: dict[str, dict[int, list[int]]] = {sp: {u: [] for u in range(MZ_N_NODES)} for sp in ("train", "val", "test")}
+    for u in range(MZ_N_NODES):
+        for v in range(MZ_N_NODES):
+            if u != v:
+                adj[_sha_edge_split("mz", u, v)][u].append(v)
     return adj
 
 
@@ -238,9 +224,9 @@ def generate_prontoqa_5hop(
         prompt.extend([a, b, SEP_ID])
     prompt.extend([QUERY_ID, BOT_ID, PQ_ENT_BASE + main_chain[0]])
 
-    # Reasoning trace (length 9): [E1, E2, E3, E4, E5, ANS, =, ;, EOS]
-    # Exact 1-step adjacency induction + clean deduction vs filler tokens for LLD reverse waterfilling!
-    trace: list[int] = [PQ_ENT_BASE + main_chain[k] for k in range(1, n_hops + 1)] + [ans_tok, EQ_ID, SEP_ID, EOS_ID]
+    # Reasoning trace (length 9): [E1, E2, E3, E4, E5, ANS, ->, ->, ->]
+    # Exact 1-step adjacency induction + pure trace filler ARROW_ID (never in prompt!) for clean LLD waterfilling!
+    trace: list[int] = [PQ_ENT_BASE + main_chain[k] for k in range(1, n_hops + 1)] + [ans_tok, ARROW_ID, ARROW_ID, ARROW_ID]
     filler_mask: list[bool] = [False] * n_hops + [False, True, True, True]
     branch_mask: list[bool] = [True] * n_hops + [True, False, False, False]
 
@@ -257,32 +243,34 @@ def generate_prontoqa_5hop(
 
 
 def generate_forking_maze(rng: np.random.Generator, split: str) -> ForkingMazeSample:
-    """Generate a 5-hop branching diamond Forking Maze (2 binary forks = 4 valid paths to GOAL + dead-end traps).
+    """Generate a 6-hop branching diamond Forking Maze (4 deterministic hops + 2 binary forks = 4 valid paths).
 
     Topology:
-        START --+--> A1 --> M1 --+--> A2 --> GOAL
-                |                |
-                +--> B1 --> M1 --+--> B2 --> GOAL
-        Plus 6 dead-end trap edges from non-goal nodes to dead-end wall nodes (T0..T5).
-    At START and M1, there are EXACTLY TWO equally valid outgoing moves leading to GOAL!
-    In training, one of the 4 valid paths is sampled uniformly at random (50/50 at each fork).
+        START -> d1 --+--> A1 --> m1 -> d2 --+--> A2 --> GOAL
+                      |                      |
+                      +--> B1 --> m1         +--> B2 --> GOAL
+    Plus 4 isolated distractor edges between unused non-path nodes (total 14 edges -> 47-tok prompt, 100% inside SWA=64!).
+    At d1 and d2 there are EXACTLY TWO equally valid outgoing moves leading to GOAL (50/50 in training!).
     """
     adj = MZ_ADJ[split]
 
     while True:
-        # Pick START, two valid neighbors (A1, B1) that share a common valid neighbor M1,
-        # then two valid neighbors (A2, B2) of M1 that share a common valid neighbor GOAL!
         s = int(rng.integers(0, MZ_N_NODES))
-        cands1 = [v for v in adj[s] if v != s]
+        if not adj[s]:
+            continue
+        d1 = int(adj[s][int(rng.integers(0, len(adj[s])))])
+        if d1 == s:
+            continue
+        cands1 = [v for v in adj[d1] if v not in (s, d1)]
         if len(cands1) < 2:
             continue
         rng.shuffle(cands1)
         found_first = None
-        for i in range(min(len(cands1), 10)):
+        for i in range(min(len(cands1), 8)):
             a1 = cands1[i]
-            for j in range(i + 1, min(len(cands1), 12)):
+            for j in range(i + 1, min(len(cands1), 10)):
                 b1 = cands1[j]
-                common_m = [m for m in adj[a1] if m in adj[b1] and m not in (s, a1, b1)]
+                common_m = [m for m in adj[a1] if m in adj[b1] and m not in (s, d1, a1, b1)]
                 if common_m:
                     m1 = int(common_m[int(rng.integers(0, len(common_m)))])
                     found_first = (a1, b1, m1)
@@ -292,16 +280,22 @@ def generate_forking_maze(rng: np.random.Generator, split: str) -> ForkingMazeSa
         if found_first is None:
             continue
         a1, b1, m1 = found_first
-        used = {s, a1, b1, m1}
+        used = {s, d1, a1, b1, m1}
 
-        cands2 = [v for v in adj[m1] if v not in used]
+        d2_cands = [v for v in adj[m1] if v not in used]
+        if not d2_cands:
+            continue
+        d2 = int(d2_cands[int(rng.integers(0, len(d2_cands)))])
+        used.add(d2)
+
+        cands2 = [v for v in adj[d2] if v not in used]
         if len(cands2) < 2:
             continue
         rng.shuffle(cands2)
         found_second = None
-        for i in range(min(len(cands2), 10)):
+        for i in range(min(len(cands2), 8)):
             a2 = cands2[i]
-            for j in range(i + 1, min(len(cands2), 12)):
+            for j in range(i + 1, min(len(cands2), 10)):
                 b2 = cands2[j]
                 common_g = [g for g in adj[a2] if g in adj[b2] and g not in used and g not in (a2, b2)]
                 if common_g:
@@ -315,15 +309,13 @@ def generate_forking_maze(rng: np.random.Generator, split: str) -> ForkingMazeSa
         a2, b2, goal = found_second
         used |= {a2, b2, goal}
 
-        # Add 6 isolated distractor edges strictly between unused non-path nodes (never corrupting
-        # the 2-way forks at START and M1, so forward branching traversal is clean while point
-        # regression averages the 2 valid fork branches into an invalid wall/midpoint!)
+        # Add 4 isolated distractor edges strictly between unused non-path nodes
         trap_edges: list[tuple[int, int]] = []
         avail_dist = [u for u in range(MZ_N_NODES) if u not in used]
         rng.shuffle(avail_dist)
         dist_used = set(used)
         for src in avail_dist:
-            if len(trap_edges) >= 6:
+            if len(trap_edges) >= 4:
                 break
             if src in dist_used:
                 continue
@@ -333,16 +325,16 @@ def generate_forking_maze(rng: np.random.Generator, split: str) -> ForkingMazeSa
             t_node = int(cands_t[int(rng.integers(0, len(cands_t)))])
             trap_edges.append((src, t_node))
             dist_used.add(src)
-        if len(trap_edges) < 6:
+        if len(trap_edges) < 4:
             continue
         break
 
-    # Core valid edges + trap edges (note: trap edges ARE edges in the graph, so a dead-end move
-    # fails to reach GOAL; non-edges hit WALLS!)
     core_edges = [
-        (s, a1), (s, b1),
+        (s, d1),
+        (d1, a1), (d1, b1),
         (a1, m1), (b1, m1),
-        (m1, a2), (m1, b2),
+        (m1, d2),
+        (d2, a2), (d2, b2),
         (a2, goal), (b2, goal),
     ]
     all_edges = core_edges + trap_edges
@@ -350,24 +342,21 @@ def generate_forking_maze(rng: np.random.Generator, split: str) -> ForkingMazeSa
     for u, v in all_edges:
         valid_adj.setdefault(u, set()).add(v)
 
-    # Shuffle edges into prompt in exact Gate 3E [u, v, ;] 3-token format (48 tokens, 100% inside SWA=64!)
     perm = rng.permutation(len(all_edges))
     prompt = [BOS_ID, TASK_MZ_ID]
     for p in perm:
         u, v = all_edges[int(p)]
         prompt.extend([MZ_NODE_BASE + u, MZ_NODE_BASE + v, SEP_ID])
-    prompt.extend([GOAL_ID, MZ_NODE_BASE + goal, BOT_ID, MZ_NODE_BASE + s])
+    prompt.extend([BOT_ID, MZ_NODE_BASE + s])
 
-    # Sample one of the 4 equally valid paths uniformly (50/50 at both forks!)
     pick1 = a1 if int(rng.integers(0, 2)) == 0 else b1
     pick2 = a2 if int(rng.integers(0, 2)) == 0 else b2
-    path_nodes = [pick1, m1, pick2, goal]
+    path_nodes = [d1, pick1, m1, d2, pick2, goal]
 
-    # Trace (length 8): [n1, m1, n2, goal, =, ;, ;, EOS]
-    # Direct 1-step adjacency transitions + balanced filler vs branching tokens!
-    trace: list[int] = [MZ_NODE_BASE + nd for nd in path_nodes] + [EQ_ID, SEP_ID, SEP_ID, EOS_ID]
-    filler_mask: list[bool] = [False, False, False, False, True, True, True, True]
-    branch_mask: list[bool] = [True, True, True, True, False, False, False, False]
+    # Trace (length 9): [d1, n1, m1, d2, n2, goal, ->, ->, ->]
+    trace: list[int] = [MZ_NODE_BASE + nd for nd in path_nodes] + [ARROW_ID, ARROW_ID, ARROW_ID]
+    filler_mask: list[bool] = [False] * 6 + [True, True, True]
+    branch_mask: list[bool] = [True] * 6 + [False, False, False]
 
     return ForkingMazeSample(
         split=split,
@@ -376,7 +365,7 @@ def generate_forking_maze(rng: np.random.Generator, split: str) -> ForkingMazeSa
         start_node=s,
         goal_node=goal,
         valid_adj=valid_adj,
-        fork_nodes={s, m1},
+        fork_nodes={d1, d2},
         filler_mask=filler_mask,
         branch_mask=branch_mask,
     )

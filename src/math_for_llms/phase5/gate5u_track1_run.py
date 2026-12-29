@@ -1,8 +1,9 @@
 """Phase 5.5 — Gate 5U Track 5U.1 Runner:
   - Test 1: Branching Deduction Suite (`5-Hop ProntoQA` + `Forking Mazes`, 800 held-out test each,
     4 matched `~12.8M`-tier `champ_g6` arms x 2 seeds `42, 43`: `5u_ntp`, `5u_mse_sigreg`,
-    `5u_let_vmf`, `5u_lld_clean`) with FP32 & `W4-all` PTQ, centered `_batch_center_tokens()` eRank,
-    and LLD Shannon reverse waterfilling ratio (`rms_branch / rms_filler`).
+    `5u_let_vmf`, `5u_lld_clean`, trained cleanly per task on fresh online leak-free streams!)
+    with FP32 & `W4-all` PTQ, centered `_batch_center_tokens()` eRank, and LLD Shannon reverse
+    waterfilling ratio (`rms_branch / rms_filler`).
   - Test 2: `WikiText-103` `12.8M` Language Modeling Check (`s42`, `1,500` steps):
     `5u_ntp_wt`, `5u_let_vmf_wt_k1024`, `5u_let_vmf_wt_k4096`, `5u_lld_wt` (FP32 & `W4-all`,
     exact NTP-equivalent NLL/PPL + exact Theorem 2 ELBO NLL + centered eRank).
@@ -13,32 +14,30 @@ from __future__ import annotations
 import json
 import math
 import time
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 
 from math_for_llms.optimizers import HybridMuon
 from math_for_llms.phase3.eval_suite import setup_cuda_guardrail, sync_device
+from math_for_llms.phase3.train_3e import trapezoid_lr_mult
 from math_for_llms.phase3.train_3f import cosine_lr_mult, get_batch_np
 from math_for_llms.phase5.gate5m_model import dump_json_strict
 from math_for_llms.phase5.gate5u_configs import get_track1_configs
 from math_for_llms.phase5.gate5u_tasks import (
-    ARROW_ID,
-    EQ_ID,
+    FALSE_ID,
     MZ_NODE_BASE,
     PQ_ENT_BASE,
     TRUE_ID,
-    FALSE_ID,
     ForkingMazeSample,
     ProntoQASample,
     build_deduction_datasets,
     collate_deduction_batch,
     compute_centered_erank,
-    sample_deduction_train_batch,
+    generate_forking_maze,
+    generate_prontoqa_5hop,
     verify_deduction_zero_overlap,
 )
 from math_for_llms.phase5.gate5u_track1_models import Gate5UTrack1LM
@@ -78,6 +77,7 @@ def make_track1_optimizers(
                 "g_proj",
                 "engram_modules",
                 "dec_proj",
+                "prior_proj",
                 "mse_dec",
                 "let_head",
             )
@@ -127,7 +127,6 @@ def eval_prontoqa_split(
 
     for st in range(0, n, batch_size):
         chunk = samples[st : st + batch_size]
-        # All 5-hop ProntoQA prompts have exact uniform length (53 tokens)!
         p_tensor = torch.tensor([s.prompt for s in chunk], dtype=torch.long, device=device)
         gen = model.generate_trace(
             p_tensor,
@@ -140,7 +139,6 @@ def eval_prontoqa_split(
         ).cpu().tolist()
 
         for s, seq in zip(chunk, gen):
-            # Trace format: [E1, E2, E3, E4, E5, ANS, =, ;, EOS]
             pred_ans = seq[5]
             if pred_ans not in (TRUE_ID, FALSE_ID):
                 for tok in seq:
@@ -149,7 +147,6 @@ def eval_prontoqa_split(
                         break
             if pred_ans == s.answer_token:
                 ans_correct += 1
-            # Exact full 5-hop chain + answer check
             expected_hops = [PQ_ENT_BASE + s.main_chain[k] for k in range(1, 6)]
             pred_hops = seq[:5]
             matched_hops = sum(int(a == b) for a, b in zip(pred_hops, expected_hops))
@@ -190,7 +187,7 @@ def eval_forking_mazes_split(
         p_tensor = torch.tensor([s.prompt for s in chunk], dtype=torch.long, device=device)
         gen = model.generate_trace(
             p_tensor,
-            max_new_tokens=8,
+            max_new_tokens=9,
             quant_override=quant_override,
             sample_mode=sample_mode,
             let_readout=let_readout,
@@ -199,8 +196,7 @@ def eval_forking_mazes_split(
         ).cpu().tolist()
 
         for s, seq in zip(chunk, gen):
-            # Trace format: [n1, m1, n2, goal, =, ;, ;, EOS]
-            pred_nodes = [seq[0] - MZ_NODE_BASE, seq[1] - MZ_NODE_BASE, seq[2] - MZ_NODE_BASE, seq[3] - MZ_NODE_BASE]
+            pred_nodes = [seq[k] - MZ_NODE_BASE for k in range(6)]
             cur = s.start_node
             all_valid = True
             for nxt in pred_nodes:
@@ -219,7 +215,6 @@ def eval_forking_mazes_split(
         "valid_edge_rate_pct": round(100.0 * valid_edges / max(1, total_edges), 2),
     }
 
-    # Measure multi-modal mode coverage across 4 independent samples on first 200 test mazes!
     if eval_diversity:
         sub = samples[:200]
         p_sub = torch.tensor([s.prompt for s in sub], dtype=torch.long, device=device)
@@ -229,7 +224,7 @@ def eval_forking_mazes_split(
                 en = min(len(sub), st + batch_size)
                 gen = model.generate_trace(
                     p_sub[st:en],
-                    max_new_tokens=8,
+                    max_new_tokens=9,
                     quant_override=quant_override,
                     sample_mode="sample",
                     let_readout=let_readout,
@@ -238,7 +233,7 @@ def eval_forking_mazes_split(
                 ).cpu().tolist()
                 for idx_local, seq in enumerate(gen):
                     s = sub[st + idx_local]
-                    pnodes = [seq[0] - MZ_NODE_BASE, seq[1] - MZ_NODE_BASE, seq[2] - MZ_NODE_BASE, seq[3] - MZ_NODE_BASE]
+                    pnodes = [seq[k] - MZ_NODE_BASE for k in range(6)]
                     cur = s.start_node
                     ok = True
                     for nxt in pnodes:
@@ -257,56 +252,48 @@ def eval_forking_mazes_split(
 
 
 @torch.no_grad()
-def eval_deduction_erank_and_waterfilling(
+def eval_single_task_erank_and_wf(
     model: Gate5UTrack1LM,
-    pq_test: list[ProntoQASample],
-    mz_test: list[ForkingMazeSample],
+    samples: list[ProntoQASample] | list[ForkingMazeSample],
     device: torch.device,
 ) -> dict[str, Any]:
-    """Compute mandatory LatentLab `_batch_center_tokens()` eRank AND LLD Shannon reverse waterfilling ratio."""
+    """Compute mandatory LatentLab `_batch_center_tokens()` eRank AND LLD Shannon reverse waterfilling."""
     model.eval()
-    # Use 128 ProntoQA + 128 Forking Mazes (same-length batches per task for exact per-position batch centering!)
-    out: dict[str, Any] = {}
-    for tname, sub in (("prontoqa", pq_test[:128]), ("forking_mazes", mz_test[:128])):
-        batch = collate_deduction_batch(sub, device)
-        fw = model.forward_loss(batch["input_ids"], batch["targets"], return_hidden=True)
-        h_seq = fw["hidden"]  # (B, S, D)
-        er_h = compute_centered_erank(h_seq)
-        t_rec: dict[str, Any] = {"backbone_erank": er_h}
-        if model.arm == "5u_lld_clean":
-            er_lat = compute_centered_erank(fw["lat_seq"])
-            t_rec["lld_latent_erank"] = er_lat
-            # Exact Shannon reverse waterfilling: rms_branch / rms_filler on trace positions!
-            rms_all = fw["lat_rms_per_tok"]  # aligned with valid (targets >= 0) == trace_mask!
-            valid = batch["targets"] >= 0
-            f_mask = batch["filler_mask"][valid]
-            b_mask = batch["branch_mask"][valid]
-            rms_filler = float(rms_all[f_mask].mean().item())
-            rms_branch = float(rms_all[b_mask].mean().item())
-            t_rec["waterfilling"] = {
-                "rms_branch": round(rms_branch, 4),
-                "rms_filler": round(rms_filler, 4),
-                "rms_branch_over_filler": round(rms_branch / max(1e-6, rms_filler), 3),
-                "l_ce_nats": round(float(fw["l_ce"].item()), 4),
-                "l_diff_nats": round(float(fw["l_diff"].item()), 4),
-                "l_prior_nats": round(float(fw["l_prior"].item()), 4),
-                "elbo_nats": round(float(fw["nll"].item()), 4),
-            }
-        out[tname] = t_rec
+    batch = collate_deduction_batch(samples[:128], device)
+    fw = model.forward_loss(batch["input_ids"], batch["targets"], n_mc_s=4, return_hidden=True)
+    out: dict[str, Any] = {"backbone_erank": compute_centered_erank(fw["hidden"])}
+    if model.arm == "5u_lld_clean":
+        out["lld_latent_erank"] = compute_centered_erank(fw["lat_seq"])
+        rms_all = fw["lat_rms_per_tok"]
+        valid = batch["targets"] >= 0
+        f_mask = batch["filler_mask"][valid]
+        b_mask = batch["branch_mask"][valid]
+        rms_filler = float(rms_all[f_mask].mean().item())
+        rms_branch = float(rms_all[b_mask].mean().item())
+        out["waterfilling"] = {
+            "rms_branch": round(rms_branch, 4),
+            "rms_filler": round(rms_filler, 4),
+            "rms_branch_over_filler": round(rms_branch / max(1e-6, rms_filler), 3),
+            "l_ce_nats": round(float(fw["l_ce"].item()), 4),
+            "l_diff_nats": round(float(fw["l_diff"].item()), 4),
+            "l_prior_nats": round(float(fw["l_prior"].item()), 4),
+            "elbo_nats": round(float(fw["nll"].item()), 4),
+        }
     return out
 
 
-def run_test1_single(
+def run_test1_task_arm(
+    task: str,           # "pq" | "mz"
     arm: str,
     seed: int,
     ds: dict[str, Any],
     device: torch.device,
-    steps: int = 2000,
+    steps: int = 1500,
     batch_size: int = 48,
     overwrite: bool = False,
 ) -> dict[str, Any]:
-    out_path = OUT_DIR / f"t1_{arm}_s{seed}.json"
-    ckpt_path = TMP_CKPT_DIR / f"t1_{arm}_s{seed}_fp16.pt"
+    out_path = OUT_DIR / f"t1_{task}_{arm}_s{seed}.json"
+    ckpt_path = TMP_CKPT_DIR / f"t1_{task}_{arm}_s{seed}_fp16.pt"
     need_ckpt = (seed == 42) and (arm in ("5u_lld_clean", "5u_let_vmf"))
     if out_path.exists() and (not need_ckpt or ckpt_path.exists()) and not overwrite:
         print(f"[Reuse Track 5U.1 Test 1] {out_path.name}", flush=True)
@@ -321,14 +308,16 @@ def run_test1_single(
     opt_dense, opt_sparse, dense_all = make_track1_optimizers(model, lr_adamw=2e-3, lr_muon=0.02, wd=0.02)
     base_lr = [g["lr"] for g in opt_dense.param_groups]
     warmup = max(50, int(0.05 * steps))
+    decay_start = int(0.75 * steps)
 
-    pq_va, pq_te = ds["prontoqa"]["val"], ds["prontoqa"]["test"]
-    mz_va, mz_te = ds["forking_mazes"]["val"], ds["forking_mazes"]["test"]
-    rng = np.random.default_rng(seed + 51000)
+    tkey = "prontoqa" if task == "pq" else "forking_mazes"
+    val_ds = ds[tkey]["val"]
+    test_ds = ds[tkey]["test"]
+    rng = np.random.default_rng(seed + (51000 if task == "pq" else 53000))
 
     print(
-        f"\n[Track 5U.1 Test 1 | {arm} s{seed}] act={model.active_param_count()/1e6:.2f}M "
-        f"| steps={steps} bs={batch_size} (online leak-free 50/50 ProntoQA + Forking Mazes)",
+        f"\n[Track 5U.1 Test 1 | {task.upper()} | {arm} s{seed}] act={model.active_param_count()/1e6:.2f}M "
+        f"| steps={steps} bs={batch_size}",
         flush=True,
     )
     sync_device(device)
@@ -338,7 +327,7 @@ def run_test1_single(
     run_loss = 0.0
 
     for step in range(1, steps + 1):
-        mult = cosine_lr_mult(step - 1, warmup, steps, min_ratio=0.05)
+        mult = trapezoid_lr_mult(step - 1, warmup, decay_start, steps, min_ratio=0.10)
         for g, blr in zip(opt_dense.param_groups, base_lr):
             g["lr"] = blr * mult
 
@@ -346,7 +335,10 @@ def run_test1_single(
         if opt_sparse:
             opt_sparse.zero_grad(set_to_none=True)
 
-        batch_samples = sample_deduction_train_batch(batch_size, rng)
+        if task == "pq":
+            batch_samples = [generate_prontoqa_5hop(rng, "train") for _ in range(batch_size)]
+        else:
+            batch_samples = [generate_forking_maze(rng, "train") for _ in range(batch_size)]
         batch = collate_deduction_batch(batch_samples, device)
 
         fw = model.forward_loss(
@@ -365,80 +357,79 @@ def run_test1_single(
             dt = time.perf_counter() - t0
             avg_l = run_loss / 500.0
             run_loss = 0.0
-            pq_v = eval_prontoqa_split(model, pq_va[:128], device, batch_size=64)
-            mz_v = eval_forking_mazes_split(model, mz_va[:128], device, batch_size=64, eval_diversity=False)
-            history.append({
-                "step": step,
-                "train_loss": round(avg_l, 4),
-                "val_pq_ans_acc": pq_v["final_ans_acc_pct"],
-                "val_mz_goal_reach": mz_v["goal_reach_pct"],
-                "sec": round(dt, 1),
-            })
-            print(
-                f"  [{arm} s{seed}] step {step:4d}/{steps} | loss={avg_l:.4f} "
-                f"| val_PQ={pq_v['final_ans_acc_pct']:5.1f}% | val_MZ={mz_v['goal_reach_pct']:5.1f}% ({dt:.1f}s)",
-                flush=True,
-            )
+            if task == "pq":
+                ev_v = eval_prontoqa_split(model, val_ds[:128], device, batch_size=64)
+                metric_v = ev_v["final_ans_acc_pct"]
+                m_str = f"val_PQ={metric_v:5.1f}% (hop={ev_v['per_hop_entity_acc_pct']:5.1f}%)"
+            else:
+                ev_v = eval_forking_mazes_split(model, val_ds[:128], device, batch_size=64, eval_diversity=False)
+                metric_v = ev_v["goal_reach_pct"]
+                m_str = f"val_MZ={metric_v:5.1f}% (edge={ev_v['valid_edge_rate_pct']:5.1f}%)"
+            history.append({"step": step, "train_loss": round(avg_l, 4), "val_metric": metric_v, "sec": round(dt, 1)})
+            print(f"  [{task} {arm} s{seed}] step {step:4d}/{steps} | loss={avg_l:.4f} | {m_str} ({dt:.1f}s)", flush=True)
             model.train()
 
     sync_device(device)
     train_sec = round(time.perf_counter() - t0, 1)
     model.eval()
 
-    # Full 800-sample held-out test evaluations (FP32 & W4-all PTQ!)
-    pq_fp32 = eval_prontoqa_split(model, pq_te, device, batch_size=64, quant_override=None)
-    pq_w4 = eval_prontoqa_split(model, pq_te, device, batch_size=64, quant_override="w4a8_all")
-    mz_fp32 = eval_forking_mazes_split(model, mz_te, device, batch_size=64, quant_override=None, eval_diversity=True)
-    mz_w4 = eval_forking_mazes_split(model, mz_te, device, batch_size=64, quant_override="w4a8_all", eval_diversity=False)
-
     extra_evals: dict[str, Any] = {}
-    if arm == "5u_let_vmf":
-        # Report tied readout alongside native vMF mixture readout!
-        extra_evals["tied_readout_pq_fp32"] = eval_prontoqa_split(model, pq_te, device, batch_size=64, let_readout="tied")
-        extra_evals["tied_readout_mz_fp32"] = eval_forking_mazes_split(model, mz_te, device, batch_size=64, let_readout="tied", eval_diversity=False)
-    elif arm == "5u_mse_sigreg":
-        # Also report nearest-token rollout alongside continuous Gate 3E rollout!
-        extra_evals["nearest_tok_pq_fp32"] = eval_prontoqa_split(model, pq_te, device, batch_size=64, mse_rollout="nearest_token")
-        extra_evals["nearest_tok_mz_fp32"] = eval_forking_mazes_split(model, mz_te, device, batch_size=64, mse_rollout="nearest_token", eval_diversity=False)
+    if task == "pq":
+        test_fp32 = eval_prontoqa_split(model, test_ds, device, batch_size=64, quant_override=None)
+        test_w4 = eval_prontoqa_split(model, test_ds, device, batch_size=64, quant_override="w4a8_all")
+        if arm == "5u_let_vmf":
+            extra_evals["tied_readout_fp32"] = eval_prontoqa_split(model, test_ds, device, batch_size=64, let_readout="tied")
+        elif arm == "5u_mse_sigreg":
+            extra_evals["nearest_tok_fp32"] = eval_prontoqa_split(model, test_ds, device, batch_size=64, mse_rollout="nearest_token")
+    else:
+        test_fp32 = eval_forking_mazes_split(model, test_ds, device, batch_size=64, quant_override=None, eval_diversity=True)
+        test_w4 = eval_forking_mazes_split(model, test_ds, device, batch_size=64, quant_override="w4a8_all", eval_diversity=False)
+        if arm == "5u_let_vmf":
+            extra_evals["tied_readout_fp32"] = eval_forking_mazes_split(model, test_ds, device, batch_size=64, let_readout="tied", eval_diversity=False)
+        elif arm == "5u_mse_sigreg":
+            extra_evals["nearest_tok_fp32"] = eval_forking_mazes_split(model, test_ds, device, batch_size=64, mse_rollout="nearest_token", eval_diversity=False)
 
-    erank_wf = eval_deduction_erank_and_waterfilling(model, pq_te, mz_te, device)
+    erank_wf = eval_single_task_erank_and_wf(model, test_ds, device)
 
     ckpt_info = None
     if need_ckpt:
         TMP_CKPT_DIR.mkdir(parents=True, exist_ok=True)
         sd_fp16 = {k: v.detach().cpu().to(torch.float16) for k, v in model.state_dict().items()}
-        torch.save({"arm": arm, "seed": seed, "state_dict_fp16": sd_fp16}, str(ckpt_path))
+        torch.save({"task": task, "arm": arm, "seed": seed, "state_dict_fp16": sd_fp16}, str(ckpt_path))
         ckpt_info = {"path": str(ckpt_path), "mib": round(ckpt_path.stat().st_size / 1048576.0, 2)}
 
     rec = {
         "test": "5U.1_test1_branching_deduction",
+        "task": task,
         "arm": arm,
         "seed": seed,
         "active_params": model.active_param_count(),
         "steps": steps,
         "batch_size": batch_size,
         "train_sec": train_sec,
-        "prontoqa_test_fp32": pq_fp32,
-        "prontoqa_test_w4_all": pq_w4,
-        "forking_mazes_test_fp32": mz_fp32,
-        "forking_mazes_test_w4_all": mz_w4,
+        "test_fp32": test_fp32,
+        "test_w4_all": test_w4,
         "extra_evals": extra_evals,
         "erank_and_waterfilling": erank_wf,
         "history": history,
         "tmp_ckpt": ckpt_info,
     }
     dump_json_strict(out_path, rec)
-    wf_str = ""
-    if arm == "5u_lld_clean":
-        r_pq = erank_wf["prontoqa"]["waterfilling"]["rms_branch_over_filler"]
-        r_mz = erank_wf["forking_mazes"]["waterfilling"]["rms_branch_over_filler"]
-        wf_str = f" | WF(PQ={r_pq:.2f}x, MZ={r_mz:.2f}x)"
-    print(
-        f"  [DONE {arm} s{seed} {train_sec:.1f}s] PQ={pq_fp32['final_ans_acc_pct']:.2f}% (W4={pq_w4['final_ans_acc_pct']:.2f}%) "
-        f"| MZ_goal={mz_fp32['goal_reach_pct']:.2f}% (W4={mz_w4['goal_reach_pct']:.2f}%, edge={mz_fp32['valid_edge_rate_pct']:.2f}%) "
-        f"| c_eRank(PQ)={erank_wf['prontoqa']['backbone_erank']['centered_erank']:.1f}{wf_str}",
-        flush=True,
-    )
+    wf_s = f" | WF={erank_wf['waterfilling']['rms_branch_over_filler']:.2f}x" if "waterfilling" in erank_wf else ""
+    if task == "pq":
+        print(
+            f"  [DONE PQ {arm} s{seed} {train_sec:.1f}s] ans={test_fp32['final_ans_acc_pct']:.2f}% "
+            f"(chain={test_fp32['full_chain_valid_pct']:.2f}%, W4={test_w4['final_ans_acc_pct']:.2f}%) "
+            f"| c_eRank={erank_wf['backbone_erank']['centered_erank']:.1f}{wf_s}",
+            flush=True,
+        )
+    else:
+        print(
+            f"  [DONE MZ {arm} s{seed} {train_sec:.1f}s] goal={test_fp32['goal_reach_pct']:.2f}% "
+            f"(edge={test_fp32['valid_edge_rate_pct']:.2f}%, multi={test_fp32['multimodal_ge2_paths_pct']:.1f}%, W4={test_w4['goal_reach_pct']:.2f}%) "
+            f"| c_eRank={erank_wf['backbone_erank']['centered_erank']:.1f}{wf_s}",
+            flush=True,
+        )
     del model
     if device.type == "mps":
         torch.mps.empty_cache()
@@ -473,12 +464,8 @@ def eval_wt103_split(
     for st in range(0, n_seqs, batch_size):
         en = min(n_seqs, st + batch_size)
         B = en - st
-        x_np = np.empty((B, seq_len), dtype=np.int64)
-        y_np = np.empty((B, seq_len), dtype=np.int64)
-        for bi, si in enumerate(range(st, en)):
-            off = si * seq_len
-            x_np[bi] = tok_arr[off : off + seq_len]
-            y_np[bi] = tok_arr[off + 1 : off + 1 + seq_len]
+        x_np = np.stack([tok_arr[si * seq_len : (si + 1) * seq_len] for si in range(st, en)]).astype(np.int64)
+        y_np = np.stack([tok_arr[si * seq_len + 1 : (si + 1) * seq_len + 1] for si in range(st, en)]).astype(np.int64)
         x = torch.from_numpy(x_np).to(device)
         y = torch.from_numpy(y_np).to(device)
         want_h = collect_erank and len(erank_chunks) < 4 and B == batch_size
@@ -512,8 +499,7 @@ def eval_wt103_split(
             "l_prior": round(tot_l_prior / max(1, tot_batches), 5),
         }
     if collect_erank and erank_chunks:
-        h_cat = torch.cat(erank_chunks, dim=0)  # (N_B, S, D)
-        out["centered_erank"] = compute_centered_erank(h_cat)
+        out["centered_erank"] = compute_centered_erank(torch.cat(erank_chunks, dim=0))
     return out
 
 
@@ -572,7 +558,7 @@ def run_test2_wt103_single(
             opt_sparse.zero_grad(set_to_none=True)
 
         x_np, y_np = get_batch_np(tr_arr, len(tr_arr), batch_size, cfg.backbone.seq_len, rng)
-        fw = model.forward_loss(torch.from_numpy(x_np).to(device), torch.from_numpy(y_np).to(device))
+        fw = model.forward_loss(torch.from_numpy(x_np).to(device), torch.from_numpy(y_np).to(device), n_mc_s=1)
         fw["loss"].backward()
         torch.nn.utils.clip_grad_norm_(dense_all, 1.0)
         opt_dense.step()
@@ -643,34 +629,36 @@ def run_track_5u1() -> dict[str, Any]:
     ov = verify_deduction_zero_overlap(ds)
     assert ov["all_zero_overlap"]
 
-    # Test 1: 4 arms x 2 seeds (42, 43)
+    # Test 1: 4 arms x 2 seeds (42, 43) cleanly per task (ProntoQA 1,500 steps + Forking Mazes 1,500 steps)
     t1_arms = ("5u_ntp", "5u_mse_sigreg", "5u_let_vmf", "5u_lld_clean")
-    t1_raw: dict[str, dict[str, Any]] = {}
     t1_agg: dict[str, Any] = {}
     for arm in t1_arms:
-        r42 = run_test1_single(arm, 42, ds, device, steps=2000, batch_size=48)
-        r43 = run_test1_single(arm, 43, ds, device, steps=2000, batch_size=48)
-        t1_raw[arm] = {"s42": r42, "s43": r43}
+        pq42 = run_test1_task_arm("pq", arm, 42, ds, device, steps=1500, batch_size=48)
+        pq43 = run_test1_task_arm("pq", arm, 43, ds, device, steps=1500, batch_size=48)
+        mz42 = run_test1_task_arm("mz", arm, 42, ds, device, steps=1500, batch_size=48)
+        mz43 = run_test1_task_arm("mz", arm, 43, ds, device, steps=1500, batch_size=48)
+
         agg_entry: dict[str, Any] = {
-            "pq_ans_acc_fp32_mean": round(0.5 * (r42["prontoqa_test_fp32"]["final_ans_acc_pct"] + r43["prontoqa_test_fp32"]["final_ans_acc_pct"]), 2),
-            "pq_chain_valid_fp32_mean": round(0.5 * (r42["prontoqa_test_fp32"]["full_chain_valid_pct"] + r43["prontoqa_test_fp32"]["full_chain_valid_pct"]), 2),
-            "pq_ans_acc_w4_mean": round(0.5 * (r42["prontoqa_test_w4_all"]["final_ans_acc_pct"] + r43["prontoqa_test_w4_all"]["final_ans_acc_pct"]), 2),
-            "mz_goal_reach_fp32_mean": round(0.5 * (r42["forking_mazes_test_fp32"]["goal_reach_pct"] + r43["forking_mazes_test_fp32"]["goal_reach_pct"]), 2),
-            "mz_valid_edge_fp32_mean": round(0.5 * (r42["forking_mazes_test_fp32"]["valid_edge_rate_pct"] + r43["forking_mazes_test_fp32"]["valid_edge_rate_pct"]), 2),
-            "mz_goal_reach_w4_mean": round(0.5 * (r42["forking_mazes_test_w4_all"]["goal_reach_pct"] + r43["forking_mazes_test_w4_all"]["goal_reach_pct"]), 2),
-            "mz_multimodal_ge2_mean": round(0.5 * (r42["forking_mazes_test_fp32"]["multimodal_ge2_paths_pct"] + r43["forking_mazes_test_fp32"]["multimodal_ge2_paths_pct"]), 2),
-            "centered_erank_pq_mean": round(0.5 * (r42["erank_and_waterfilling"]["prontoqa"]["backbone_erank"]["centered_erank"] + r43["erank_and_waterfilling"]["prontoqa"]["backbone_erank"]["centered_erank"]), 2),
-            "centered_erank_mz_mean": round(0.5 * (r42["erank_and_waterfilling"]["forking_mazes"]["backbone_erank"]["centered_erank"] + r43["erank_and_waterfilling"]["forking_mazes"]["backbone_erank"]["centered_erank"]), 2),
-            "train_sec_mean": round(0.5 * (r42["train_sec"] + r43["train_sec"]), 1),
+            "pq_ans_acc_fp32_mean": round(0.5 * (pq42["test_fp32"]["final_ans_acc_pct"] + pq43["test_fp32"]["final_ans_acc_pct"]), 2),
+            "pq_chain_valid_fp32_mean": round(0.5 * (pq42["test_fp32"]["full_chain_valid_pct"] + pq43["test_fp32"]["full_chain_valid_pct"]), 2),
+            "pq_ans_acc_w4_mean": round(0.5 * (pq42["test_w4_all"]["final_ans_acc_pct"] + pq43["test_w4_all"]["final_ans_acc_pct"]), 2),
+            "mz_goal_reach_fp32_mean": round(0.5 * (mz42["test_fp32"]["goal_reach_pct"] + mz43["test_fp32"]["goal_reach_pct"]), 2),
+            "mz_valid_edge_fp32_mean": round(0.5 * (mz42["test_fp32"]["valid_edge_rate_pct"] + mz43["test_fp32"]["valid_edge_rate_pct"]), 2),
+            "mz_goal_reach_w4_mean": round(0.5 * (mz42["test_w4_all"]["goal_reach_pct"] + mz43["test_w4_all"]["goal_reach_pct"]), 2),
+            "mz_multimodal_ge2_mean": round(0.5 * (mz42["test_fp32"]["multimodal_ge2_paths_pct"] + mz43["test_fp32"]["multimodal_ge2_paths_pct"]), 2),
+            "centered_erank_pq_mean": round(0.5 * (pq42["erank_and_waterfilling"]["backbone_erank"]["centered_erank"] + pq43["erank_and_waterfilling"]["backbone_erank"]["centered_erank"]), 2),
+            "centered_erank_mz_mean": round(0.5 * (mz42["erank_and_waterfilling"]["backbone_erank"]["centered_erank"] + mz43["erank_and_waterfilling"]["backbone_erank"]["centered_erank"]), 2),
+            "pq_train_sec_mean": round(0.5 * (pq42["train_sec"] + pq43["train_sec"]), 1),
+            "mz_train_sec_mean": round(0.5 * (mz42["train_sec"] + mz43["train_sec"]), 1),
         }
         if arm == "5u_lld_clean":
             agg_entry["waterfilling_ratio_pq_mean"] = round(
-                0.5 * (r42["erank_and_waterfilling"]["prontoqa"]["waterfilling"]["rms_branch_over_filler"]
-                       + r43["erank_and_waterfilling"]["prontoqa"]["waterfilling"]["rms_branch_over_filler"]), 3
+                0.5 * (pq42["erank_and_waterfilling"]["waterfilling"]["rms_branch_over_filler"]
+                       + pq43["erank_and_waterfilling"]["waterfilling"]["rms_branch_over_filler"]), 3
             )
             agg_entry["waterfilling_ratio_mz_mean"] = round(
-                0.5 * (r42["erank_and_waterfilling"]["forking_mazes"]["waterfilling"]["rms_branch_over_filler"]
-                       + r43["erank_and_waterfilling"]["forking_mazes"]["waterfilling"]["rms_branch_over_filler"]), 3
+                0.5 * (mz42["erank_and_waterfilling"]["waterfilling"]["rms_branch_over_filler"]
+                       + mz43["erank_and_waterfilling"]["waterfilling"]["rms_branch_over_filler"]), 3
             )
         t1_agg[arm] = agg_entry
 
@@ -679,7 +667,6 @@ def run_track_5u1() -> dict[str, Any]:
     for arm_key in ("5u_ntp_wt", "5u_let_vmf_wt_k1024", "5u_let_vmf_wt_k4096", "5u_lld_wt"):
         t2_res[arm_key] = run_test2_wt103_single(arm_key, device, seed=42, steps=1500, batch_size=32)
 
-    # Evaluate pre-registered hypotheses H5U.1a & H5U.1b
     lld_a = t1_agg["5u_lld_clean"]
     mse_a = t1_agg["5u_mse_sigreg"]
     let_a = t1_agg["5u_let_vmf"]

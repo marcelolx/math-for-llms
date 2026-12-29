@@ -54,10 +54,10 @@
       "layers": 8,
       "vocab_size": 256,
       "seq_len": 160,
-      "active_params": 17809520,
+      "active_params": 12839600,
       "let_num_codes": null,
       "lld_s_min": 0.05,
-      "lld_latent_dim": 64
+      "lld_latent_dim": 16
     },
     "5u_ntp_wt": {
       "arm": "5u_ntp",
@@ -98,10 +98,10 @@
       "layers": 6,
       "vocab_size": 8192,
       "seq_len": 256,
-      "active_params": 18926694,
+      "active_params": 16518566,
       "let_num_codes": null,
       "lld_s_min": 0.05,
-      "lld_latent_dim": 64
+      "lld_latent_dim": 32
     }
   },
   "track2_accounting": {
@@ -182,8 +182,8 @@
   "track_5u1": {
     "test_1_branching_deduction": {
       "datasets": {
-        "prontoqa_5hop": "Online leak-free train stream / 400 val / 800 held-out test chains; exact Gate 3E Latin-square disjoint directed edges (u+v)%8 ({0..4} train, {5} val, {6,7} test -> 0% edge & chain overlap, 100% atomic entity coverage); mirror distractor chain -> 50.0% trivial baseline",
-        "forking_mazes": "Online leak-free train stream / 400 val / 800 held-out test diamond-fork mazes (2 binary forks = 4 valid paths + 6 isolated non-path distractor edges); 0% directed edge overlap"
+        "prontoqa_5hop": "Online leak-free train stream / 400 val / 800 held-out test chains; cryptographic SHA-256 70/15/15 disjoint directed edges (0% edge & chain overlap, 100% atomic entity coverage); mirror distractor chain -> 50.0% trivial baseline",
+        "forking_mazes": "Online leak-free train stream / 400 val / 800 held-out test 6-hop diamond-fork mazes (4 deterministic hops + 2 binary forks = 4 valid paths + 4 isolated distractor edges); SHA-256 70/15/15 0% directed edge overlap"
       },
       "arms": [
         "5u_ntp",
@@ -195,9 +195,9 @@
         42,
         43
       ],
-      "steps_per_run": 2000,
+      "steps_per_task_run": 1500,
       "batch_size": 48,
-      "optimizer": "HybridMuon(lr_muon=0.02, lr_adamw=2e-3, wd=0.02)",
+      "optimizer": "HybridMuon(lr_muon=0.02, lr_adamw=2e-3, wd=0.02, trapezoid LR)",
       "metrics": [
         "prontoqa_final_ans_acc_fp32_and_w4",
         "prontoqa_full_chain_valid_fp32_and_w4",
