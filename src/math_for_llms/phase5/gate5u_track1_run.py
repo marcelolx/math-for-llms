@@ -38,6 +38,7 @@ from math_for_llms.phase5.gate5u_tasks import (
     build_deduction_datasets,
     collate_deduction_batch,
     compute_centered_erank,
+    sample_deduction_train_batch,
     verify_deduction_zero_overlap,
 )
 from math_for_llms.phase5.gate5u_track1_models import Gate5UTrack1LM
@@ -322,13 +323,13 @@ def run_test1_single(
     base_lr = [g["lr"] for g in opt_dense.param_groups]
     warmup = max(50, int(0.05 * steps))
 
-    pq_tr, pq_va, pq_te = ds["prontoqa"]["train"], ds["prontoqa"]["val"], ds["prontoqa"]["test"]
-    mz_tr, mz_va, mz_te = ds["forking_mazes"]["train"], ds["forking_mazes"]["val"], ds["forking_mazes"]["test"]
+    pq_va, pq_te = ds["prontoqa"]["val"], ds["prontoqa"]["test"]
+    mz_va, mz_te = ds["forking_mazes"]["val"], ds["forking_mazes"]["test"]
     rng = np.random.default_rng(seed + 51000)
 
     print(
         f"\n[Track 5U.1 Test 1 | {arm} s{seed}] act={model.active_param_count()/1e6:.2f}M "
-        f"| steps={steps} bs={batch_size} (50/50 ProntoQA + Forking Mazes)",
+        f"| steps={steps} bs={batch_size} (online leak-free 50/50 ProntoQA + Forking Mazes)",
         flush=True,
     )
     sync_device(device)
@@ -336,7 +337,6 @@ def run_test1_single(
     model.train()
     history: list[dict[str, Any]] = []
     run_loss = 0.0
-    half_b = batch_size // 2
 
     for step in range(1, steps + 1):
         mult = cosine_lr_mult(step - 1, warmup, steps, min_ratio=0.05)
@@ -347,12 +347,14 @@ def run_test1_single(
         if opt_sparse:
             opt_sparse.zero_grad(set_to_none=True)
 
-        pq_idx = rng.integers(0, len(pq_tr), size=half_b)
-        mz_idx = rng.integers(0, len(mz_tr), size=batch_size - half_b)
-        batch_samples = [pq_tr[int(i)] for i in pq_idx] + [mz_tr[int(i)] for i in mz_idx]
+        batch_samples = sample_deduction_train_batch(batch_size, rng)
         batch = collate_deduction_batch(batch_samples, device)
 
-        fw = model.forward_loss(batch["input_ids"], batch["targets"])
+        fw = model.forward_loss(
+            batch["input_ids"],
+            batch["targets"],
+            n_mc_s=(4 if arm == "5u_lld_clean" else 1),
+        )
         fw["loss"].backward()
         torch.nn.utils.clip_grad_norm_(dense_all, 1.0)
         opt_dense.step()

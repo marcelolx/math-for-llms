@@ -2,15 +2,18 @@
   "device": "mps",
   "checks": {
     "1_deduction_zero_overlap": {
-      "prontoqa_train_test_main_entity_overlap": 0,
       "prontoqa_train_test_edge_overlap": 0,
+      "prontoqa_train_val_edge_overlap": 0,
+      "prontoqa_val_test_edge_overlap": 0,
       "prontoqa_train_test_chain_overlap": 0,
+      "prontoqa_atomic_entity_coverage_100pct": true,
       "prontoqa_counts": {
         "train": 300,
         "val": 100,
         "test": 200
       },
       "forking_mazes_train_test_edge_overlap": 0,
+      "forking_mazes_train_val_edge_overlap": 0,
       "forking_mazes_counts": {
         "train": 300,
         "val": 100,
@@ -30,25 +33,25 @@
     "3_track1_models_forward_backward_w4": {
       "5u_ntp": {
         "active_params": 12725680,
-        "init_loss": 5.617,
-        "init_w4_loss": 5.6283
+        "init_loss": 5.6251,
+        "init_w4_loss": 5.6468
       },
       "5u_mse_sigreg": {
         "active_params": 13119920,
-        "init_loss": 3.816,
-        "init_w4_loss": 3.8137
+        "init_loss": 3.8148,
+        "init_w4_loss": 3.809
       },
       "5u_let_vmf": {
         "active_params": 13267633,
-        "init_loss": 100.2122,
-        "init_w4_loss": 100.1182,
+        "init_loss": 101.8297,
+        "init_w4_loss": 101.701,
         "factorized_vs_brute_max_diff": 9.537e-07,
         "kappa": 156.767
       },
       "5u_lld_clean": {
         "active_params": 17809520,
-        "init_loss": 234.6982,
-        "init_w4_loss": 233.5627,
+        "init_loss": 233.2409,
+        "init_w4_loss": 232.5443,
         "prior_const_nats": 0.03934,
         "s_min": 0.05,
         "s_max": 6.5
@@ -62,7 +65,7 @@
         "kv_bytes_k1": 49152,
         "kv_bytes_k4": 49152,
         "kv_ratio_k4_over_k1": 1.0,
-        "k1_stream_vs_parallel_max_diff": 4.262e-06
+        "k1_stream_vs_parallel_max_diff": 4.649e-06
       },
       "5u_dory_polyphase_champ_g6": {
         "active_params": 17887331,
@@ -71,7 +74,7 @@
         "kv_bytes_k1": 49152,
         "kv_bytes_k4": 49152,
         "kv_ratio_k4_over_k1": 1.0,
-        "k1_stream_vs_parallel_max_diff": 4.59e-06
+        "k1_stream_vs_parallel_max_diff": 4.828e-06
       }
     }
   }

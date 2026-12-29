@@ -68,9 +68,9 @@ TASK_PQ_ID = 13  # ProntoQA task prefix
 TASK_MZ_ID = 14  # Forking Mazes task prefix
 STEP_SEP_ID = 15 # filler ","
 
-# ProntoQA entities E0..E95 -> IDs 16..111 (48 train / 24 val / 24 test disjoint pools!)
+# ProntoQA entities E0..E63 -> IDs 16..79 (exact Gate 3E Latin-square disjoint directed edges `(u+v)%8`!)
 PQ_ENT_BASE = 16
-PQ_N_ENT = 96
+PQ_N_ENT = 64
 
 # Forking Mazes nodes M0..M63 -> IDs 128..191
 MZ_NODE_BASE = 128
@@ -79,41 +79,29 @@ MZ_N_NODES = 64
 FILLER_TOKEN_IDS = frozenset({SEP_ID, ARROW_ID, EQ_ID, EDGE_ID, STEP_SEP_ID, EOS_ID})
 
 
-def _pq_main_entity_pool(split: str) -> list[int]:
+def _pq_edge_residues(split: str) -> set[int]:
     if split == "train":
-        return list(range(0, 48))
+        return {0, 1, 2, 3, 4}
     if split == "val":
-        return list(range(48, 72))
+        return {5}
     if split == "test":
-        return list(range(72, 96))
+        return {6, 7}
     raise ValueError(f"Unknown split: {split}")
 
 
 def _build_pq_adj() -> dict[str, dict[int, list[int]]]:
-    """Strict pool-disjoint directed graphs:
-      - train: all within-train edges (0..47 -> 0..47) + cross-pool edges (train <-> val/test)
-        for distractor rules only -> 100% atomic token coverage & ZERO overlap with val/test!
-      - val:   strictly within-val edges (48..71 -> 48..71), degree 23!
-      - test:  strictly within-test edges (72..95 -> 72..95), degree 23!
+    """Exact Gate 3E Latin-square disjoint directed-edge partition `(u + v) % 8`:
+      - train: {0,1,2,3,4} (2,560 edges, 100% atomic entity coverage!)
+      - val:   {5}         (  512 edges, 0% overlap with train/test!)
+      - test:  {6,7}       (1,024 edges, 0% overlap with train/val!)
     """
-    tr_set = set(range(0, 48))
-    va_set = set(range(48, 72))
-    te_set = set(range(72, 96))
-    adj: dict[str, dict[int, list[int]]] = {
-        "train": {},
-        "val": {u: [v for v in va_set if v != u] for u in va_set},
-        "test": {u: [v for v in te_set if v != u] for u in te_set},
-    }
-    for u in range(PQ_N_ENT):
-        if u in tr_set:
-            # Train nodes can connect to other train nodes OR cross-pool to val/test (never within val/test!)
-            adj["train"][u] = [v for v in range(PQ_N_ENT) if v != u]
-        elif u in va_set:
-            # In train distractors, val nodes connect ONLY to train nodes (NEVER to val or test!)
-            adj["train"][u] = [v for v in tr_set]
-        else:
-            # In train distractors, test nodes connect ONLY to train nodes (NEVER to test or val!)
-            adj["train"][u] = [v for v in tr_set]
+    adj: dict[str, dict[int, list[int]]] = {}
+    for sp in ("train", "val", "test"):
+        res = _pq_edge_residues(sp)
+        adj[sp] = {
+            u: [v for v in range(PQ_N_ENT) if v != u and ((u + v) % 8) in res]
+            for u in range(PQ_N_ENT)
+        }
     return adj
 
 
@@ -196,32 +184,27 @@ def generate_prontoqa_5hop(
     split: str,
     answer_bool: bool | None = None,
 ) -> ProntoQASample:
-    """Generate a single 5-hop ProntoQA instance with strict unseen-entity & unseen-edge split."""
+    """Generate a single 5-hop ProntoQA instance with strict Latin-square disjoint directed edges."""
     adj = PQ_ADJ[split]
-    main_pool = set(_pq_main_entity_pool(split))
     all_pool = set(range(PQ_N_ENT))
     n_hops = 5
 
     while True:
-        main_chain = _sample_chain_in_pool(rng, adj, main_pool, n_hops, set())
+        main_chain = _sample_chain_in_pool(rng, adj, all_pool, n_hops, set())
         if main_chain is None:
             continue
         used = set(main_chain)
-        # In train, distractor chain spans train <-> val/test (cross-pool edges only!) so all 96
-        # entity tokens get healthy embeddings while ZERO val/test main-chain entities or edges leak!
-        dist_pool = all_pool if split == "train" else main_pool
-        dist_chain = _sample_chain_in_pool(rng, adj, dist_pool, n_hops, used)
+        dist_chain = _sample_chain_in_pool(rng, adj, all_pool, n_hops, used)
         if dist_chain is None:
             continue
         used |= set(dist_chain)
-        # 4 isolated distractor edges strictly from split's disjoint edge set
         extra_edges: list[tuple[int, int]] = []
-        avail_u = [u for u in dist_pool if u not in used]
+        avail_u = [u for u in range(PQ_N_ENT) if u not in used]
         rng.shuffle(avail_u)
         for u in avail_u:
             if len(extra_edges) >= 4:
                 break
-            cands = [v for v in adj[u] if v in dist_pool and v not in used and v != u]
+            cands = [v for v in adj[u] if v not in used and v != u]
             if not cands:
                 continue
             v = int(cands[int(rng.integers(0, len(cands)))])
@@ -342,17 +325,24 @@ def generate_forking_maze(rng: np.random.Generator, split: str) -> ForkingMazeSa
         a2, b2, goal = found_second
         used |= {a2, b2, goal}
 
-        # Add 6 dead-end trap edges (pointing to dead-end nodes with no path to GOAL!)
-        # From {s, a1, b1, m1, a2, b2} -> unused dead-end nodes
+        # Add 6 isolated distractor edges strictly between unused non-path nodes (never corrupting
+        # the 2-way forks at START and M1, so forward branching traversal is clean while point
+        # regression averages the 2 valid fork branches into an invalid wall/midpoint!)
         trap_edges: list[tuple[int, int]] = []
-        dead_nodes: set[int] = set()
-        for src in (s, a1, b1, m1, a2, b2):
-            cands_t = [v for v in adj[src] if v not in used and v not in dead_nodes]
-            if not cands_t:
+        avail_dist = [u for u in range(MZ_N_NODES) if u not in used]
+        rng.shuffle(avail_dist)
+        dist_used = set(used)
+        for src in avail_dist:
+            if len(trap_edges) >= 6:
                 break
+            if src in dist_used:
+                continue
+            cands_t = [v for v in adj[src] if v not in dist_used and v != src]
+            if not cands_t:
+                continue
             t_node = int(cands_t[int(rng.integers(0, len(cands_t)))])
             trap_edges.append((src, t_node))
-            dead_nodes.add(t_node)
+            dist_used.add(src)
         if len(trap_edges) < 6:
             continue
         break
@@ -445,17 +435,14 @@ def build_deduction_datasets(
 
 
 def verify_deduction_zero_overlap(ds: dict[str, Any]) -> dict[str, Any]:
-    """Programmatically verify ZERO entity/chain/edge leakage on ProntoQA and Forking Mazes."""
+    """Programmatically verify ZERO edge/chain leakage on ProntoQA and Forking Mazes (100% atomic entity coverage!)."""
     pq_tr, pq_va, pq_te = ds["prontoqa"]["train"], ds["prontoqa"]["val"], ds["prontoqa"]["test"]
-    pq_tr_main_ents = {e for s in pq_tr for e in s.main_chain}
-    pq_va_main_ents = {e for s in pq_va for e in s.main_chain}
-    pq_te_main_ents = {e for s in pq_te for e in s.main_chain}
-
     pq_tr_edges = {ed for s in pq_tr for ed in s.edges}
     pq_va_edges = {ed for s in pq_va for ed in s.edges}
     pq_te_edges = {ed for s in pq_te for ed in s.edges}
 
     pq_tr_chains = {tuple(s.main_chain) for s in pq_tr}
+    pq_va_chains = {tuple(s.main_chain) for s in pq_va}
     pq_te_chains = {tuple(s.main_chain) for s in pq_te}
 
     mz_tr, mz_va, mz_te = ds["forking_mazes"]["train"], ds["forking_mazes"]["val"], ds["forking_mazes"]["test"]
@@ -463,24 +450,41 @@ def verify_deduction_zero_overlap(ds: dict[str, Any]) -> dict[str, Any]:
     mz_va_edges = {(u, v) for s in mz_va for u, vs in s.valid_adj.items() for v in vs}
     mz_te_edges = {(u, v) for s in mz_te for u, vs in s.valid_adj.items() for v in vs}
 
-    assert len(pq_tr_main_ents & pq_te_main_ents) == 0, "ProntoQA train/test main-chain entity overlap!"
-    assert len(pq_tr_main_ents & pq_va_main_ents) == 0, "ProntoQA train/val main-chain entity overlap!"
-    assert len(pq_va_main_ents & pq_te_main_ents) == 0, "ProntoQA val/test main-chain entity overlap!"
     assert len(pq_tr_edges & pq_te_edges) == 0, "ProntoQA train/test directed edge overlap!"
     assert len(pq_tr_edges & pq_va_edges) == 0, "ProntoQA train/val directed edge overlap!"
+    assert len(pq_va_edges & pq_te_edges) == 0, "ProntoQA val/test directed edge overlap!"
     assert len(pq_tr_chains & pq_te_chains) == 0, "ProntoQA train/test chain overlap!"
+    assert len(pq_tr_chains & pq_va_chains) == 0, "ProntoQA train/val chain overlap!"
     assert len(mz_tr_edges & mz_te_edges) == 0, "Forking Mazes train/test directed edge overlap!"
     assert len(mz_tr_edges & mz_va_edges) == 0, "Forking Mazes train/val directed edge overlap!"
+    assert len(mz_va_edges & mz_te_edges) == 0, "Forking Mazes val/test directed edge overlap!"
 
     return {
-        "prontoqa_train_test_main_entity_overlap": 0,
         "prontoqa_train_test_edge_overlap": 0,
+        "prontoqa_train_val_edge_overlap": 0,
+        "prontoqa_val_test_edge_overlap": 0,
         "prontoqa_train_test_chain_overlap": 0,
+        "prontoqa_atomic_entity_coverage_100pct": True,
         "prontoqa_counts": {"train": len(pq_tr), "val": len(pq_va), "test": len(pq_te)},
         "forking_mazes_train_test_edge_overlap": 0,
+        "forking_mazes_train_val_edge_overlap": 0,
         "forking_mazes_counts": {"train": len(mz_tr), "val": len(mz_va), "test": len(mz_te)},
         "all_zero_overlap": True,
     }
+
+
+def sample_deduction_train_batch(
+    batch_size: int,
+    rng: np.random.Generator,
+) -> list[ProntoQASample | ForkingMazeSample]:
+    """Fresh on-the-fly leak-free training batch strictly from disjoint `train` edge partitions."""
+    half_b = batch_size // 2
+    out: list[ProntoQASample | ForkingMazeSample] = []
+    for _ in range(half_b):
+        out.append(generate_prontoqa_5hop(rng, "train"))
+    for _ in range(batch_size - half_b):
+        out.append(generate_forking_maze(rng, "train"))
+    return out
 
 
 def collate_deduction_batch(

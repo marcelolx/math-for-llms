@@ -182,8 +182,8 @@
   "track_5u1": {
     "test_1_branching_deduction": {
       "datasets": {
-        "prontoqa_5hop": "12,000 train / 400 val / 800 held-out test chains; strict unseen main-chain entities AND 0% directed edge overlap; mirror distractor chain -> 50.0% trivial baseline",
-        "forking_mazes": "12,000 train / 400 val / 800 held-out test diamond-fork mazes (2 binary forks = 4 valid paths + 6 dead-end traps); 0% directed edge overlap"
+        "prontoqa_5hop": "Online leak-free train stream / 400 val / 800 held-out test chains; exact Gate 3E Latin-square disjoint directed edges (u+v)%8 ({0..4} train, {5} val, {6,7} test -> 0% edge & chain overlap, 100% atomic entity coverage); mirror distractor chain -> 50.0% trivial baseline",
+        "forking_mazes": "Online leak-free train stream / 400 val / 800 held-out test diamond-fork mazes (2 binary forks = 4 valid paths + 6 isolated non-path distractor edges); 0% directed edge overlap"
       },
       "arms": [
         "5u_ntp",
