@@ -235,24 +235,14 @@ def generate_prontoqa_5hop(
     prompt = [BOS_ID, TASK_PQ_ID]
     for p in perm:
         a, b = facts[int(p)]
-        prompt.extend([a, ARROW_ID, b, SEP_ID])
-    prompt.extend([QUERY_ID, PQ_ENT_BASE + main_chain[0], BOT_ID])
+        prompt.extend([a, b, SEP_ID])
+    prompt.extend([QUERY_ID, BOT_ID, PQ_ENT_BASE + main_chain[0]])
 
-    # Reasoning trace (length 12): [E1, ->, E2, ->, E3, ->, E4, ->, E5, =, ANS, EOS]
-    trace: list[int] = []
-    filler_mask: list[bool] = []
-    branch_mask: list[bool] = []
-    for k in range(1, n_hops + 1):
-        trace.append(PQ_ENT_BASE + main_chain[k])
-        filler_mask.append(False)
-        branch_mask.append(True)
-        if k < n_hops:
-            trace.append(ARROW_ID)
-            filler_mask.append(True)
-            branch_mask.append(False)
-    trace.extend([EQ_ID, ans_tok, EOS_ID])
-    filler_mask.extend([True, False, True])
-    branch_mask.extend([False, True, False])
+    # Reasoning trace (length 9): [E1, E2, E3, E4, E5, ANS, =, ;, EOS]
+    # Exact 1-step adjacency induction + clean deduction vs filler tokens for LLD reverse waterfilling!
+    trace: list[int] = [PQ_ENT_BASE + main_chain[k] for k in range(1, n_hops + 1)] + [ans_tok, EQ_ID, SEP_ID, EOS_ID]
+    filler_mask: list[bool] = [False] * n_hops + [False, True, True, True]
+    branch_mask: list[bool] = [True] * n_hops + [True, False, False, False]
 
     return ProntoQASample(
         split=split,
@@ -360,34 +350,24 @@ def generate_forking_maze(rng: np.random.Generator, split: str) -> ForkingMazeSa
     for u, v in all_edges:
         valid_adj.setdefault(u, set()).add(v)
 
-    # Shuffle edges into prompt
+    # Shuffle edges into prompt in exact Gate 3E [u, v, ;] 3-token format (48 tokens, 100% inside SWA=64!)
     perm = rng.permutation(len(all_edges))
     prompt = [BOS_ID, TASK_MZ_ID]
     for p in perm:
         u, v = all_edges[int(p)]
-        prompt.extend([MZ_NODE_BASE + u, ARROW_ID, MZ_NODE_BASE + v, SEP_ID])
-    prompt.extend([START_ID, MZ_NODE_BASE + s, GOAL_ID, MZ_NODE_BASE + goal, BOT_ID])
+        prompt.extend([MZ_NODE_BASE + u, MZ_NODE_BASE + v, SEP_ID])
+    prompt.extend([GOAL_ID, MZ_NODE_BASE + goal, BOT_ID, MZ_NODE_BASE + s])
 
     # Sample one of the 4 equally valid paths uniformly (50/50 at both forks!)
     pick1 = a1 if int(rng.integers(0, 2)) == 0 else b1
     pick2 = a2 if int(rng.integers(0, 2)) == 0 else b2
     path_nodes = [pick1, m1, pick2, goal]
 
-    # Trace (length 8): [n1, ->, m1, ->, n2, ->, goal, EOS]
-    trace: list[int] = []
-    filler_mask: list[bool] = []
-    branch_mask: list[bool] = []
-    for idx, nd in enumerate(path_nodes):
-        trace.append(MZ_NODE_BASE + nd)
-        filler_mask.append(False)
-        branch_mask.append(True)
-        if idx < len(path_nodes) - 1:
-            trace.append(ARROW_ID)
-            filler_mask.append(True)
-            branch_mask.append(False)
-    trace.append(EOS_ID)
-    filler_mask.append(True)
-    branch_mask.append(False)
+    # Trace (length 8): [n1, m1, n2, goal, =, ;, ;, EOS]
+    # Direct 1-step adjacency transitions + balanced filler vs branching tokens!
+    trace: list[int] = [MZ_NODE_BASE + nd for nd in path_nodes] + [EQ_ID, SEP_ID, SEP_ID, EOS_ID]
+    filler_mask: list[bool] = [False, False, False, False, True, True, True, True]
+    branch_mask: list[bool] = [True, True, True, True, False, False, False, False]
 
     return ForkingMazeSample(
         split=split,

@@ -127,11 +127,11 @@ def eval_prontoqa_split(
 
     for st in range(0, n, batch_size):
         chunk = samples[st : st + batch_size]
-        # All 5-hop ProntoQA prompts have exact uniform length (69 tokens)!
+        # All 5-hop ProntoQA prompts have exact uniform length (53 tokens)!
         p_tensor = torch.tensor([s.prompt for s in chunk], dtype=torch.long, device=device)
         gen = model.generate_trace(
             p_tensor,
-            max_new_tokens=12,
+            max_new_tokens=9,
             quant_override=quant_override,
             sample_mode="greedy",
             let_readout=let_readout,
@@ -140,9 +140,8 @@ def eval_prontoqa_split(
         ).cpu().tolist()
 
         for s, seq in zip(chunk, gen):
-            # Trace format: [E1, ->, E2, ->, E3, ->, E4, ->, E5, =, ANS, EOS]
-            # Answer is at index 10 (also accept first TRUE/FALSE token if shifted by 1)
-            pred_ans = seq[10]
+            # Trace format: [E1, E2, E3, E4, E5, ANS, =, ;, EOS]
+            pred_ans = seq[5]
             if pred_ans not in (TRUE_ID, FALSE_ID):
                 for tok in seq:
                     if tok in (TRUE_ID, FALSE_ID):
@@ -152,11 +151,11 @@ def eval_prontoqa_split(
                 ans_correct += 1
             # Exact full 5-hop chain + answer check
             expected_hops = [PQ_ENT_BASE + s.main_chain[k] for k in range(1, 6)]
-            pred_hops = [seq[0], seq[2], seq[4], seq[6], seq[8]]
+            pred_hops = seq[:5]
             matched_hops = sum(int(a == b) for a, b in zip(pred_hops, expected_hops))
             hop_correct += matched_hops
             hop_total += 5
-            if pred_hops == expected_hops and seq[10] == s.answer_token:
+            if pred_hops == expected_hops and seq[5] == s.answer_token:
                 chain_exact += 1
 
     return {
@@ -200,8 +199,8 @@ def eval_forking_mazes_split(
         ).cpu().tolist()
 
         for s, seq in zip(chunk, gen):
-            # Trace format: [n1, ->, m1, ->, n2, ->, goal, EOS]
-            pred_nodes = [seq[0] - MZ_NODE_BASE, seq[2] - MZ_NODE_BASE, seq[4] - MZ_NODE_BASE, seq[6] - MZ_NODE_BASE]
+            # Trace format: [n1, m1, n2, goal, =, ;, ;, EOS]
+            pred_nodes = [seq[0] - MZ_NODE_BASE, seq[1] - MZ_NODE_BASE, seq[2] - MZ_NODE_BASE, seq[3] - MZ_NODE_BASE]
             cur = s.start_node
             all_valid = True
             for nxt in pred_nodes:
@@ -239,7 +238,7 @@ def eval_forking_mazes_split(
                 ).cpu().tolist()
                 for idx_local, seq in enumerate(gen):
                     s = sub[st + idx_local]
-                    pnodes = [seq[0] - MZ_NODE_BASE, seq[2] - MZ_NODE_BASE, seq[4] - MZ_NODE_BASE, seq[6] - MZ_NODE_BASE]
+                    pnodes = [seq[0] - MZ_NODE_BASE, seq[1] - MZ_NODE_BASE, seq[2] - MZ_NODE_BASE, seq[3] - MZ_NODE_BASE]
                     cur = s.start_node
                     ok = True
                     for nxt in pnodes:
