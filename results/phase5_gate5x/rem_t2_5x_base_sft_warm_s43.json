@@ -1,0 +1,87 @@
+{
+  "arm": "5x_base_sft_warm",
+  "seed": 43,
+  "train_info": {
+    "style": "concise_balanced",
+    "steps": 240,
+    "batch_size": 16,
+    "lr": 0.0006,
+    "skill_probs": [
+      0.45,
+      0.4,
+      0.15
+    ],
+    "wall_sec": 53.14,
+    "mean_step_sec": 0.2214,
+    "start_loss": 3.7652,
+    "end_loss": 1.3006
+  },
+  "eval_fp32": {
+    "quant_override": "none",
+    "n_tasks": 600,
+    "macro_strict_pass1_pct": 32.5,
+    "macro_format_valid_pct": 93.5,
+    "macro_answer_correct_pct": 32.67,
+    "mean_completion_tokens": 47.52,
+    "by_skill": {
+      "calc": {
+        "n": 200,
+        "strict_pass1_pct": 10.0,
+        "format_valid_pct": 97.5,
+        "answer_correct_pct": 10.5
+      },
+      "code_exec": {
+        "n": 200,
+        "strict_pass1_pct": 30.5,
+        "format_valid_pct": 83.0,
+        "answer_correct_pct": 30.5
+      },
+      "tool_json": {
+        "n": 200,
+        "strict_pass1_pct": 57.0,
+        "format_valid_pct": 100.0,
+        "answer_correct_pct": 57.0
+      }
+    }
+  },
+  "eval_w4_all": {
+    "quant_override": "w4a8_all",
+    "n_tasks": 600,
+    "macro_strict_pass1_pct": 30.83,
+    "macro_format_valid_pct": 86.5,
+    "macro_answer_correct_pct": 31.83,
+    "mean_completion_tokens": 46.64,
+    "by_skill": {
+      "calc": {
+        "n": 200,
+        "strict_pass1_pct": 9.0,
+        "format_valid_pct": 88.0,
+        "answer_correct_pct": 12.0
+      },
+      "code_exec": {
+        "n": 200,
+        "strict_pass1_pct": 28.5,
+        "format_valid_pct": 71.5,
+        "answer_correct_pct": 28.5
+      },
+      "tool_json": {
+        "n": 200,
+        "strict_pass1_pct": 55.0,
+        "format_valid_pct": 100.0,
+        "answer_correct_pct": 55.0
+      }
+    }
+  },
+  "fwedu_test_fp32": {
+    "tokens": 131072,
+    "nll": 4.10344,
+    "ppl": 60.548
+  },
+  "fwedu_test_w4_all": {
+    "tokens": 131072,
+    "nll": 4.12412,
+    "ppl": 61.814
+  },
+  "delta_fwedu_ppl_vs_base": 10.023,
+  "delta_fwedu_ppl_vs_warm": 0.0
+}

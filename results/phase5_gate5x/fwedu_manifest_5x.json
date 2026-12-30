@@ -1,0 +1,12 @@
+{
+  "dataset": "HuggingFaceFW/fineweb-edu",
+  "config": "sample-10BT",
+  "wall_sec": 24.5,
+  "scanned_docs": 14080,
+  "dup_dropped": 1,
+  "ngram7_overlap_dropped": 62,
+  "doc_hash_overlap": 0,
+  "train_tokens": 16963129,
+  "val_tokens": 524288,
+  "test_tokens": 524288
+}

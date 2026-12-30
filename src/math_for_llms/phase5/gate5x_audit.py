@@ -50,6 +50,7 @@ from math_for_llms.phase5.gate5x_rl_tasks import (
     audit_verifier_invariants,
     build_rl_task_datasets,
 )
+from math_for_llms.phase5.gate5x_track2_remediation import build_remediation_rl_datasets
 from math_for_llms.phase5.gate5x_track1_data import (
     WT103_DIR,
     build_fixed_eval_sets,
@@ -332,6 +333,57 @@ def run_cpu_audit_5x() -> dict[str, Any]:
     cpu_w4_spot = evaluate_rl_tasks_3f(m_fl_cpu, spot_rl, tok, eos_id, cpu, max_new_tokens=128, max_batch=10, quant_override="w4a8_all")
     del m_fl_cpu
 
+    # Also independently audit the post-hoc calibrated remediation run on CPU!
+    rem_summary_p = OUT_DIR / "summary_5x2_rl_remediation.json"
+    rem_audit: dict[str, Any] | None = None
+    if rem_summary_p.exists():
+        rem_tr, rem_te = build_remediation_rl_datasets()
+        rem_overlap = len({t.prompt for t in rem_tr} & {t.prompt for t in rem_te})
+        assert rem_overlap == 0 and len(rem_te) == 600
+        rem_verif = audit_verifier_invariants(rem_te)
+        assert rem_verif["pass"]
+        rem_sum = _strict_json_loads(rem_summary_p)
+        rem_max_reagg = 0.0
+        for arm in (
+            "5x_base_sft_warm",
+            "5x_offdist_sft_ctrl",
+            "5x_vanilla_grpo",
+            "5x_flash_reinforce_mult",
+            "5x_flash_reinforce_add",
+        ):
+            r42 = _strict_json_loads(OUT_DIR / f"rem_t2_{arm}_s42.json")
+            r43 = _strict_json_loads(OUT_DIR / f"rem_t2_{arm}_s43.json")
+            re_fp32 = round(0.5 * (r42["eval_fp32"]["macro_strict_pass1_pct"] + r43["eval_fp32"]["macro_strict_pass1_pct"]), 2)
+            re_w4 = round(0.5 * (r42["eval_w4_all"]["macro_strict_pass1_pct"] + r43["eval_w4_all"]["macro_strict_pass1_pct"]), 2)
+            rem_max_reagg = max(
+                rem_max_reagg,
+                abs(re_fp32 - rem_sum["arms_2seed_mean"][arm]["fp32_macro_pass1_pct"]),
+                abs(re_w4 - rem_sum["arms_2seed_mean"][arm]["w4_all_macro_pass1_pct"]),
+            )
+        assert rem_max_reagg < 1e-6
+
+        rem_fl_ck = TMP_CKPT_DIR / "rem_t2_5x_flash_reinforce_mult_s42_fp16.pt"
+        assert rem_fl_ck.exists(), f"Missing remediation FlashREINFORCE s42 ckpt: {rem_fl_ck}"
+        m_rem_cpu, _ = load_phase3f_ckpt_fp16(rem_fl_ck, device=cpu)
+        rem_spot = (
+            [t for t in rem_te if t.skill == "calc"][:20]
+            + [t for t in rem_te if t.skill == "code_exec"][:20]
+            + [t for t in rem_te if t.skill == "tool_json"][:20]
+        )
+        rem_cpu_fp32 = evaluate_rl_tasks_3f(m_rem_cpu, rem_spot, tok, eos_id, cpu, max_new_tokens=128, max_batch=10, quant_override="none")
+        rem_cpu_w4 = evaluate_rl_tasks_3f(m_rem_cpu, rem_spot, tok, eos_id, cpu, max_new_tokens=128, max_batch=10, quant_override="w4a8_all")
+        del m_rem_cpu
+        rem_audit = {
+            "train_test_prompt_overlap": rem_overlap,
+            "n_test_tasks": len(rem_te),
+            "verifier_invariants_cpu": rem_verif,
+            "two_seed_reaggregation_max_diff": rem_max_reagg,
+            "live_cpu_spot60_rem_flash_mult_s42_fp32": rem_cpu_fp32,
+            "live_cpu_spot60_rem_flash_mult_s42_w4_all": rem_cpu_w4,
+            "h5x2a_pass": bool(rem_sum["hypotheses"]["H5X.2a_flash_reinforce_promotion"]["pass"]),
+            "h5x2b_pass": bool(rem_sum["hypotheses"]["H5X.2b_mult_vs_add_and_offdist"]["pass"]),
+        }
+
     audit["checks"]["4_track_5x2_rl_cpu"] = {
         "train_test_prompt_overlap": prompt_overlap,
         "n_test_tasks": len(rl_test),
@@ -344,6 +396,7 @@ def run_cpu_audit_5x() -> dict[str, Any]:
         "two_seed_reaggregation_max_diff": max_reagg_t2,
         "h5x2a_pass": bool(sum2["hypotheses"]["H5X.2a_flash_reinforce_promotion"]["pass"]),
         "h5x2b_pass": bool(sum2["hypotheses"]["H5X.2b_mult_vs_add_and_offdist"]["pass"]),
+        "posthoc_remediation_cpu_audit": rem_audit,
         "status": "PASS",
     }
     print(

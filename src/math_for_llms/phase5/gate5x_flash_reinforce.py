@@ -410,6 +410,7 @@ class RLTrainConfig:
     # Vanilla GRPO explicit frozen ref model KL weight beta = 0.04
     grpo_beta_kl: float = 0.04
     grpo_clip_eps: float = 0.2
+    warmup_steps: int = 0
     seed: int = 42
 
 
@@ -514,6 +515,13 @@ def run_rl_post_training(
 
     for step in range(1, cfg.steps + 1):
         t_st = time.perf_counter()
+        if cfg.warmup_steps > 0:
+            lr_mult = min(1.0, float(step) / float(cfg.warmup_steps))
+            for pg in opt_dense.param_groups:
+                pg["lr"] = cfg.lr * lr_mult
+            if opt_sparse is not None:
+                for pg in opt_sparse.param_groups:
+                    pg["lr"] = cfg.lr * lr_mult
 
         # Sample `prompts_per_step` balanced tasks across the 3 skills
         step_tasks: list[RLTask] = []

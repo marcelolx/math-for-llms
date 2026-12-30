@@ -291,7 +291,9 @@ def pretrain_base_champ_g6_5x(
 
         loss_acc = 0.0
         for _ in range(grad_accum):
-            x, y = get_batch_np(tr_arr, micro_bs, cfg.seq_len, rng, device)
+            x_np, y_np = get_batch_np(tr_arr, len(tr_arr), micro_bs, cfg.seq_len, rng)
+            x = torch.from_numpy(x_np).to(device)
+            y = torch.from_numpy(y_np).to(device)
             logits = model(x)
             loss = F.cross_entropy(logits.float().reshape(-1, logits.shape[-1]), y.reshape(-1)) / grad_accum
             loss.backward()
@@ -429,7 +431,9 @@ def run_sft_on_tasks(
 
         # Light FineWeb-Edu replay on warm-start SFT only (standard SFT retention practice)
         if fwedu_replay is not None and replay_frac > 0.0:
-            xr, yr = get_batch_np(fwedu_replay, 2, min(256, model.cfg.seq_len), rng, device)
+            xr_np, yr_np = get_batch_np(fwedu_replay, len(fwedu_replay), 2, min(256, model.cfg.seq_len), rng)
+            xr = torch.from_numpy(xr_np).to(device)
+            yr = torch.from_numpy(yr_np).to(device)
             lr_logits = model(xr)
             loss_rep = F.cross_entropy(lr_logits.float().reshape(-1, lr_logits.shape[-1]), yr.reshape(-1))
             loss = (1.0 - replay_frac) * loss + replay_frac * loss_rep

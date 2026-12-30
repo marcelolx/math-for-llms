@@ -1,0 +1,19 @@
+{
+  "arm": "5x_rl_champ_g6_base",
+  "seed": 42,
+  "active_params": 28649026,
+  "total_params": 62203458,
+  "steps": 1000,
+  "train_tokens": 16384000,
+  "wall_sec": 1232.9,
+  "fwedu_test_fp32": {
+    "tokens": 131072,
+    "nll": 3.92246,
+    "ppl": 50.525
+  },
+  "fwedu_test_w4_all": {
+    "tokens": 131072,
+    "nll": 3.94164,
+    "ppl": 51.503
+  }
+}

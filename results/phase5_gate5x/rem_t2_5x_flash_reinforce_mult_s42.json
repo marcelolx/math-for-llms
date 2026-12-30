@@ -1,0 +1,98 @@
+{
+  "arm": "5x_flash_reinforce_mult",
+  "seed": 42,
+  "train_info": {
+    "algorithm": "flash_reinforce",
+    "reward_mode": "multiplicative",
+    "has_critic": false,
+    "has_ref_model": false,
+    "ref_model_param_count": 0,
+    "steps": 120,
+    "prompts_per_step": 6,
+    "group_size": 8,
+    "total_rollouts": 5760,
+    "mini_epochs": 2,
+    "kl_mask_delta": 0.01,
+    "grpo_beta_kl": null,
+    "total_wall_sec": 465.38,
+    "mean_step_sec": 3.8781,
+    "median_step_sec": 3.8565,
+    "base_mps_alloc_mib": 237.67,
+    "peak_mps_alloc_mib": 853.74,
+    "peak_process_rss_mib": 1705.47,
+    "first20_strict_reward_pct": 34.69,
+    "last20_strict_reward_pct": 38.85,
+    "last20_used_reward_pct": 38.85,
+    "last20_format_pct": 97.5,
+    "mean_trace_kl": 9.9e-05,
+    "mean_kl_mask_keep_pct": 99.87
+  },
+  "eval_fp32": {
+    "quant_override": "none",
+    "n_tasks": 600,
+    "macro_strict_pass1_pct": 34.33,
+    "macro_format_valid_pct": 98.17,
+    "macro_answer_correct_pct": 34.33,
+    "mean_completion_tokens": 47.89,
+    "by_skill": {
+      "calc": {
+        "n": 200,
+        "strict_pass1_pct": 8.0,
+        "format_valid_pct": 99.5,
+        "answer_correct_pct": 8.0
+      },
+      "code_exec": {
+        "n": 200,
+        "strict_pass1_pct": 20.5,
+        "format_valid_pct": 98.5,
+        "answer_correct_pct": 20.5
+      },
+      "tool_json": {
+        "n": 200,
+        "strict_pass1_pct": 74.5,
+        "format_valid_pct": 96.5,
+        "answer_correct_pct": 74.5
+      }
+    }
+  },
+  "eval_w4_all": {
+    "quant_override": "w4a8_all",
+    "n_tasks": 600,
+    "macro_strict_pass1_pct": 34.0,
+    "macro_format_valid_pct": 98.0,
+    "macro_answer_correct_pct": 34.0,
+    "mean_completion_tokens": 47.13,
+    "by_skill": {
+      "calc": {
+        "n": 200,
+        "strict_pass1_pct": 9.0,
+        "format_valid_pct": 98.5,
+        "answer_correct_pct": 9.0
+      },
+      "code_exec": {
+        "n": 200,
+        "strict_pass1_pct": 22.5,
+        "format_valid_pct": 99.0,
+        "answer_correct_pct": 22.5
+      },
+      "tool_json": {
+        "n": 200,
+        "strict_pass1_pct": 70.5,
+        "format_valid_pct": 96.5,
+        "answer_correct_pct": 70.5
+      }
+    }
+  },
+  "fwedu_test_fp32": {
+    "tokens": 131072,
+    "nll": 4.1161,
+    "ppl": 61.32
+  },
+  "fwedu_test_w4_all": {
+    "tokens": 131072,
+    "nll": 4.13818,
+    "ppl": 62.689
+  },
+  "delta_fwedu_ppl_vs_base": 10.795,
+  "delta_fwedu_ppl_vs_warm": 1.105
+}

@@ -1,0 +1,148 @@
+{
+  "track": "5X.2_posthoc_remediation",
+  "device": "mps",
+  "base_pretrain_reused": "t2_base_fwedu_champ_g6_s42_fp16.pt",
+  "verifier_audit": {
+    "n_test_tasks": 600,
+    "oracle_concise_pass_rate": 1.0,
+    "oracle_verbose_pass_rate": 1.0,
+    "nop_pass_rate": 0.0,
+    "malformed_checked": 6600,
+    "malformed_false_positives": 0,
+    "malformed_fp_rate": 0.0,
+    "pass": true
+  },
+  "arms_2seed_mean": {
+    "5x_base_sft_warm": {
+      "fp32_macro_pass1_pct": 33.41,
+      "w4_all_macro_pass1_pct": 31.91,
+      "fp32_format_valid_pct": 95.16,
+      "fp32_by_skill": {
+        "calc": 14.25,
+        "code_exec": 30.25,
+        "tool_json": 55.75
+      },
+      "w4_all_by_skill": {
+        "calc": 12.25,
+        "code_exec": 28.0,
+        "tool_json": 55.5
+      },
+      "fwedu_test_fp32_ppl": 60.382,
+      "fwedu_test_w4_all_ppl": 61.572,
+      "delta_fwedu_ppl_vs_base": 9.857,
+      "delta_fwedu_ppl_vs_warm": 0.0,
+      "mean_step_sec": 0.2216
+    },
+    "5x_offdist_sft_ctrl": {
+      "fp32_macro_pass1_pct": 40.09,
+      "w4_all_macro_pass1_pct": 39.91,
+      "fp32_format_valid_pct": 99.41,
+      "fp32_by_skill": {
+        "calc": 10.5,
+        "code_exec": 27.0,
+        "tool_json": 82.75
+      },
+      "w4_all_by_skill": {
+        "calc": 11.25,
+        "code_exec": 26.5,
+        "tool_json": 82.0
+      },
+      "fwedu_test_fp32_ppl": 117.398,
+      "fwedu_test_w4_all_ppl": 122.145,
+      "delta_fwedu_ppl_vs_base": 66.873,
+      "delta_fwedu_ppl_vs_warm": 57.016,
+      "mean_step_sec": 0.2599
+    },
+    "5x_vanilla_grpo": {
+      "fp32_macro_pass1_pct": 44.0,
+      "w4_all_macro_pass1_pct": 43.75,
+      "fp32_format_valid_pct": 99.16,
+      "fp32_by_skill": {
+        "calc": 13.5,
+        "code_exec": 36.0,
+        "tool_json": 82.5
+      },
+      "w4_all_by_skill": {
+        "calc": 13.75,
+        "code_exec": 36.0,
+        "tool_json": 81.5
+      },
+      "fwedu_test_fp32_ppl": 61.157,
+      "fwedu_test_w4_all_ppl": 62.374,
+      "delta_fwedu_ppl_vs_base": 10.631,
+      "delta_fwedu_ppl_vs_warm": 0.775,
+      "mean_step_sec": 4.0572,
+      "peak_mps_alloc_mib": 1100.45,
+      "has_ref_model": true,
+      "ref_model_param_count": 62203458,
+      "mean_trace_kl": 0.017025,
+      "mean_kl_mask_keep_pct": 100.0
+    },
+    "5x_flash_reinforce_mult": {
+      "fp32_macro_pass1_pct": 38.08,
+      "w4_all_macro_pass1_pct": 38.16,
+      "fp32_format_valid_pct": 98.59,
+      "fp32_by_skill": {
+        "calc": 9.0,
+        "code_exec": 25.75,
+        "tool_json": 79.5
+      },
+      "w4_all_by_skill": {
+        "calc": 10.5,
+        "code_exec": 26.5,
+        "tool_json": 77.5
+      },
+      "fwedu_test_fp32_ppl": 61.032,
+      "fwedu_test_w4_all_ppl": 62.387,
+      "delta_fwedu_ppl_vs_base": 10.507,
+      "delta_fwedu_ppl_vs_warm": 0.65,
+      "mean_step_sec": 3.9031,
+      "peak_mps_alloc_mib": 855.57,
+      "has_ref_model": false,
+      "ref_model_param_count": 0,
+      "mean_trace_kl": 8.4e-05,
+      "mean_kl_mask_keep_pct": 99.91
+    },
+    "5x_flash_reinforce_add": {
+      "fp32_macro_pass1_pct": 39.75,
+      "w4_all_macro_pass1_pct": 37.75,
+      "fp32_format_valid_pct": 99.75,
+      "fp32_by_skill": {
+        "calc": 8.5,
+        "code_exec": 30.75,
+        "tool_json": 80.0
+      },
+      "w4_all_by_skill": {
+        "calc": 6.75,
+        "code_exec": 29.0,
+        "tool_json": 77.5
+      },
+      "fwedu_test_fp32_ppl": 60.99,
+      "fwedu_test_w4_all_ppl": 62.332,
+      "delta_fwedu_ppl_vs_base": 10.465,
+      "delta_fwedu_ppl_vs_warm": 0.608,
+      "mean_step_sec": 3.8534,
+      "peak_mps_alloc_mib": 856.63,
+      "has_ref_model": false,
+      "ref_model_param_count": 0,
+      "mean_trace_kl": 0.000137,
+      "mean_kl_mask_keep_pct": 99.81
+    }
+  },
+  "hypotheses": {
+    "H5X.2a_flash_reinforce_promotion": {
+      "gain_vs_warm_fp32_pp": 4.67,
+      "gain_vs_warm_w4_all_pp": 6.25,
+      "delta_vs_vanilla_grpo_fp32_pp": -5.92,
+      "mem_savings_vs_grpo_mib": 244.88,
+      "speedup_vs_grpo_x": 1.0395,
+      "delta_fwedu_ppl_vs_warm": 0.65,
+      "pass": false
+    },
+    "H5X.2b_mult_vs_add_and_offdist": {
+      "flash_mult_minus_flash_add_fp32_pp": -1.67,
+      "flash_mult_minus_offdist_sft_fp32_pp": -2.01,
+      "pass": false
+    }
+  }
+}

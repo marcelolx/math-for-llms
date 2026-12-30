@@ -1,0 +1,235 @@
+{
+  "device": "cpu",
+  "checks": {
+    "1_prereg_provenance": {
+      "prereg_sha256": "b1e37464e4feeb14f89a314e84311e898429adafee9c1d823206e1c347d8993c",
+      "prereg_commit": "9eb990e4343877527f3beba62afd14ca129b205d",
+      "prereg_commit_ts": 1798612025,
+      "earliest_artifact_delta_sec": 654.0,
+      "n_core_artifact_jsons": 18,
+      "status": "PASS"
+    },
+    "2_rfc8259_json_strict": {
+      "files_checked": 30,
+      "non_finite_constants_found": 0,
+      "status": "PASS"
+    },
+    "3_track_5x1_kfac_cpu": {
+      "clean_room_ast": {
+        "file": "src/math_for_llms/phase5/gate5x_kfac.py",
+        "imports": [
+          "__future__",
+          "copy",
+          "dataclasses",
+          "math",
+          "math_for_llms.phase3.models_3a",
+          "numpy",
+          "torch",
+          "torch.nn",
+          "torch.nn.functional",
+          "typing"
+        ],
+        "banned_external_imports": [],
+        "clean_room_ast_pass": true
+      },
+      "disjointness_audit": {
+        "closed_book_num_facts": 4000,
+        "closed_book_num_classes": 64,
+        "prontoqa_train_edges": 3036,
+        "prontoqa_test_edges": 996,
+        "prontoqa_edge_overlap": 0,
+        "mod53_train_pairs": 2282,
+        "mod53_test_pairs": 527,
+        "mod53_pair_overlap": 0,
+        "openbook_train_entities": 150,
+        "openbook_test_entities": 100,
+        "openbook_entity_overlap": 0
+      },
+      "live_cpu_spotcheck_s42": {
+        "5x_kfac_dense": {
+          "active_params": 12588672,
+          "frobenius_max_abs_err": 7.105427357601002e-15,
+          "frobenius_max_rel_err": 2.264974436723488e-16,
+          "eigenvector_max_orth_err": 5.440092820663267e-15,
+          "cpu_spot100_p00_logic_ob": 57.67,
+          "cpu_spot100_p00_cb": 92.0,
+          "cpu_spot100_p50_logic_ob": 35.0,
+          "cpu_spot100_p50_cb": 0.0,
+          "cpu_spot100_p50_logic_ob_ret_pct": 60.69,
+          "cpu_spot100_p50_cb_ret_pct": 0.0
+        },
+        "5x_kfac_champ_g6": {
+          "active_params": 12819110,
+          "frobenius_max_abs_err": 7.105427357601002e-15,
+          "frobenius_max_rel_err": 2.1323423584043275e-16,
+          "eigenvector_max_orth_err": 5.662137425588298e-15,
+          "cpu_spot100_p00_logic_ob": 61.0,
+          "cpu_spot100_p00_cb": 100.0,
+          "cpu_spot100_p50_logic_ob": 54.33,
+          "cpu_spot100_p50_cb": 76.0,
+          "cpu_spot100_p50_logic_ob_ret_pct": 89.07,
+          "cpu_spot100_p50_cb_ret_pct": 76.0
+        }
+      },
+      "two_seed_reaggregation_max_diff": 0.0,
+      "h5x1_pass": true,
+      "status": "PASS"
+    },
+    "4_track_5x2_rl_cpu": {
+      "train_test_prompt_overlap": 0,
+      "n_test_tasks": 600,
+      "verifier_invariants_cpu": {
+        "n_test_tasks": 600,
+        "oracle_concise_pass_rate": 1.0,
+        "oracle_verbose_pass_rate": 1.0,
+        "nop_pass_rate": 0.0,
+        "malformed_checked": 6600,
+        "malformed_false_positives": 0,
+        "malformed_fp_rate": 0.0,
+        "pass": true
+      },
+      "zero_ref_and_zero_critic_ast": {
+        "file": "src/math_for_llms/phase5/gate5x_flash_reinforce.py",
+        "zero_ref_guard_verified": true,
+        "critic_definitions_found": [],
+        "pass": true
+      },
+      "flash_reinforce_ref_model_params": 0,
+      "vanilla_grpo_ref_model_params": 62203458,
+      "live_cpu_spot60_flash_mult_s42_fp32": {
+        "quant_override": "none",
+        "n_tasks": 60,
+        "macro_strict_pass1_pct": 3.33,
+        "macro_format_valid_pct": 78.33,
+        "macro_answer_correct_pct": 3.33,
+        "mean_completion_tokens": 61.53,
+        "by_skill": {
+          "calc": {
+            "n": 20,
+            "strict_pass1_pct": 0.0,
+            "format_valid_pct": 100.0,
+            "answer_correct_pct": 0.0
+          },
+          "code_exec": {
+            "n": 20,
+            "strict_pass1_pct": 10.0,
+            "format_valid_pct": 95.0,
+            "answer_correct_pct": 10.0
+          },
+          "tool_json": {
+            "n": 20,
+            "strict_pass1_pct": 0.0,
+            "format_valid_pct": 40.0,
+            "answer_correct_pct": 0.0
+          }
+        }
+      },
+      "live_cpu_spot60_flash_mult_s42_w4_all": {
+        "quant_override": "w4a8_all",
+        "n_tasks": 60,
+        "macro_strict_pass1_pct": 3.33,
+        "macro_format_valid_pct": 78.33,
+        "macro_answer_correct_pct": 3.33,
+        "mean_completion_tokens": 63.13,
+        "by_skill": {
+          "calc": {
+            "n": 20,
+            "strict_pass1_pct": 0.0,
+            "format_valid_pct": 100.0,
+            "answer_correct_pct": 0.0
+          },
+          "code_exec": {
+            "n": 20,
+            "strict_pass1_pct": 10.0,
+            "format_valid_pct": 100.0,
+            "answer_correct_pct": 10.0
+          },
+          "tool_json": {
+            "n": 20,
+            "strict_pass1_pct": 0.0,
+            "format_valid_pct": 35.0,
+            "answer_correct_pct": 0.0
+          }
+        }
+      },
+      "two_seed_reaggregation_max_diff": 0.0,
+      "h5x2a_pass": false,
+      "h5x2b_pass": false,
+      "posthoc_remediation_cpu_audit": {
+        "train_test_prompt_overlap": 0,
+        "n_test_tasks": 600,
+        "verifier_invariants_cpu": {
+          "n_test_tasks": 600,
+          "oracle_concise_pass_rate": 1.0,
+          "oracle_verbose_pass_rate": 1.0,
+          "nop_pass_rate": 0.0,
+          "malformed_checked": 6600,
+          "malformed_false_positives": 0,
+          "malformed_fp_rate": 0.0,
+          "pass": true
+        },
+        "two_seed_reaggregation_max_diff": 0.0,
+        "live_cpu_spot60_rem_flash_mult_s42_fp32": {
+          "quant_override": "none",
+          "n_tasks": 60,
+          "macro_strict_pass1_pct": 36.67,
+          "macro_format_valid_pct": 98.33,
+          "macro_answer_correct_pct": 36.67,
+          "mean_completion_tokens": 47.13,
+          "by_skill": {
+            "calc": {
+              "n": 20,
+              "strict_pass1_pct": 10.0,
+              "format_valid_pct": 100.0,
+              "answer_correct_pct": 10.0
+            },
+            "code_exec": {
+              "n": 20,
+              "strict_pass1_pct": 15.0,
+              "format_valid_pct": 100.0,
+              "answer_correct_pct": 15.0
+            },
+            "tool_json": {
+              "n": 20,
+              "strict_pass1_pct": 85.0,
+              "format_valid_pct": 95.0,
+              "answer_correct_pct": 85.0
+            }
+          }
+        },
+        "live_cpu_spot60_rem_flash_mult_s42_w4_all": {
+          "quant_override": "w4a8_all",
+          "n_tasks": 60,
+          "macro_strict_pass1_pct": 36.67,
+          "macro_format_valid_pct": 96.67,
+          "macro_answer_correct_pct": 36.67,
+          "mean_completion_tokens": 47.18,
+          "by_skill": {
+            "calc": {
+              "n": 20,
+              "strict_pass1_pct": 15.0,
+              "format_valid_pct": 100.0,
+              "answer_correct_pct": 15.0
+            },
+            "code_exec": {
+              "n": 20,
+              "strict_pass1_pct": 20.0,
+              "format_valid_pct": 100.0,
+              "answer_correct_pct": 20.0
+            },
+            "tool_json": {
+              "n": 20,
+              "strict_pass1_pct": 75.0,
+              "format_valid_pct": 90.0,
+              "answer_correct_pct": 75.0
+            }
+          }
+        },
+        "h5x2a_pass": false,
+        "h5x2b_pass": false
+      },
+      "status": "PASS"
+    }
+  },
+  "verdict": "4/4_ALL_PASS"
+}
