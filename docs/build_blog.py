@@ -35,6 +35,10 @@ def main() -> None:
     g3g_b = json.loads((RESULTS_DIR / "phase3_gate3g" / "exp_3g1b_exploratory_mechanistic.json").read_text(encoding="utf-8"))
     g3g_v = json.loads((RESULTS_DIR / "phase3_gate3g" / "audit_verification_3g.json").read_text(encoding="utf-8"))
     g3h = json.loads((RESULTS_DIR / "phase3_gate3h" / "analysis_gate3h.json").read_text(encoding="utf-8"))
+    g5p3 = json.loads((RESULTS_DIR / "phase5_gate5p" / "summary_5p3_100m_scaling.json").read_text(encoding="utf-8"))
+    g5t2 = json.loads((RESULTS_DIR / "phase5_gate5t" / "track_5t2_onnx_58m_decode.json").read_text(encoding="utf-8"))
+    g5v1_t1 = json.loads((RESULTS_DIR / "phase5_gate5v" / "summary_5v2_tier1_engram.json").read_text(encoding="utf-8"))
+    g5x1 = json.loads((RESULTS_DIR / "phase5_gate5x" / "summary_5x1_kfac.json").read_text(encoding="utf-8"))
     payload = json.dumps({
         "suite1": s1,
         "suite2": s2["families"],
@@ -56,6 +60,17 @@ def main() -> None:
                 "audit_e8": g3g_v["h3_calibrated_e8_control"]["summary"],
             },
             "g3h": g3h["arm_summary"],
+        },
+        "phase5": {
+            "scaling": g5p3["four_point_scaling_law"],
+            "onnx58m": {
+                "champ_t6": g5t2["models"]["5t_lrg_champ_g6"]["benchmark"]["by_threads"]["threads_6"],
+                "dense_t6": g5t2["models"]["5t_lrg_dense"]["benchmark"]["by_threads"]["threads_6"],
+                "kv_ratio": g5t2["comparison"]["kv_ratio_dense_over_champ"],
+                "speedup_t6": g5t2["comparison"]["speedup_champ_over_dense"]["threads_6"],
+            },
+            "kfac": g5x1["arms_2seed_mean"],
+            "tier1_engram": g5v1_t1["precision_2seed_mean"],
         },
     })
 
@@ -544,9 +559,9 @@ def main() -> None:
       <a class="brand" href="#">Math for Small LLMs</a>
       <nav class="top-nav" aria-label="Primary">
         <a href="#index">Findings index</a>
-        <a href="#audit">Peer-review audit</a>
-        <a href="#suite3">Whistle ASR</a>
-        <a href="#phase3">Phase 3 ladder</a>
+        <a href="#audit">Audit</a>
+        <a href="#phase3">Phase 3</a>
+        <a href="#phase5">Phase 5 &amp; Wave 3</a>
         <a href="https://github.com/marcelolx/math-for-llms/blob/main/REPORT.md">Full report</a>
         <a href="https://github.com/marcelolx/math-for-llms">GitHub</a>
         <a href="https://huggingface.co/marcelolx/bemtevi">Bem-te-vi ASR</a>
@@ -556,20 +571,19 @@ def main() -> None:
 
   <main class="container">
     <section class="hero">
-      <p class="eyebrow">Peer-reviewed empirical study &middot; Single 4 GB GTX 1650 &middot; Open source</p>
+      <p class="eyebrow">Peer-reviewed empirical catalogue &middot; Local GTX 1650 + M4 Pro ($0 cloud) &middot; Open source</p>
       <h1>What actually improves small LLMs &amp; on-device ASR</h1>
       <p class="intro">
-        We benchmarked optimization geometry, fixed-rate lattice quantization, single-stage Rudin-Shapiro Hadamard
-        rotations, hyperspherical normalization, and 4-lane residual mixers across 43 controlled Micro-LM runs,
-        54.9M Whistle weights, and a 28.10 MiB Brazilian Portuguese speech model &mdash; then subjected every
-        result to an independent read-only CPU audit, fixed three real bugs, and re-ran everything with matched
-        controls and paired cluster-bootstrap confidence intervals.
+        A fully audited, reproducible engineering catalogue testing optimization geometry, fixed-rate lattice
+        quantization, hybrid long-context attention, off-chip lexical &amp; episodic memory, curvature pruning, and
+        zero-PyTorch ONNX deployment across <strong>20 controlled gates (Suites 1&ndash;3, Phase 3 3A&ndash;3H,
+        Phase 5 &amp; Wave 3 5A&ndash;5X)</strong>. Every gate is SHA-256 pre-registered, multi-seed tested, and
+        verified by an independent read-only CPU audit &mdash; publishing every honest negative alongside every win.
       </p>
       <div class="meta-line">
-        <span><strong>Suite 1:</strong> 54.9M weights &middot; 385 FLEURS-val clips</span>
-        <span><strong>Suite 2:</strong> 43 Micro-LM runs &middot; 282k full val split</span>
-        <span><strong>Suite 3:</strong> 2,418 native Cactus CPU clips &middot; 10k cluster bootstrap</span>
-        <span><strong>Phase 3 COMPLETE (All 9 Gates 3A&ndash;3H Audited):</strong> 350+ runs &middot; 3 seeds + Holm-Bonferroni &middot; Sub-FLOP Champion (&minus;2.33 to &minus;5.29 PPL)</span>
+        <span><strong>Suites 1&ndash;3:</strong> 43 Micro-LM runs &middot; 54.9M Whistle weights &middot; 2,418 ASR clips</span>
+        <span><strong>Phase 3 (9 Gates 3A&ndash;3H):</strong> Sub-FLOP <code>3f_champion</code> (&minus;2.33 to &minus;5.29 PPL)</span>
+        <span><strong>Phase 5 &amp; Wave 3 (11 Gates 5A&ndash;5X):</strong> <code>12.8M&rarr;94.2M</code> scaling &middot; <code>498.7 tok/s</code> @8K ONNX CPU &middot; <code>K-FAC</code> 99.3% factual decoupling &middot; <code>9.45%</code> PT-BR edge rescorer</span>
       </div>
     </section>
 
@@ -577,7 +591,7 @@ def main() -> None:
       <div class="controls">
         <input id="searchInput" class="search-input" type="search" placeholder="Filter findings (press / to focus, Esc to clear)..." aria-label="Filter findings" />
         <div class="filter-group" role="group" aria-label="Filter by outcome">
-          <button class="filter-btn" data-filter="all" aria-pressed="true">All (15)</button>
+          <button class="filter-btn" data-filter="all" aria-pressed="true">All (20)</button>
           <button class="filter-btn" data-filter="verified" aria-pressed="false">Verified</button>
           <button class="filter-btn" data-filter="nuanced" aria-pressed="false">Nuanced</button>
           <button class="filter-btn" data-filter="negative" aria-pressed="false">Negative</button>
@@ -861,6 +875,105 @@ def main() -> None:
             <span class="status-note">40.90 val &middot; 39.59 test &middot; 99.8% 4&times; MQAR</span>
           </div>
         </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 16 &middot; PHASE 5 (5A, 5M, 5N, 5P, 5Q, 5S) &middot; CORE v2 SCALING &amp; GENERALIZATION</div>
+            <h3 class="row-title"><a href="#phase5">Core v2 (<code>champ_g6</code>) scales 12.8M &rarr; 94.2M at 1.64&ndash;2.36&times; dense efficiency across WikiText, FineWeb-Edu, Python code &amp; 8K context</a></h3>
+            <p class="row-summary">
+              Adding all-layer post-SDPA gating (<code>g6</code>) super-additively upgrades <code>3f_champion</code>:
+              <code>28.6M champ_g6</code> beats <code>58.3M</code> dense at <code>0.49&times;</code> active params;
+              <code>94.2M</code> hits <code>34.50</code> vs <code>36.36</code> dense (projecting <code>300M/500M</code>
+              &equiv; <code>464M/727M</code> dense); and sub-FLOP <code>champ_g6</code> decisively beats dense on
+              modern <strong>FineWeb-Edu</strong> (<code>&minus;3.81%</code> FP32 / <code>&minus;4.64%</code> W4 /
+              <code>&minus;10.40%</code> 4&times; <code>T=2048</code> / <code>&minus;0.071</code> unseen-2g OOD),
+              permissive <strong>Python code</strong> (<code>&minus;4.56%</code> W4 / <code>&minus;11.8%</code> 4&times;),
+              and <strong>8K extrapolation</strong> (<code>33.08</code> vs <code>60.24</code> dense).
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Verified &middot; 12.8M&ndash;94.2M</span>
+            <span class="status-note">0.49&times; params vs 58M dense &middot; 0 OOD regression</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 17 &middot; PHASE 5 (GATE 5T.2) &middot; ZERO-PYTORCH ONNX EDGE ENGINE</div>
+            <h3 class="row-title"><a href="#phase5-onnx">58.8M zero-PyTorch ONNX W4A8 + NumPy INT4 Engram hits 498.7 tok/s @ 8K CPU (1.99&times; faster than dense, 2.95&times; smaller KV)</a></h3>
+            <p class="row-summary">
+              In a strict zero-PyTorch (<code>&quot;torch&quot; not in sys.modules</code>) ONNX <code>MatMulNBits</code> W4A8
+              engine on M4 Pro CPU <code>B=1</code>, <code>58.8M champ_g6</code> (<code>50.76 MiB</code> disk,
+              <code>8.4 &micro;s/tok</code> NumPy INT4 Engram) beats <code>58.3M</code> dense at every length from
+              <code>T=512</code> (<code>934.3</code> vs <code>824.4 tok/s</code>) through <code>T=8192</code>
+              (<strong>498.7 vs 250.5 tok/s, 1.991&times; speedup</strong>) with <strong>61.7 MiB lower live RSS</strong>
+              (<code>208.8</code> vs <code>270.5 MiB</code>) and <code>0.0</code> causal leak.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Verified &middot; 1.99&times; @8K</span>
+            <span class="status-note">498.7 tok/s CPU B=1 &middot; 2.95&times; smaller KV</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 18 &middot; PHASE 5.5 (GATES 5V &amp; 5X.1) &middot; 2.50-BPW ENGRAM &amp; K-FAC PROOF</div>
+            <h3 class="row-title"><a href="#phase5-kfac">2.50-bpw STE Engram cuts RAM 1.80&times; at +0.003 PPL, and clean-room K-FAC proves 99.3% factual decoupling from core curvature</a></h3>
+            <p class="row-summary">
+              Clean-room <strong>2.50-bpw Log2Bit STE Engram</strong> shrinks the 33.6M lexical table to
+              <strong>10.00 MiB</strong> (<code>6.40&times;</code> smaller than FP16, <code>1.80&times;</code> smaller than INT4)
+              at <code>+0.003 PPL</code> vs INT4, paired with <code>DeltaStore + tombstone_mask</code> (<code>0.00%</code> stale leak,
+              <code>3.91 &micro;s</code>). Label-free <strong>K-FAC</strong> <code>50%</code> low-curvature core pruning
+              collapses Dense's 4,000 closed-book facts (<code>93.4% &rarr; 29.7%</code>), while <code>champ_g6 + Engram</code>
+              retains <strong>96.31% Logic+OB AND 99.30% Closed-Book</strong> (<code>98.79%</code> under <code>2.50-bpw</code>!).
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Promoted &middot; +67.5 pp</span>
+            <span class="status-note">10.0 MiB 2.50-bpw &middot; 99.3% CB at 50% prune</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="verified">
+          <div>
+            <div class="row-id">FINDING 19 &middot; PHASE 5 (GATES 5N, 5P, 5Q, 5R, 5S) &middot; BEM-TE-VI EDGE ASR RESCORER</div>
+            <h3 class="row-title"><a href="#phase5-asr">11.35 MiB zero-PyTorch ONNX PT-BR rescorer cuts blind 2,418-clip bemtevi v2 WER from 10.63% &rarr; 9.45% at 12.65 ms CPU</a></h3>
+            <p class="row-summary">
+              Dropping our own leak-free <code>100M</code>-token <code>champ_g6 + Engram</code> ONNX W4A8 rescorer
+              (<code>6.85 MiB</code> ONNX + <code>4.50 MiB</code> NumPy INT4 Engram, zero PyTorch, zero 4-gram LM) onto
+              <code>bemtevi v2</code> cuts blind 4-split mean WER by <strong>&minus;1.18 pp</strong> (<code>p &lt; 2e-4</code>;
+              FLEURS Clean <code>8.25%</code> / <code>6.24%</code> Spoken KP, CV17 Clean <code>8.54%</code>). Discriminative
+              MWER + Hybrid MBR hits <code>9.36%</code> (<code>p = 0.24</code> ns), establishing <code>~9.36&ndash;9.45%</code>
+              as the text-only ceiling of <code>v2</code>'s beams.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-verified">Promoted &middot; 9.45% WER</span>
+            <span class="status-note">11.35 MiB ONNX &middot; 12.65 ms CPU &middot; 0 PyTorch</span>
+          </div>
+        </li>
+
+        <li class="index-row" data-status="negative">
+          <div>
+            <div class="row-id">FINDING 20 &middot; PHASE 5.5 (GATES 5U, 5V, 5X.2) &middot; WAVE 3 HONEST DROPS &amp; CONDITIONALS</div>
+            <h3 class="row-title"><a href="#phase5-verdicts">Dense <code>champ_g6 + NTP</code> defeats LLD, LeT, Polyphase, CyFA, and HorizonKV; Dory 2.0, Apple FFN-Mem &amp; FlashREINFORCE are conditional</a></h3>
+            <p class="row-summary">
+              Across 3 audited Wave 3 gates: <code>LLD</code> (waterfilling <code>2.5&times;</code> real, WT-103 <code>406 PPL</code>),
+              <code>LeT</code> (maze diversity <code>89.5%</code> real, WT-103 <code>91.6 PPL</code>), <code>Polyphase</code>
+              (<code>0.025 PPL</code> at <code>3.13&times;</code> FLOPs, gate <code>0.0%</code>), <code>CyFA</code>
+              (<code>+3.07 PPL</code>, <code>2.89&times;</code> slower), and <code>HorizonKV</code> (<code>4&times;</code> MQAR
+              <code>99.9% &rarr; 49.6%</code>) are cleanly <strong>DROPPED</strong>. <code>Dory 2.0</code> (cures <code>k=1</code>
+              collapse <code>60&times;</code>), Apple <code>Hierarchical FFN-Memories</code> (needs <code>&ge;10B</code> tok), and
+              <code>FlashREINFORCE</code> (<code>&minus;245 MiB</code> zero-ref memory, <code>88&times;</code> less forgetting than
+              off-dist SFT) are cleanly scoped as <strong>CONDITIONAL</strong>.
+            </p>
+          </div>
+          <div class="row-status">
+            <span class="status-badge status-negative">5 Dropped &middot; 3 Cond.</span>
+            <span class="status-note">champ_g6 + NTP undefeated across all Wave 3 gates</span>
+          </div>
+        </li>
       </ol>
       <p id="noResults" style="display:none; color:var(--muted); margin-top:16px;">No findings match that filter. Press <code>Esc</code> or click <em>All</em> to reset.</p>
     </section>
@@ -879,7 +992,8 @@ def main() -> None:
           <li><a href="#phase3-fwem">7. Phase 3: Live Memory (3H)</a></li>
           <li><a href="#phase3-compression">8. Phase 3: Compression &amp; Reasoning (3G, 3E)</a></li>
           <li><a href="#phase3-finale">9. Phase 3 Finale: Champion (3F)</a></li>
-          <li><a href="#prior-art">10. Prior art &amp; code</a></li>
+          <li><a href="#phase5">10. Phase 5 &amp; Wave 3: 20W Brain (5A&ndash;5X)</a></li>
+          <li><a href="#prior-art">11. Prior art &amp; code</a></li>
         </ul>
       </aside>
 
@@ -1418,8 +1532,192 @@ R1 = rs_signs[:, None] * H_128        # w_rot = w_group @ R1 == WHT(w_group * rs
           </p>
         </section>
 
+        <section id="phase5">
+          <h2>10. Phase 5 &amp; Wave 3: The &ldquo;20W Brain&rdquo; Core v2 (Gates 5A&ndash;5X, $0 Cloud)</h2>
+          <p class="lead-serif">
+            Across <strong>11 locally executed, independently CPU-audited gates (<code>5A, 5M, 5N, 5P, 5Q, 5R, 5S, 5T,
+            5U, 5V, 5X</code>)</strong> on a 4 GB GTX 1650 and an Apple M4 Pro (<code>$0.00</code> cloud spend), we scaled
+            our Phase 3 champion into a complete, zero-PyTorch deployable edge LLM blueprint &mdash; <strong>Core v2
+            (<code>champ_g6</code>)</strong> &mdash; proved it across modern web text, Python code, 8K context, and
+            live Brazilian Portuguese ASR rescoring, and stress-tested 10 Wave 3 frontier papers head-to-head against it.
+          </p>
+
+          <div class="note">
+            <strong>Locked Phase 6 &ldquo;20W Brain&rdquo; Blueprint (Everything That Survived Audit):</strong>
+            <ul style="margin:8px 0 0; padding-left:20px;">
+              <li><strong>Core Backbone:</strong> Dense discrete <code>NTP</code> + <strong><code>champ_g6</code></strong> (<code>2:1 Local-SWA64-RoPE + Global-NoPE</code> + all-layer post-SDPA gating <code>g6</code> + algebraically folded <code>R=1 direct_ag</code>).</li>
+              <li><strong>Tier 1 Static Lexical Memory:</strong> Clean-room <strong><code>2.50-bpw</code> STE Log2Bit <code>Engram</code></strong> (<code>1.80&times;</code> smaller than INT4, <code>6.40&times;</code> smaller than FP16 at <code>+0.003 PPL</code> vs INT4) + <code>engram-lse</code> immutable base / mutable <strong><code>DeltaStore</code> + <code>tombstone_mask</code></strong> (<code>0.00%</code> stale leak, <code>3.91 &micro;s</code> CPU).</li>
+              <li><strong>Tier 3 Online Episodic Memory:</strong> Zero-shortcut <strong><code>K=4</code> Span-Write <code>Forget-Sparse FWEM</code></strong> (<code>0.378 MiB</code> INT8 + <code>5 KiB</code> Verbatim, <code>0.00e+00</code> LM interference, <code>&lt; 1.2e-6</code> WY parity, up to <strong><code>67.58%</code> ID4 / <code>56.25%</code> OOD8</strong> open-domain Gist EM with QR anti-collapse init).</li>
+              <li><strong>Compression &amp; Diagnostics:</strong> Gate <code>3G</code> zero-byte <code>rel_fkl</code> + <code>E8</code>/ORT <code>&#123;2,4,8&#125;</code>-bit MCKP + clean-room label-free <strong>Goodfire <code>K-FAC</code> curvature audit</strong>.</li>
+            </ul>
+          </div>
+
+          <h3>10.1 Scaling Curve (12.8M &rarr; 94.2M) &amp; Modern Domain Generalization</h3>
+          <p>
+            Extending post-SDPA gating to all layers (<code>g6</code>) super-additively lifted <code>3f_champion</code> to
+            <code>40.451</code> FP32 / <code>39.161</code> test (Gate <code>5A</code>). Scaling across four orders of width/depth
+            (<code>12.8M &rarr; 28.6M &rarr; 58.8M &rarr; 94.2M</code> active params, Gates <code>5M &amp; 5P</code>),
+            <strong><code>28.6M champ_g6</code> (<code>37.17</code> val) beats <code>58.3M</code> dense (<code>37.54</code>) at
+            <code>0.49&times;</code> active parameters</strong>, and the 4-point power-law projects
+            <strong><code>300M / 500M champ_g6</code> &equiv; <code>464M / 727M</code> Dense</strong>. Crucially, the advantage
+            is not a WikiText artifact: on diverse modern web text (<strong><code>FineWeb-Edu</code></strong>, 41M tok, Gate <code>5S</code>),
+            sub-FLOP <code>champ_g6</code> (<code>0.977&times;</code> MACs) beats dense by <strong><code>&minus;3.81%</code> FP32</strong>
+            (<code>30.00</code> vs <code>31.19</code>), <strong><code>&minus;4.64%</code> W4-all</strong>,
+            <strong><code>&minus;10.40%</code> at 4&times; <code>T=2048</code></strong> (tail <code>&minus;18.3%</code>), and
+            <code>&minus;0.071 nats</code> on unseen 2-grams; on permissive <strong>Python code</strong> (Gate <code>5Q</code>) it wins
+            <code>&minus;4.22%</code> FP32 / <code>&minus;4.56%</code> W4 / <code>&minus;11.8%</code> at 4&times;; and at <code>T=1024 &rarr; 8K</code>
+            (Gate <code>5N</code>) it stays flat at <strong><code>33.08</code> vs <code>60.24</code> dense</strong>.
+          </p>
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 13.</strong> Four-point scaling curve (<code>12.8M &rarr; 94.2M</code> active params, WikiText-103 282k val, Gates <code>5A/5M/5P</code>). <code>champ_g6</code> delivers <code>1.64&times;&ndash;2.36&times;</code> dense-equivalent active parameter efficiency in both FP32 and zero-shot <code>W4-all</code> PTQ, with <code>2.95&times;</code> smaller 8K KV cache.</figcaption>
+            <div id="chart-phase5-scaling" style="height:360px;"></div>
+          </figure>
+
+          <h3 id="phase5-onnx">10.2 Real Zero-PyTorch ONNX W4A8 CPU Edge Engine (58.8M @ 498.7 tok/s)</h3>
+          <p>
+            In Gate <code>5T.2</code>, we exported both <code>58.81M champ_g6</code> (<code>32.76 MiB</code> ONNX
+            <code>MatMulNBits</code> W4A8 + <code>18.00 MiB</code> pure-NumPy bit-packed INT4 Engram = <code>50.76 MiB</code> disk)
+            and <code>58.34M</code> dense (<code>32.41 MiB</code>) and benchmarked real autoregressive <code>B=1</code> CPU
+            decoding inside a strict zero-PyTorch subprocess (<code>assert &quot;torch&quot; not in sys.modules</code>).
+            <code>champ_g6</code> beats dense at every length from <code>512</code> to <code>8,192</code> tokens, reaching
+            <strong><code>498.7 tok/s</code> (<code>2.00 ms/tok</code>) vs <code>250.5 tok/s</code> at 8K
+            (<code>1.991&times;</code> speedup)</strong> while using <strong><code>61.7 MiB</code> lower live process RSS</strong>
+            (<code>208.8</code> vs <code>270.5 MiB</code>) even with its 18 MiB Engram table resident in RAM.
+          </p>
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 14.</strong> Strict zero-PyTorch ONNX <code>MatMulNBits</code> W4A8 + NumPy INT4 Engram <code>B=1</code> CPU decode throughput (M4 Pro, <code>t=6</code>, Gate <code>5T.2</code>). <code>58.8M champ_g6</code> scales from <code>1.13&times;</code> faster at <code>T=512</code> to <strong><code>1.99&times;</code> faster at <code>T=8192</code></strong> with <code>2.95&times;</code> smaller KV state and <code>0.0</code> causal leak.</figcaption>
+            <div id="chart-phase5-onnx58m" style="height:350px;"></div>
+          </figure>
+
+          <h3 id="phase5-kfac">10.3 Clean-Room Goodfire K-FAC Proof &amp; 2.50-bpw Tier-1 Engram</h3>
+          <p>
+            Why does <code>champ_g6 + Engram</code> punch so far above its active parameter weight? Gate <code>5X.1</code>
+            implemented label-free Kronecker-Factored Approximate Curvature (<strong>K-FAC</strong>, Frobenius error
+            <code>&le; 3.36e-16</code>) and pruned the bottom <code>25% / 50% / 75%</code> low-curvature eigenspace of core
+            transformer weights on a controlled 4-axis curriculum (<code>Mod53</code> logic + <code>Open-Book QA</code> +
+            <code>4,000</code> random <code>Closed-Book</code> facts + <code>WikiText-103</code>). On <code>Dense</code>,
+            <code>50%</code> low-curvature pruning retains <code>92.8%</code> Logic+OB while collapsing Closed-Book facts
+            <strong><code>93.4% &rarr; 29.7%</code> (<code>+61.0 pp</code> spectral gap)</strong>. On
+            <strong><code>champ_g6 + Engram</code></strong>, the exact same <code>50%</code> core pruning retains
+            <strong><code>96.3%</code> Logic+OB AND <code>99.3%</code> Closed-Book facts</strong> (<code>98.8%</code> even after
+            compressing Engram to Gate <code>5V</code>'s <strong><code>2.50-bpw</code> STE Log2Bit</strong> format &mdash;
+            <code>1.80&times;</code> smaller than INT4 at <code>+0.003 PPL</code>!).
+          </p>
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 15.</strong> Label-free K-FAC low-curvature core pruning sweep (<code>0% &rarr; 75%</code> pruned, 2-seed mean, Gate <code>5X.1</code>). Solid green/clay lines show 4,000-fact Closed-Book retention; dashed lines show Logic+Open-Book retention. <code>Engram</code> cleanly decouples factual storage from core transformer curvature (<code>99.3%</code> vs <code>31.8%</code> at 50% pruning).</figcaption>
+            <div id="chart-phase5-kfac" style="height:365px;"></div>
+          </figure>
+
+          <h3 id="phase5-asr">10.4 Cross-Pollination to On-Device PT-BR ASR (<code>bemtevi v2</code>) &amp; Tier-1 Compression</h3>
+          <p>
+            Our small-LM stack immediately transferred to production Brazilian Portuguese speech recognition
+            (<code>marcelolx/bemtevi v2.0.1</code>, 43.35 MiB <code>mckp75</code> acoustic encoder). Training a leak-free
+            <code>100M</code>-token PT-BR <code>champ_g6 + Engram</code> rescorer and exporting it to an
+            <strong><code>11.35 MiB</code> zero-PyTorch ONNX W4A8 + NumPy INT4 Engram bundle</strong> (Gates
+            <code>5N/5P/5Q</code>) dropped blind 2,418-clip 4-split mean WER from <code>11.55%</code> (greedy) and
+            <code>10.63%</code> (5.1 MiB 4-gram LM) down to <strong><code>9.45%</code> pure-neural</strong> at
+            <strong><code>12.65 ms</code> CPU per 8-hyp batch</strong> (<code>p &lt; 2e-4</code>; FLEURS Clean
+            <code>8.25%</code> / <code>6.24%</code> Spoken KP, CV17 Clean <code>8.54%</code>). Discriminative MWER + Hybrid MBR
+            on 6,073 real speech clips reached <code>9.36%</code> (<code>p = 0.24</code> ns, Gate <code>5S</code>), cleanly
+            diagnosing <code>~9.36&ndash;9.45%</code> as the text-only rescoring floor of <code>v2</code>'s acoustic beams.
+          </p>
+          <figure class="chart-fig">
+            <figcaption><strong>Figure 16.</strong> Left: Tier-1 <code>131k&times;32</code> Engram compression frontier on <code>28.65M FineWeb-Edu</code> (Gate <code>5V</code>) &mdash; <code>2.50-bpw</code> STE hits <code>10.0 MiB</code> at <code>+0.003 PPL</code> vs 18 MiB INT4. Right: Blind 2,418-clip <code>bemtevi v2</code> 4-split mean WER ladder across our zero-PyTorch edge rescorers (Gates <code>5N/5P/5Q/5S</code>).</figcaption>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;">
+              <div id="chart-phase5-engram" style="height:310px;"></div>
+              <div id="chart-phase5-asr" style="height:310px;"></div>
+            </div>
+          </figure>
+
+          <h3 id="phase5-verdicts">10.5 Phase 5 &amp; Wave 3 Master Verdict Table (What Won vs. What We Honestly Dropped)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mechanism / Paper</th>
+                  <th>Gate</th>
+                  <th>Verdict</th>
+                  <th>Audited Result &amp; Why</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="hi">
+                  <td><strong>Core v2 <code>champ_g6</code> + <code>NTP</code></strong></td>
+                  <td>5A&ndash;5X</td>
+                  <td><strong>PROMOTE</strong></td>
+                  <td>Undefeated across 11 gates (<code>12.8M&rarr;94.2M</code>, FineWeb-Edu, Python, 8K, <code>498.7 tok/s</code> ONNX CPU, <code>99.9%</code> 4&times; MQAR).</td>
+                </tr>
+                <tr class="hi">
+                  <td><strong><code>2.50-bpw</code> STE Engram + <code>DeltaStore</code></strong></td>
+                  <td>5V</td>
+                  <td><strong>PROMOTE</strong></td>
+                  <td><code>10.0 MiB</code> (<code>1.80&times;</code> smaller than INT4, <code>+0.003 PPL</code>); <code>0.00%</code> stale edit leak at <code>3.91 &micro;s</code> CPU.</td>
+                </tr>
+                <tr class="hi">
+                  <td><strong>Clean-Room Goodfire <code>K-FAC</code> Audit</strong></td>
+                  <td>5X.1</td>
+                  <td><strong>PROMOTE</strong></td>
+                  <td>Proves <code>champ_g6 + Engram</code> keeps <code>99.3%</code> Closed-Book &amp; <code>96.3%</code> Logic at 50% core pruning (vs Dense <code>31.8%</code>).</td>
+                </tr>
+                <tr class="hi">
+                  <td><strong><code>K=4</code> Span-Write <code>Forget-Sparse FWEM</code></strong></td>
+                  <td>5P/5R/5T/5V</td>
+                  <td><strong>PROMOTE</strong></td>
+                  <td>Zero shortcuts, <code>0.0</code> LM diff, <code>0.378 MiB</code> INT8, <code>WY &le; 1.2e-6</code>; <code>67.6%</code> ID4 / <code>56.3%</code> OOD8 Gist EM (+ QR anti-collapse fix).</td>
+                </tr>
+                <tr class="hi">
+                  <td><strong><code>11.35 MiB</code> Zero-PyTorch PT-BR Rescorer</strong></td>
+                  <td>5N/5P/5Q</td>
+                  <td><strong>PROMOTE</strong></td>
+                  <td>Cuts blind 2,418-clip <code>bemtevi v2</code> 4-mean WER <code>10.63% &rarr; 9.45%</code> pure-neural at <code>12.65 ms</code> CPU (<code>p &lt; 2e-4</code>).</td>
+                </tr>
+                <tr class="hi">
+                  <td><strong><code>WiSE-FT (&lambda;=0.50)</code></strong></td>
+                  <td>5A.3</td>
+                  <td><strong>PROMOTE</strong></td>
+                  <td>Dominates base-LM continual-adaptation Pareto frontier (<code>5.6&times;</code> less forgetting than Direct FT, 0 extra bytes).</td>
+                </tr>
+                <tr>
+                  <td><code>NVIDIA FlashREINFORCE</code></td>
+                  <td>5X.2</td>
+                  <td><strong>CONDITIONAL</strong></td>
+                  <td><code>&minus;245 MiB</code> zero-ref memory, <code>0.0 pp</code> W4 PTQ drop, <code>88&times;</code> less forgetting than off-dist SFT; scale LR <code>~3&times;</code> at 300M+.</td>
+                </tr>
+                <tr>
+                  <td>Apple <code>Hierarchical FFN-Memories</code></td>
+                  <td>5V.2</td>
+                  <td><strong>CONDITIONAL</strong></td>
+                  <td><code>0.0</code> causal prefix leak &amp; real routing (<code>+0.87</code> wrong-cluster penalty), but 327M leaf params overfit <code>&lt; 1B</code>-tok corpora.</td>
+                </tr>
+                <tr>
+                  <td><code>NVIDIA Dory 2.0 / ELR</code> &amp; <code>Catalyzed FT</code></td>
+                  <td>5U.2 / 5A.3</td>
+                  <td><strong>CONDITIONAL</strong></td>
+                  <td><code>Dory 2.0</code> cures <code>k=1</code> collapse <code>60&times;</code> yet trails dense <code>champ_g6</code>; <code>Catalyzed FT</code> is post-RL specific (null on base LM).</td>
+                </tr>
+                <tr>
+                  <td><code>LLD</code>, <code>LeT</code> (text), <code>Polyphase</code>, <code>CyFA</code>, <code>HorizonKV</code></td>
+                  <td>5U / 5V</td>
+                  <td><strong>DROP</strong></td>
+                  <td>Each tested clean-room &amp; audited: all lost to dense <code>champ_g6 + NTP</code> on PPL, MQAR, or compute/latency.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:14px; color:var(--muted);">
+            Complete Phase 5 &amp; Wave 3 audited reports:
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase5/PHASE5_NOTES.md">PHASE5_NOTES.md</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase5/GATE5P_REPORT.md">5P</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase5/GATE5Q_REPORT.md">5Q</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase5/GATE5T_REPORT.md">5T</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase5/GATE5U_REPORT.md">5U</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase5/GATE5V_REPORT.md">5V</a> &middot;
+            <a href="https://github.com/marcelolx/math-for-llms/blob/main/phase5/GATE5X_REPORT.md">5X</a>.
+          </p>
+        </section>
+
         <section id="prior-art">
-          <h2>10. Prior art &amp; reproducibility</h2>
+          <h2>11. Prior art &amp; reproducibility</h2>
           <ul>
             <li><strong>Muon / Moonlight / Polar Express:</strong> Jordan et al. (2024); Liu et al. (2025); Amsel et al. (2025).</li>
             <li><strong>Randomized Hadamard &amp; E8 LLM Quantization:</strong> QuIP# (Tseng et al., ICML 2024); QuaRot (Ashkboos et al., 2024); SpinQuant (Liu et al., 2024).</li>
@@ -1858,6 +2156,145 @@ python -m math_for_llms.run_suite2_v2 --steps 1500</pre>
       yaxis: {{ ...baseLayout.yaxis, title: 'Zero-Shortcut Q=4/16 Recall (%)', range: [0, 114] }},
       legend: {{ orientation: 'h', y: 1.15 }},
       margin: {{ l: 52, r: 16, t: 36, b: 56 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 13: Phase 5 4-Point Scaling Curve (12.8M -> 94.2M, Gates 5A/5M/5P)
+    const p5sc = DATA.phase5.scaling;
+    Plotly.newPlot('chart-phase5-scaling', [
+      {{
+        type: 'scatter', mode: 'lines+markers+text', name: 'Dense FP32 Val',
+        x: p5sc.dense_points.map(p => p.active_m),
+        y: p5sc.dense_points.map(p => p.val_ppl),
+        text: p5sc.dense_points.map(p => p.val_ppl.toFixed(2)),
+        textposition: 'top center',
+        line: {{ color: SAGE, width: 2.2 }}, marker: {{ size: 8, color: SAGE }},
+      }},
+      {{
+        type: 'scatter', mode: 'lines+markers', name: 'Dense W4-all Val',
+        x: p5sc.dense_points.map(p => p.active_m),
+        y: p5sc.dense_points.map(p => p.w4_ppl),
+        line: {{ color: SAGE_LIGHT, width: 1.8, dash: 'dot' }}, marker: {{ size: 7, symbol: 'diamond-open', color: SAGE }},
+      }},
+      {{
+        type: 'scatter', mode: 'lines+markers+text', name: 'champ_g6 FP32 Val (Core v2)',
+        x: p5sc.champ_g6_points.map(p => p.active_m),
+        y: p5sc.champ_g6_points.map(p => p.val_ppl),
+        text: p5sc.champ_g6_points.map(p => p.val_ppl.toFixed(2)),
+        textposition: 'bottom center',
+        line: {{ color: GREEN, width: 2.8 }}, marker: {{ size: 9, color: GREEN }},
+      }},
+      {{
+        type: 'scatter', mode: 'lines+markers', name: 'champ_g6 W4-all Val',
+        x: p5sc.champ_g6_points.map(p => p.active_m),
+        y: p5sc.champ_g6_points.map(p => p.w4_ppl),
+        line: {{ color: GREEN_LIGHT, width: 1.8, dash: 'dot' }}, marker: {{ size: 7, symbol: 'diamond', color: GREEN }},
+      }},
+    ], {{
+      ...baseLayout,
+      xaxis: {{ ...baseLayout.xaxis, title: 'Active Parameters (Millions, log scale)', type: 'log', tickvals: [12.8, 28.6, 58.8, 94.2], ticktext: ['12.8M', '28.6M', '58.8M', '94.2M'] }},
+      yaxis: {{ ...baseLayout.yaxis, title: 'WikiText-103 Val PPL (lower=better)', range: [33.2, 46.2] }},
+      legend: {{ orientation: 'h', y: 1.15 }},
+      margin: {{ l: 54, r: 22, t: 42, b: 56 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 14: Gate 5T.2 Zero-PyTorch ONNX W4A8 58.8M CPU B=1 Throughput (T=512..8192, t=6)
+    const o58 = DATA.phase5.onnx58m;
+    const oLens = ['T512', 'T2048', 'T4096', 'T8192'];
+    const oLabels = ['T = 512', 'T = 2,048', 'T = 4,096', 'T = 8,192'];
+    Plotly.newPlot('chart-phase5-onnx58m', [
+      {{
+        type: 'bar', name: '58.3M Dense ONNX W4A8 (tok/s)',
+        x: oLabels,
+        y: oLens.map(k => o58.dense_t6[k].median_tok_per_s),
+        marker: {{ color: SAGE }},
+        text: oLens.map(k => o58.dense_t6[k].median_tok_per_s.toFixed(0)),
+        textposition: 'outside',
+      }},
+      {{
+        type: 'bar', name: '58.8M champ_g6 ONNX W4A8 + INT4 Engram (tok/s)',
+        x: oLabels,
+        y: oLens.map(k => o58.champ_t6[k].median_tok_per_s),
+        marker: {{ color: GREEN }},
+        text: oLens.map(k => o58.champ_t6[k].median_tok_per_s.toFixed(0) + ' (' + o58.speedup_t6[k].toFixed(2) + '×)'),
+        textposition: 'outside',
+      }},
+    ], {{
+      ...baseLayout, barmode: 'group',
+      yaxis: {{ ...baseLayout.yaxis, title: 'Zero-PyTorch CPU B=1 Decode (tok/s, higher=better)', range: [0, 1080] }},
+      legend: {{ orientation: 'h', y: 1.15 }},
+      margin: {{ l: 58, r: 16, t: 40, b: 48 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 15: Gate 5X.1 Clean-Room K-FAC Low-Curvature Pruning Sweep
+    const kf = DATA.phase5.kfac;
+    const kfFracs = ['prune_00', 'prune_25', 'prune_50', 'prune_75'];
+    const kfX = ['0% (Full)', '25% Pruned', '50% Pruned', '75% Pruned'];
+    Plotly.newPlot('chart-phase5-kfac', [
+      {{
+        type: 'scatter', mode: 'lines+markers+text', name: 'champ_g6 + Engram: Closed-Book (4k Facts)',
+        x: kfX, y: kfFracs.map(k => kf['5x_kfac_champ_g6'].pruning_sweep_2seed_mean[k].retention.closedbook_ret_pct),
+        text: kfFracs.map(k => kf['5x_kfac_champ_g6'].pruning_sweep_2seed_mean[k].retention.closedbook_ret_pct.toFixed(1) + '%'),
+        textposition: 'top center', line: {{ color: GREEN, width: 3 }}, marker: {{ size: 9, color: GREEN }},
+      }},
+      {{
+        type: 'scatter', mode: 'lines+markers', name: 'champ_g6 + Engram: Logic + Open-Book',
+        x: kfX, y: kfFracs.map(k => kf['5x_kfac_champ_g6'].pruning_sweep_2seed_mean[k].retention.logic_openbook_ret_pct),
+        line: {{ color: GREEN_LIGHT, width: 2, dash: 'dash' }}, marker: {{ size: 7, symbol: 'diamond', color: GREEN }},
+      }},
+      {{
+        type: 'scatter', mode: 'lines+markers+text', name: 'Dense (No Engram): Closed-Book (4k Facts)',
+        x: kfX, y: kfFracs.map(k => kf['5x_kfac_dense'].pruning_sweep_2seed_mean[k].retention.closedbook_ret_pct),
+        text: kfFracs.map(k => kf['5x_kfac_dense'].pruning_sweep_2seed_mean[k].retention.closedbook_ret_pct.toFixed(1) + '%'),
+        textposition: 'bottom center', line: {{ color: CLAY, width: 3 }}, marker: {{ size: 9, color: CLAY }},
+      }},
+      {{
+        type: 'scatter', mode: 'lines+markers', name: 'Dense (No Engram): Logic + Open-Book',
+        x: kfX, y: kfFracs.map(k => kf['5x_kfac_dense'].pruning_sweep_2seed_mean[k].retention.logic_openbook_ret_pct),
+        line: {{ color: SAGE, width: 2, dash: 'dash' }}, marker: {{ size: 7, symbol: 'diamond-open', color: SAGE }},
+      }},
+    ], {{
+      ...baseLayout,
+      yaxis: {{ ...baseLayout.yaxis, title: 'Capability Retention (% of Unpruned)', range: [-6, 114] }},
+      legend: {{ orientation: 'h', y: 1.22 }},
+      margin: {{ l: 54, r: 16, t: 54, b: 48 }},
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 16a: Gate 5V Tier-1 Engram Compression (Disk MiB vs FineWeb-Edu Test PPL)
+    const t1e = DATA.phase5.tier1_engram;
+    const eRows = [
+      ['FP16<br>(64 MiB)', 'fp16_16bpw', SAGE],
+      ['INT4<br>(18 MiB)', 'int4_4p5bpw', GREEN_LIGHT],
+      ['2.50-bpw<br>STE (10 MiB)', 'log2bit_2p5bpw_ste200', GREEN],
+      ['2.25-bpw<br>STE (9 MiB)', 'ternary_2p25bpw_ste200', VIOLET],
+      ['2.50-bpw<br>PTQ (10 MiB)', 'log2bit_2p5bpw_ptq', OCHRE],
+    ];
+    Plotly.newPlot('chart-phase5-engram', [{{
+      type: 'bar', name: 'FP32 Backbone Test PPL',
+      x: eRows.map(r => r[0]),
+      y: eRows.map(r => t1e[r[1]].test_ppl_fp32_backbone),
+      marker: {{ color: eRows.map(r => r[2]) }},
+      text: eRows.map(r => t1e[r[1]].test_ppl_fp32_backbone.toFixed(3)),
+      textposition: 'outside',
+    }}], {{
+      ...baseLayout,
+      yaxis: {{ ...baseLayout.yaxis, title: 'FineWeb-Edu Test PPL', range: [37.40, 37.76] }},
+      margin: {{ l: 54, r: 10, t: 24, b: 62 }},
+      showlegend: false,
+    }}, {{ responsive: true, displayModeBar: false }});
+
+    // Fig 16b: bemtevi v2 Blind 2,418-Clip Edge Rescoring Ladder (Gates 5N/5P/5Q/5S)
+    const asrLabels = ['Greedy<br>(43.4 MiB)', '4-Gram LM<br>(48.5 MiB)', '5N Neural<br>(11.2 MiB)', '5Q ONNX<br>(11.35 MiB)', '5S MWER+MBR<br>(11.35 MiB)'];
+    const asrWer = [11.55, 10.63, 9.88, 9.45, 9.36];
+    const asrCols = [CLAY, SAGE, OCHRE, GREEN, GREEN_LIGHT];
+    Plotly.newPlot('chart-phase5-asr', [{{
+      type: 'bar', name: '4-Split Blind Mean WER (%)',
+      x: asrLabels, y: asrWer, marker: {{ color: asrCols }},
+      text: asrWer.map(v => v.toFixed(2) + '%'), textposition: 'outside',
+    }}], {{
+      ...baseLayout,
+      yaxis: {{ ...baseLayout.yaxis, title: 'Blind 2,418-Clip 4-Mean WER (%)', range: [8.5, 12.2] }},
+      margin: {{ l: 54, r: 10, t: 24, b: 62 }},
+      showlegend: false,
     }}, {{ responsive: true, displayModeBar: false }});
   </script>
 </body>
