@@ -1,0 +1,24 @@
+{
+  "arm": "5v_champ_g6_cyfa",
+  "seed": 42,
+  "steps": 2000,
+  "train_sec": 1948.7,
+  "ID_T256": {
+    "acc_pct": 6.49,
+    "key_deranged_old_pct": 6.49,
+    "key_deranged_new_pct": 6.59,
+    "binding_gap_pp": 0.0
+  },
+  "OOD2x_T512": {
+    "acc_pct": 5.96,
+    "key_deranged_old_pct": 5.76,
+    "key_deranged_new_pct": 6.59,
+    "binding_gap_pp": 0.2
+  },
+  "OOD4x_T1024": {
+    "acc_pct": 5.37,
+    "key_deranged_old_pct": 5.37,
+    "key_deranged_new_pct": 6.2,
+    "binding_gap_pp": 0.0
+  }
+}

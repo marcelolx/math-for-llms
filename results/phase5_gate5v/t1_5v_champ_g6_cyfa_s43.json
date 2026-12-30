@@ -1,0 +1,167 @@
+{
+  "arm": "5v_champ_g6_cyfa",
+  "seed": 43,
+  "steps": 1250,
+  "total_tokens": 20480000,
+  "cum_fwd_tmacs": 656.488,
+  "train_sec": 4961.6,
+  "tok_per_s": 4127.7,
+  "active_params": 28654166,
+  "total_params": 62208598,
+  "accounting": {
+    "local_mixer": "cyfa",
+    "n_global_layers": 3,
+    "n_local_layers": 5,
+    "backbone_fwd_macs_per_tok_T512": 27860768.0,
+    "total_fwd_macs_per_tok_T512": 32055072.0,
+    "kv_state_by_T": {
+      "T512": {
+        "global_kv_bytes": 786432,
+        "local_state_bytes": 123840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 916416,
+        "total_fp16_mib": 0.874
+      },
+      "T2048": {
+        "global_kv_bytes": 3145728,
+        "local_state_bytes": 123840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 3275712,
+        "total_fp16_mib": 3.124
+      },
+      "T4096": {
+        "global_kv_bytes": 6291456,
+        "local_state_bytes": 123840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 6421440,
+        "total_fp16_mib": 6.124
+      },
+      "T8192": {
+        "global_kv_bytes": 12582912,
+        "local_state_bytes": 123840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 12712896,
+        "total_fp16_mib": 12.124
+      }
+    }
+  },
+  "history": [
+    {
+      "step": 250,
+      "tokens": 4096000,
+      "cum_fwd_tmacs": 131.298,
+      "wall_sec": 830.8,
+      "train_loss": 5.3743,
+      "val_ppl": 109.227
+    },
+    {
+      "step": 500,
+      "tokens": 8192000,
+      "cum_fwd_tmacs": 262.595,
+      "wall_sec": 1742.7,
+      "train_loss": 4.3204,
+      "val_ppl": 70.895
+    },
+    {
+      "step": 750,
+      "tokens": 12288000,
+      "cum_fwd_tmacs": 393.893,
+      "wall_sec": 2667.1,
+      "train_loss": 3.9195,
+      "val_ppl": 52.336
+    },
+    {
+      "step": 1000,
+      "tokens": 16384000,
+      "cum_fwd_tmacs": 525.19,
+      "wall_sec": 3732.6,
+      "train_loss": 3.63,
+      "val_ppl": 44.376
+    },
+    {
+      "step": 1250,
+      "tokens": 20480000,
+      "cum_fwd_tmacs": 656.488,
+      "wall_sec": 4936.6,
+      "train_loss": 3.4715,
+      "val_ppl": 41.192
+    }
+  ],
+  "eval": {
+    "val_fp32": {
+      "tokens": 523776,
+      "nll": 3.71825,
+      "ppl": 41.192
+    },
+    "test_fp32": {
+      "tokens": 523776,
+      "nll": 3.71164,
+      "ppl": 40.921,
+      "ood_2gram_slices": {
+        "unseen_2g_nll": 8.14454,
+        "unseen_2g_ppl": 3444.527,
+        "unseen_2g_toks": 29917,
+        "rare_1to5_2g_nll": 6.63369,
+        "rare_1to5_2g_ppl": 760.279,
+        "common_gt5_2g_nll": 3.13337,
+        "common_gt5_2g_ppl": 22.951
+      }
+    },
+    "test_w4_all": {
+      "tokens": 523776,
+      "nll": 3.73952,
+      "ppl": 42.078,
+      "ood_2gram_slices": {
+        "unseen_2g_nll": 8.1751,
+        "unseen_2g_ppl": 3551.401,
+        "unseen_2g_toks": 29917,
+        "rare_1to5_2g_nll": 6.66671,
+        "rare_1to5_2g_ppl": 785.809,
+        "common_gt5_2g_nll": 3.16056,
+        "common_gt5_2g_ppl": 23.584
+      }
+    },
+    "w4_ppl_gap": 1.157,
+    "extrapolation": {
+      "T512": {
+        "n_seqs": 96,
+        "nll": 3.52493,
+        "ppl": 33.951,
+        "position_bins_ppl": {
+          "pos_0_512": 33.951
+        }
+      },
+      "T1024": {
+        "n_seqs": 96,
+        "nll": 3.56652,
+        "ppl": 35.393,
+        "position_bins_ppl": {
+          "pos_0_512": 36.842,
+          "pos_512_1024": 34.001
+        }
+      },
+      "T2048": {
+        "n_seqs": 96,
+        "nll": 3.64346,
+        "ppl": 38.224,
+        "position_bins_ppl": {
+          "pos_0_512": 40.651,
+          "pos_512_1024": 37.196,
+          "pos_1024_1536": 37.342,
+          "pos_1536_2048": 37.806
+        }
+      }
+    }
+  },
+  "verify": {
+    "seq_len_tested": 160,
+    "cut_pos": 80,
+    "causal_leak_max_diff": 0.0,
+    "recurrent_vs_parallel_max_diff": 1.717e-05,
+    "recurrent_vs_parallel_mean_diff": 1.4e-06,
+    "cyfa_delta_stopgrad_verified": true,
+    "pass": true
+  },
+  "latency_bench": null,
+  "ckpt_path": null
+}

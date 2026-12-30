@@ -1,0 +1,81 @@
+{
+  "step": "5V.2_step_2_1_tier1_engram",
+  "seeds": [
+    42,
+    43
+  ],
+  "packing_audit": {
+    "rows": 131072,
+    "dim": 32,
+    "log2bit_bytes_single_table": 1310720,
+    "log2bit_bpw_incl_scales": 2.5,
+    "log2bit_pack_unpack_max_err": 0.0,
+    "ternary_bytes_single_table": 1179648,
+    "ternary_bpw_incl_scales": 2.25,
+    "ternary_pack_unpack_max_err": 0.0
+  },
+  "precision_2seed_mean": {
+    "fp16_16bpw": {
+      "bpw_incl_scales": 16.0,
+      "engram_disk_mib": 64.0,
+      "compression_vs_fp16": 1.0,
+      "compression_vs_int4": 0.28,
+      "test_ppl_fp32_backbone": 37.522,
+      "test_ppl_w4_backbone": 38.555
+    },
+    "int4_4p5bpw": {
+      "bpw_incl_scales": 4.5,
+      "engram_disk_mib": 18.0,
+      "compression_vs_fp16": 3.56,
+      "compression_vs_int4": 1.0,
+      "test_ppl_fp32_backbone": 37.532,
+      "test_ppl_w4_backbone": 38.565
+    },
+    "log2bit_2p5bpw_ptq": {
+      "bpw_incl_scales": 2.5,
+      "engram_disk_mib": 10.0,
+      "compression_vs_fp16": 6.4,
+      "compression_vs_int4": 1.8,
+      "test_ppl_fp32_backbone": 37.657,
+      "test_ppl_w4_backbone": 38.701
+    },
+    "ternary_2p25bpw_ptq": {
+      "bpw_incl_scales": 2.25,
+      "engram_disk_mib": 9.0,
+      "compression_vs_fp16": 7.11,
+      "compression_vs_int4": 2.0,
+      "test_ppl_fp32_backbone": 37.782,
+      "test_ppl_w4_backbone": 38.834
+    },
+    "unif_int2_2p5bpw_ptq": {
+      "bpw_incl_scales": 2.5,
+      "engram_disk_mib": 10.0,
+      "compression_vs_fp16": 6.4,
+      "compression_vs_int4": 1.8,
+      "test_ppl_fp32_backbone": 37.659,
+      "test_ppl_w4_backbone": 38.7
+    },
+    "log2bit_2p5bpw_ste200": {
+      "bpw_incl_scales": 2.5,
+      "engram_disk_mib": 10.0,
+      "compression_vs_fp16": 6.4,
+      "compression_vs_int4": 1.8,
+      "test_ppl_fp32_backbone": 37.535,
+      "test_ppl_w4_backbone": 38.579
+    },
+    "ternary_2p25bpw_ste200": {
+      "bpw_incl_scales": 2.25,
+      "engram_disk_mib": 9.0,
+      "compression_vs_fp16": 7.11,
+      "compression_vs_int4": 2.0,
+      "test_ppl_fp32_backbone": 37.62,
+      "test_ppl_w4_backbone": 38.674
+    }
+  },
+  "deltastore_tombstone_2seed": {
+    "stale_fact_leakage_pct": 0.0,
+    "untouched_base_max_drift": 0.0,
+    "cpu_lookup_median_us": 3.906,
+    "all_pass": true
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "step": "5V.2_step_2_2_tier2_hierarchical_ffn",
+  "hypothesis": "H5V.2a",
+  "seeds": [
+    42,
+    43
+  ],
+  "tree_meta": {
+    "n_train_docs_clustered": 16848,
+    "prefix_len": 64,
+    "svd_dim": 128,
+    "n_l1_clusters": 16,
+    "n_l2_leaves": 256,
+    "l1_min_docs": 501,
+    "l1_max_docs": 2298,
+    "l1_median_docs": 971,
+    "l2_min_docs": 1,
+    "l2_max_docs": 348,
+    "l2_median_docs": 60,
+    "l2_empty_leaves": 0,
+    "fit_sec": 0.8
+  },
+  "accounting_hier": {
+    "mode": "hierarchical",
+    "attach_layers": [
+      3,
+      5,
+      7
+    ],
+    "prefix_len": 64,
+    "n_stored_experts": 272,
+    "active_mem_params_per_session": 2752512,
+    "active_mem_pct_of_backbone": 9.61,
+    "total_stored_mem_params": 327155712,
+    "active_session_w4_mib": 1.477,
+    "total_disk_w4_mib": 175.5
+  },
+  "accounting_generic": {
+    "mode": "generic",
+    "attach_layers": [
+      3,
+      5,
+      7
+    ],
+    "prefix_len": 64,
+    "n_stored_experts": 1,
+    "active_mem_params_per_session": 2752512,
+    "active_mem_pct_of_backbone": 9.61,
+    "total_stored_mem_params": 2752512,
+    "active_session_w4_mib": 1.477,
+    "total_disk_w4_mib": 1.48
+  },
+  "arms_2seed_mean": {
+    "5v_tier2_base": {
+      "test_post_fp32_ppl": 33.02,
+      "test_post_w4_ppl": 33.953,
+      "test_full_fp32_ppl": 34.489,
+      "test_rare_fp32_ppl": 1149.315,
+      "test_rare_w4_ppl": 1183.19
+    },
+    "5v_tier2_generic_ctrl": {
+      "test_post_fp32_ppl": 32.703,
+      "test_post_w4_ppl": 33.698,
+      "test_full_fp32_ppl": 34.204,
+      "test_rare_fp32_ppl": 1141.892,
+      "test_rare_w4_ppl": 1180.608
+    },
+    "5v_tier2_hier_posthoc": {
+      "test_post_fp32_ppl": 36.568,
+      "test_post_w4_ppl": 37.788,
+      "test_full_fp32_ppl": 37.646,
+      "test_rare_fp32_ppl": 1327.245,
+      "test_rare_w4_ppl": 1374.059,
+      "test_wrong_cluster_post_fp32_ppl": 37.433
+    },
+    "5v_tier2_hier_cotrain": {
+      "test_post_fp32_ppl": 41.98,
+      "test_post_w4_ppl": 43.576,
+      "test_full_fp32_ppl": 42.668,
+      "test_rare_fp32_ppl": 2125.857,
+      "test_rare_w4_ppl": 2198.218,
+      "test_wrong_cluster_post_fp32_ppl": 43.328
+    }
+  },
+  "gains_vs_generic_ctrl_pct": {
+    "hier_posthoc_fp32_pct": -11.82,
+    "hier_posthoc_w4_pct": -12.14,
+    "hier_cotrain_fp32_pct": -28.37,
+    "hier_cotrain_w4_pct": -29.31
+  },
+  "h5v2a_posthoc_pass": false,
+  "h5v2a_cotrain_pass": false,
+  "h5v2a_pass": false,
+  "per_seed_files": [
+    "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5v/t2_step22_tier2_hier_s42.json",
+    "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5v/t2_step22_tier2_hier_s43.json"
+  ]
+}

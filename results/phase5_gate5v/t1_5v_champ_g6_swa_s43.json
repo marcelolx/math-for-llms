@@ -1,0 +1,167 @@
+{
+  "arm": "5v_champ_g6_swa",
+  "seed": 43,
+  "steps": 1250,
+  "total_tokens": 20480000,
+  "cum_fwd_tmacs": 608.761,
+  "train_sec": 1617.6,
+  "tok_per_s": 12660.7,
+  "active_params": 28649026,
+  "total_params": 62203458,
+  "accounting": {
+    "local_mixer": "swa",
+    "n_global_layers": 3,
+    "n_local_layers": 5,
+    "backbone_fwd_macs_per_tok_T512": 25530368.0,
+    "total_fwd_macs_per_tok_T512": 29724672.0,
+    "kv_state_by_T": {
+      "T512": {
+        "global_kv_bytes": 786432,
+        "local_state_bytes": 163840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 956416,
+        "total_fp16_mib": 0.9121
+      },
+      "T2048": {
+        "global_kv_bytes": 3145728,
+        "local_state_bytes": 163840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 3315712,
+        "total_fp16_mib": 3.1621
+      },
+      "T4096": {
+        "global_kv_bytes": 6291456,
+        "local_state_bytes": 163840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 6461440,
+        "total_fp16_mib": 6.1621
+      },
+      "T8192": {
+        "global_kv_bytes": 12582912,
+        "local_state_bytes": 163840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 12752896,
+        "total_fp16_mib": 12.1621
+      }
+    }
+  },
+  "history": [
+    {
+      "step": 250,
+      "tokens": 4096000,
+      "cum_fwd_tmacs": 121.752,
+      "wall_sec": 312.6,
+      "train_loss": 5.2843,
+      "val_ppl": 97.348
+    },
+    {
+      "step": 500,
+      "tokens": 8192000,
+      "cum_fwd_tmacs": 243.505,
+      "wall_sec": 636.4,
+      "train_loss": 4.143,
+      "val_ppl": 56.596
+    },
+    {
+      "step": 750,
+      "tokens": 12288000,
+      "cum_fwd_tmacs": 365.257,
+      "wall_sec": 959.9,
+      "train_loss": 3.7644,
+      "val_ppl": 45.951
+    },
+    {
+      "step": 1000,
+      "tokens": 16384000,
+      "cum_fwd_tmacs": 487.009,
+      "wall_sec": 1283.7,
+      "train_loss": 3.5269,
+      "val_ppl": 40.223
+    },
+    {
+      "step": 1250,
+      "tokens": 20480000,
+      "cum_fwd_tmacs": 608.761,
+      "wall_sec": 1607.1,
+      "train_loss": 3.3842,
+      "val_ppl": 37.81
+    }
+  ],
+  "eval": {
+    "val_fp32": {
+      "tokens": 523776,
+      "nll": 3.63257,
+      "ppl": 37.81
+    },
+    "test_fp32": {
+      "tokens": 523776,
+      "nll": 3.62707,
+      "ppl": 37.603,
+      "ood_2gram_slices": {
+        "unseen_2g_nll": 7.9503,
+        "unseen_2g_ppl": 2836.412,
+        "unseen_2g_toks": 29917,
+        "rare_1to5_2g_nll": 6.47943,
+        "rare_1to5_2g_ppl": 651.601,
+        "common_gt5_2g_nll": 3.06285,
+        "common_gt5_2g_ppl": 21.388
+      }
+    },
+    "test_w4_all": {
+      "tokens": 523776,
+      "nll": 3.65406,
+      "ppl": 38.631,
+      "ood_2gram_slices": {
+        "unseen_2g_nll": 7.96077,
+        "unseen_2g_ppl": 2866.272,
+        "unseen_2g_toks": 29917,
+        "rare_1to5_2g_nll": 6.49077,
+        "rare_1to5_2g_ppl": 659.032,
+        "common_gt5_2g_nll": 3.09245,
+        "common_gt5_2g_ppl": 22.031
+      }
+    },
+    "w4_ppl_gap": 1.028,
+    "extrapolation": {
+      "T512": {
+        "n_seqs": 96,
+        "nll": 3.43266,
+        "ppl": 30.959,
+        "position_bins_ppl": {
+          "pos_0_512": 30.959
+        }
+      },
+      "T1024": {
+        "n_seqs": 96,
+        "nll": 3.47553,
+        "ppl": 32.315,
+        "position_bins_ppl": {
+          "pos_0_512": 33.593,
+          "pos_512_1024": 31.085
+        }
+      },
+      "T2048": {
+        "n_seqs": 96,
+        "nll": 3.55388,
+        "ppl": 34.949,
+        "position_bins_ppl": {
+          "pos_0_512": 37.111,
+          "pos_512_1024": 34.087,
+          "pos_1024_1536": 34.027,
+          "pos_1536_2048": 34.659
+        }
+      }
+    }
+  },
+  "verify": {
+    "seq_len_tested": 160,
+    "cut_pos": 80,
+    "causal_leak_max_diff": 0.0,
+    "recurrent_vs_parallel_max_diff": 1.812e-05,
+    "recurrent_vs_parallel_mean_diff": 1.43e-06,
+    "cyfa_delta_stopgrad_verified": null,
+    "pass": true
+  },
+  "latency_bench": null,
+  "ckpt_path": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5v/tmp_ckpts/t1_5v_champ_g6_swa_s43_fp16.pt"
+}

@@ -299,6 +299,38 @@ def run_cpu_audit_5v() -> dict[str, Any]:
     assert ev_g0["verb_em_pct"] == 0.0
     assert ev_nx["gist_all_em_pct"] < ev_on["gist_all_em_pct"] - 10.0
 
+    # Also audit post-hoc anti-collapse remediation if present!
+    anticollapse_audit = None
+    ac_sum_p = OUT_DIR / "summary_5v2_tier3_anticollapse.json"
+    ac_adp_p = TMP_CKPT_DIR / "5v_tier3_anticollapse_bestval_s42_fp16.pt"
+    if ac_sum_p.exists() and ac_adp_p.exists():
+        ac42 = _strict_json_loads(OUT_DIR / "5v_tier3_fwem_anticollapse_s42.json")
+        ac43 = _strict_json_loads(OUT_DIR / "5v_tier3_fwem_anticollapse_s43.json")
+        ac_sum = _strict_json_loads(ac_sum_p)
+        for rk in ("id4_on_i8", "id4_w4_i8", "ood8_on_i8", "ood8_w4_i8", "id4_no_xattn", "id4_gate0"):
+            for mk in ("gist_all_em_pct", "verb_em_pct"):
+                re_v = round(0.5 * (float(ac42["evals_best_val"][rk][mk]) + float(ac43["evals_best_val"][rk][mk])), 2)
+                assert abs(re_v - float(ac_sum["regimes_2seed_mean"][rk][mk])) < 1e-6
+        ac_obj = torch.load(str(ac_adp_p), map_location="cpu", weights_only=True)
+        brain_ac = MultiSlotSpanFWEM5V(swa_cpu, SpanWriteFWEMConfig5T(**ac_obj["mem_cfg"])).eval()
+        brain_ac.load_state_dict({k: v.float() for k, v in ac_obj["adapter_state_dict"].items()}, strict=False)
+        with torch.no_grad():
+            ac_lm_diff = float((swa_cpu(x_lm) - brain_ac.forward_lm(x_lm, memory_enabled=False)).abs().max().item())
+        assert ac_lm_diff == 0.0
+        ac_on = evaluate_span_fwem_regime(brain_ac, ds_eval, cpu, n_episodes=16, batch_size=8, n_chunks=4, eval_seed=91001, mem_enabled=True)
+        ac_nx = evaluate_span_fwem_regime(brain_ac, ds_eval, cpu, n_episodes=16, batch_size=8, n_chunks=4, eval_seed=91001, mem_enabled=True, disable_cross_attn=True)
+        ac_g0 = evaluate_span_fwem_regime(brain_ac, ds_eval, cpu, n_episodes=16, batch_size=8, n_chunks=4, eval_seed=91001, mem_enabled=True, force_gate=0.0)
+        assert ac_g0["verb_em_pct"] == 0.0 and ac_nx["gist_all_em_pct"] < ac_on["gist_all_em_pct"] - 10.0
+        anticollapse_audit = {
+            "lm_mem_off_max_diff": ac_lm_diff,
+            "cpu_16ep_on_gist_em_pct": ac_on["gist_all_em_pct"],
+            "cpu_16ep_on_verb_em_pct": ac_on["verb_em_pct"],
+            "cpu_16ep_no_xattn_gist_em_pct": ac_nx["gist_all_em_pct"],
+            "cpu_16ep_gate0_verb_em_pct": ac_g0["verb_em_pct"],
+            "h5v2b_targets_met_posthoc": bool(ac_sum["h5v2b_targets_met_posthoc"]),
+        }
+        del brain_ac
+
     audit["checks"]["4_track_5v2_3tier_memory_cpu"] = {
         "tier1_packing_and_deltastore": {
             "log2bit_bpw_incl_scales": pack_cpu["log2bit_bpw_incl_scales"],
@@ -328,6 +360,7 @@ def run_cpu_audit_5v() -> dict[str, Any]:
             "cpu_16ep_gate0_verb_em_pct": ev_g0["verb_em_pct"],
             "h5v2b_pass": bool(sum_t3["h5v2b_pass"]),
         },
+        "tier3_fwem_anticollapse_remediation_s42": anticollapse_audit,
         "status": "PASS",
     }
     print(

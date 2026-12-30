@@ -1,0 +1,290 @@
+{
+  "arm": "5v_champ_g6_cyfa",
+  "seed": 42,
+  "steps": 1250,
+  "total_tokens": 20480000,
+  "cum_fwd_tmacs": 656.488,
+  "train_sec": 4401.8,
+  "tok_per_s": 4652.6,
+  "active_params": 28654166,
+  "total_params": 62208598,
+  "accounting": {
+    "local_mixer": "cyfa",
+    "n_global_layers": 3,
+    "n_local_layers": 5,
+    "backbone_fwd_macs_per_tok_T512": 27860768.0,
+    "total_fwd_macs_per_tok_T512": 32055072.0,
+    "kv_state_by_T": {
+      "T512": {
+        "global_kv_bytes": 786432,
+        "local_state_bytes": 123840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 916416,
+        "total_fp16_mib": 0.874
+      },
+      "T2048": {
+        "global_kv_bytes": 3145728,
+        "local_state_bytes": 123840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 3275712,
+        "total_fp16_mib": 3.124
+      },
+      "T4096": {
+        "global_kv_bytes": 6291456,
+        "local_state_bytes": 123840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 6421440,
+        "total_fp16_mib": 6.124
+      },
+      "T8192": {
+        "global_kv_bytes": 12582912,
+        "local_state_bytes": 123840,
+        "engram_conv_bytes": 6144,
+        "total_fp16_bytes": 12712896,
+        "total_fp16_mib": 12.124
+      }
+    }
+  },
+  "history": [
+    {
+      "step": 250,
+      "tokens": 4096000,
+      "cum_fwd_tmacs": 131.298,
+      "wall_sec": 823.9,
+      "train_loss": 5.3795,
+      "val_ppl": 108.271
+    },
+    {
+      "step": 500,
+      "tokens": 8192000,
+      "cum_fwd_tmacs": 262.595,
+      "wall_sec": 1687.5,
+      "train_loss": 4.3034,
+      "val_ppl": 67.119
+    },
+    {
+      "step": 750,
+      "tokens": 12288000,
+      "cum_fwd_tmacs": 393.893,
+      "wall_sec": 2585.4,
+      "train_loss": 3.8689,
+      "val_ppl": 50.479
+    },
+    {
+      "step": 1000,
+      "tokens": 16384000,
+      "cum_fwd_tmacs": 525.19,
+      "wall_sec": 3476.5,
+      "train_loss": 3.6172,
+      "val_ppl": 43.485
+    },
+    {
+      "step": 1250,
+      "tokens": 20480000,
+      "cum_fwd_tmacs": 656.488,
+      "wall_sec": 4376.9,
+      "train_loss": 3.4725,
+      "val_ppl": 40.428
+    }
+  ],
+  "eval": {
+    "val_fp32": {
+      "tokens": 523776,
+      "nll": 3.69952,
+      "ppl": 40.428
+    },
+    "test_fp32": {
+      "tokens": 523776,
+      "nll": 3.69546,
+      "ppl": 40.264,
+      "ood_2gram_slices": {
+        "unseen_2g_nll": 8.0791,
+        "unseen_2g_ppl": 3226.335,
+        "unseen_2g_toks": 29917,
+        "rare_1to5_2g_nll": 6.59195,
+        "rare_1to5_2g_ppl": 729.201,
+        "common_gt5_2g_nll": 3.12293,
+        "common_gt5_2g_ppl": 22.713
+      }
+    },
+    "test_w4_all": {
+      "tokens": 523776,
+      "nll": 3.72277,
+      "ppl": 41.379,
+      "ood_2gram_slices": {
+        "unseen_2g_nll": 8.11091,
+        "unseen_2g_ppl": 3330.623,
+        "unseen_2g_toks": 29917,
+        "rare_1to5_2g_nll": 6.62779,
+        "rare_1to5_2g_ppl": 755.81,
+        "common_gt5_2g_nll": 3.14913,
+        "common_gt5_2g_ppl": 23.316
+      }
+    },
+    "w4_ppl_gap": 1.115,
+    "extrapolation": {
+      "T512": {
+        "n_seqs": 96,
+        "nll": 3.51089,
+        "ppl": 33.478,
+        "position_bins_ppl": {
+          "pos_0_512": 33.478
+        }
+      },
+      "T1024": {
+        "n_seqs": 96,
+        "nll": 3.54591,
+        "ppl": 34.671,
+        "position_bins_ppl": {
+          "pos_0_512": 36.108,
+          "pos_512_1024": 33.291
+        }
+      },
+      "T2048": {
+        "n_seqs": 96,
+        "nll": 3.622,
+        "ppl": 37.412,
+        "position_bins_ppl": {
+          "pos_0_512": 39.616,
+          "pos_512_1024": 36.535,
+          "pos_1024_1536": 36.546,
+          "pos_1536_2048": 37.037
+        }
+      }
+    }
+  },
+  "verify": {
+    "seq_len_tested": 160,
+    "cut_pos": 80,
+    "causal_leak_max_diff": 0.0,
+    "recurrent_vs_parallel_max_diff": 1.621e-05,
+    "recurrent_vs_parallel_mean_diff": 1.35e-06,
+    "cyfa_delta_stopgrad_verified": true,
+    "pass": true
+  },
+  "latency_bench": {
+    "mps_b1": {
+      "T512": {
+        "batch_size": 1,
+        "median_ms_per_step": 3.686,
+        "median_tok_per_s": 271.3,
+        "all_ms": [
+          3.686,
+          3.743,
+          3.654
+        ]
+      },
+      "T2048": {
+        "batch_size": 1,
+        "median_ms_per_step": 3.778,
+        "median_tok_per_s": 264.7,
+        "all_ms": [
+          3.76,
+          3.778,
+          3.8
+        ]
+      },
+      "T4096": {
+        "batch_size": 1,
+        "median_ms_per_step": 3.732,
+        "median_tok_per_s": 268.0,
+        "all_ms": [
+          3.697,
+          3.732,
+          3.758
+        ]
+      },
+      "T8192": {
+        "batch_size": 1,
+        "median_ms_per_step": 3.615,
+        "median_tok_per_s": 276.6,
+        "all_ms": [
+          3.615,
+          3.593,
+          3.692
+        ]
+      }
+    },
+    "mps_b16": {
+      "T512": {
+        "batch_size": 16,
+        "median_ms_per_step": 4.558,
+        "median_tok_per_s": 3510.0,
+        "all_ms": [
+          4.64,
+          4.476
+        ]
+      },
+      "T2048": {
+        "batch_size": 16,
+        "median_ms_per_step": 4.425,
+        "median_tok_per_s": 3615.9,
+        "all_ms": [
+          4.424,
+          4.426
+        ]
+      },
+      "T4096": {
+        "batch_size": 16,
+        "median_ms_per_step": 4.468,
+        "median_tok_per_s": 3581.4,
+        "all_ms": [
+          4.456,
+          4.479
+        ]
+      },
+      "T8192": {
+        "batch_size": 16,
+        "median_ms_per_step": 4.785,
+        "median_tok_per_s": 3344.1,
+        "all_ms": [
+          4.761,
+          4.808
+        ]
+      }
+    },
+    "cpu_b1": {
+      "T512": {
+        "batch_size": 1,
+        "median_ms_per_step": 3.061,
+        "median_tok_per_s": 326.7,
+        "all_ms": [
+          3.199,
+          3.018,
+          3.061
+        ]
+      },
+      "T2048": {
+        "batch_size": 1,
+        "median_ms_per_step": 3.199,
+        "median_tok_per_s": 312.6,
+        "all_ms": [
+          3.199,
+          3.215,
+          3.174
+        ]
+      },
+      "T4096": {
+        "batch_size": 1,
+        "median_ms_per_step": 3.344,
+        "median_tok_per_s": 299.0,
+        "all_ms": [
+          3.359,
+          3.344,
+          3.275
+        ]
+      },
+      "T8192": {
+        "batch_size": 1,
+        "median_ms_per_step": 3.557,
+        "median_tok_per_s": 281.2,
+        "all_ms": [
+          3.546,
+          3.582,
+          3.557
+        ]
+      }
+    }
+  },
+  "ckpt_path": "/Users/marcelolx/projects/math-for-llms/results/phase5_gate5v/tmp_ckpts/t1_5v_champ_g6_cyfa_s42_fp16.pt"
+}

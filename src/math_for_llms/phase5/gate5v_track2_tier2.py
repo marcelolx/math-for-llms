@@ -283,16 +283,16 @@ class SparseExpertBank(nn.Module):
         self.hidden_dim = int(hidden_dim)
         self.dropout = float(dropout)
 
-        # Stored on CPU RAM when large (n_experts >= 64) or device when small; fetched per batch!
+        # Stored strictly in CPU host RAM (zero MPS memory bloat for 256 leaves!); fetched per batch onto device!
         g = torch.Generator(device="cpu").manual_seed(seed)
         w_up = torch.empty((n_experts, n_layers, hidden_dim, dim), dtype=torch.float32).normal_(
             0.0, math.sqrt(2.0 / float(dim)), generator=g
         )
         w_down = torch.zeros((n_experts, n_layers, dim, hidden_dim), dtype=torch.float32)  # Exact W_down = 0!
-        self.register_buffer("w_up", w_up, persistent=True)
-        self.register_buffer("w_down", w_down, persistent=True)
+        self.w_up = w_up
+        self.w_down = w_down
 
-        # Per-expert sparse AdamW optimizer state (kept alongside bank!)
+        # Per-expert sparse AdamW optimizer state (strictly CPU host RAM alongside bank!)
         self.m_up = torch.zeros_like(w_up)
         self.v_up = torch.zeros_like(w_up)
         self.m_down = torch.zeros_like(w_down)
