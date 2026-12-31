@@ -1,0 +1,380 @@
+{
+  "gate": "6M",
+  "title": "Phase 6 Gate 6M: '20W Brain' 500M-1B Core v3 Frontier \u2014 NorMuon (2510.05491) + Polar Express (2505.16932), Allen-Zhu Canon-ABCD (2512.17351), SATFormer (2605.03953) & SVFormer Shared-V KV Compression, and Soft-MTP (2610.38331)",
+  "branch": "phase6-gate6m",
+  "base_commit": "c099233",
+  "hardware": "Apple MacBook Pro M4 Pro (MPS, 24 GB unified RAM, 14-core CPU, $0.00 cloud)",
+  "hard_constraints": {
+    "cloud_spend_usd": 0.0,
+    "never_touch_delevo": true,
+    "min_free_disk_gib": 85,
+    "max_committed_results_mb": 1.0,
+    "strict_rfc8259_json": true,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026
+  },
+  "data_protocol": {
+    "dataset": "HuggingFaceFW/fineweb-edu (sample-10BT, streaming=True)",
+    "tokenizer": "data/wikitext103_8k/tokenizer.json (ByteLevel BPE vocab=8192)",
+    "train_corpus_tokens": 41000000,
+    "train_budget_tokens": 40960000,
+    "val_tokens": 524288,
+    "test_tokens": 524288,
+    "seq_len": 512,
+    "steps": 2500,
+    "micro_bs": 16,
+    "grad_accum": 2,
+    "effective_bs": 32,
+    "seeds": [
+      42,
+      43
+    ],
+    "zero_doc_and_7gram_overlap": true,
+    "base_optimizer": "Gate6MHybridMuon(lr_muon=0.02, lr_adamw=2.5e-3, wd=0.05) + SparseAdam(engram_lr=3e-3, wd=0.0)"
+  },
+  "arms_accounting": {
+    "6m_base_champ_g6": {
+      "optimizer_mode": "muon",
+      "use_canon_abcd": false,
+      "use_satformer_vr": false,
+      "use_svformer_kv": false,
+      "use_soft_mtp": false,
+      "active_params": 28649026,
+      "active_param_delta_pct": 0.0,
+      "total_params": 62203458,
+      "vocab_params": 4194304,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 12752896,
+      "kv8k_ratio_vs_base": 1.0,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 956416,
+          "total_fp16_mib": 0.9121
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 3315712,
+          "total_fp16_mib": 3.1621
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 6461440,
+          "total_fp16_mib": 6.1621
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 12752896,
+          "total_fp16_mib": 12.1621
+        }
+      }
+    },
+    "6m_normuon": {
+      "optimizer_mode": "normuon",
+      "use_canon_abcd": false,
+      "use_satformer_vr": false,
+      "use_svformer_kv": false,
+      "use_soft_mtp": false,
+      "active_params": 28649026,
+      "active_param_delta_pct": 0.0,
+      "total_params": 62203458,
+      "vocab_params": 4194304,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 12752896,
+      "kv8k_ratio_vs_base": 1.0,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 956416,
+          "total_fp16_mib": 0.9121
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 3315712,
+          "total_fp16_mib": 3.1621
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 6461440,
+          "total_fp16_mib": 6.1621
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 12752896,
+          "total_fp16_mib": 12.1621
+        }
+      }
+    },
+    "6m_polar_normuon": {
+      "optimizer_mode": "polar_normuon",
+      "use_canon_abcd": false,
+      "use_satformer_vr": false,
+      "use_svformer_kv": false,
+      "use_soft_mtp": false,
+      "active_params": 28649026,
+      "active_param_delta_pct": 0.0,
+      "total_params": 62203458,
+      "vocab_params": 4194304,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 12752896,
+      "kv8k_ratio_vs_base": 1.0,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 956416,
+          "total_fp16_mib": 0.9121
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 3315712,
+          "total_fp16_mib": 3.1621
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 6461440,
+          "total_fp16_mib": 6.1621
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 12752896,
+          "total_fp16_mib": 12.1621
+        }
+      }
+    },
+    "6m_canon_abcd": {
+      "optimizer_mode": "muon",
+      "use_canon_abcd": true,
+      "use_satformer_vr": false,
+      "use_svformer_kv": false,
+      "use_soft_mtp": false,
+      "active_params": 28755522,
+      "active_param_delta_pct": 0.3717,
+      "total_params": 62309954,
+      "vocab_params": 4194304,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 12912640,
+      "kv8k_ratio_vs_base": 1.012526,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 159744,
+          "total_fp16_bytes": 1116160,
+          "total_fp16_mib": 1.0645
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 159744,
+          "total_fp16_bytes": 3475456,
+          "total_fp16_mib": 3.3145
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 159744,
+          "total_fp16_bytes": 6621184,
+          "total_fp16_mib": 6.3145
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 159744,
+          "total_fp16_bytes": 12912640,
+          "total_fp16_mib": 12.3145
+        }
+      }
+    },
+    "6m_satformer": {
+      "optimizer_mode": "muon",
+      "use_canon_abcd": false,
+      "use_satformer_vr": true,
+      "use_svformer_kv": false,
+      "use_soft_mtp": false,
+      "active_params": 28655182,
+      "active_param_delta_pct": 0.0215,
+      "total_params": 62209614,
+      "vocab_params": 4194304,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 12752896,
+      "kv8k_ratio_vs_base": 1.0,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 956416,
+          "total_fp16_mib": 0.9121
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 3315712,
+          "total_fp16_mib": 3.1621
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 6461440,
+          "total_fp16_mib": 6.1621
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 12752896,
+          "total_fp16_mib": 12.1621
+        }
+      }
+    },
+    "6m_svformer_kv": {
+      "optimizer_mode": "muon",
+      "use_canon_abcd": false,
+      "use_satformer_vr": false,
+      "use_svformer_kv": true,
+      "use_soft_mtp": false,
+      "active_params": 28517954,
+      "active_param_delta_pct": -0.4575,
+      "total_params": 62072386,
+      "vocab_params": 4194304,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 8558592,
+      "kv8k_ratio_vs_base": 0.67111,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 524288,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 694272,
+          "total_fp16_mib": 0.6621
+        },
+        "T2048": {
+          "global_kv_bytes": 2097152,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 2267136,
+          "total_fp16_mib": 2.1621
+        },
+        "T4096": {
+          "global_kv_bytes": 4194304,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 4364288,
+          "total_fp16_mib": 4.1621
+        },
+        "T8192": {
+          "global_kv_bytes": 8388608,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 8558592,
+          "total_fp16_mib": 8.1621
+        }
+      }
+    },
+    "6m_soft_mtp": {
+      "optimizer_mode": "muon",
+      "use_canon_abcd": false,
+      "use_satformer_vr": false,
+      "use_svformer_kv": false,
+      "use_soft_mtp": true,
+      "active_params": 30223426,
+      "active_param_delta_pct": 5.4955,
+      "total_params": 63777858,
+      "vocab_params": 4194304,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 12752896,
+      "kv8k_ratio_vs_base": 1.0,
+      "kv_state_by_T": {
+        "T512": {
+          "global_kv_bytes": 786432,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 956416,
+          "total_fp16_mib": 0.9121
+        },
+        "T2048": {
+          "global_kv_bytes": 3145728,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 3315712,
+          "total_fp16_mib": 3.1621
+        },
+        "T4096": {
+          "global_kv_bytes": 6291456,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 6461440,
+          "total_fp16_mib": 6.1621
+        },
+        "T8192": {
+          "global_kv_bytes": 12582912,
+          "local_kv_bytes": 163840,
+          "engram_conv_bytes": 6144,
+          "canon_buf_bytes": 0,
+          "total_fp16_bytes": 12752896,
+          "total_fp16_mib": 12.1621
+        }
+      }
+    }
+  },
+  "hypotheses": {
+    "H6M.1": "6m_normuon or 6m_polar_normuon beats 6m_base_champ_g6 on BOTH FP32 test PPL AND W4-all test PPL across both seeds (>= -0.5% relative PPL, 10k paired chunk bootstrap p < 0.05) with <= 1.05x step time and +0 B inference size",
+    "H6M.2a": "6m_canon_abcd beats 6m_base_champ_g6 on BOTH FP32 and W4-all test PPL by >= -1.5% (p < 0.05) AND 4x T=2048 PPL, without hurting 4x MQAR (>= 98%) or adding > +5% CPU B=1 8K latency, with < 1e-6 causal leak and < +0.5% active params",
+    "H6M.2b_satformer": "6m_satformer beats 6m_base_champ_g6 on BOTH FP32 and W4-all test PPL (>= -0.8%, p < 0.05) at exact 1.00x KV-cache bytes",
+    "H6M.2b_svformer_kv": "6m_svformer_kv promoted ONLY if <= +0.5% PPL loss AND >= 95% 4x OOD MQAR while shrinking 8K KV cache >= 25%",
+    "H6M.2c": "6m_soft_mtp beats 6m_base_champ_g6 on primary next-token (t+1) FP32 AND W4-all test PPL (p < 0.05) AND achieves >= 35% free 2nd-token top-1 speculative acceptance rate on held-out FineWeb-Edu test tokens with +0 extra vocab params"
+  }
+}
