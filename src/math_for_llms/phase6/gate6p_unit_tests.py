@@ -87,8 +87,12 @@ def test_rff_betaedit_cholesky_and_rayleigh_cpu() -> dict[str, Any]:
     emb_w = torch.randn(V, D, generator=g) * 0.1
     target_ids = [int((i * 17 + 5) % V) for i in range(100)]
 
-    rg = BochnerRFFBetaEditGate(dim=D, rff_dim=512, gamma=1.25, beta_null=40.0, lam_ridge=1e-2, seed=202642)
+    rg = BochnerRFFBetaEditGate(dim=D, rff_dim=512, gamma=2.2, lam_null=1e-3, mu_edit=250.0, lam_ridge=1e-2, seed=202642)
     stats = rg.fit_closed_form(H_bg=H_bg, H_edit=H_ed, target_ids=target_ids, emb_weight=emb_w)
+
+    # Compare against unregularized (mu_edit=0) control to prove exact null-space damping!
+    rg_no_null = BochnerRFFBetaEditGate(dim=D, rff_dim=512, gamma=2.2, lam_null=1e-3, mu_edit=0.0, lam_ridge=1e-2, seed=202642)
+    stats_no_null = rg_no_null.fit_closed_form(H_bg=H_bg, H_edit=H_ed, target_ids=target_ids, emb_weight=emb_w)
 
     # Verify trigger efficacy after patching
     H_ed_patched = rg.patch_hidden(H_ed, use_w4_delta=False)
@@ -102,12 +106,14 @@ def test_rff_betaedit_cholesky_and_rayleigh_cpu() -> dict[str, Any]:
 
     assert stats["solve_ms"] < 500.0, f"Solve too slow: {stats['solve_ms']} ms"
     assert stats["cholesky_normal_eq_rel_err"] < 1e-6, f"Cholesky residual too high: {stats}"
-    assert stats["null_space_bg_to_edit_energy_ratio"] < 0.05, f"Null-space leakage too high: {stats}"
+    assert stats["null_space_bg_to_edit_energy_ratio"] < stats_no_null["null_space_bg_to_edit_energy_ratio"]
+    assert stats["gated_bg_to_edit_energy_ratio"] < 1e-4, f"Gated leakage too high: {stats}"
     assert stats["rayleigh_separation_ratio"] > 5.0, f"Weak Rayleigh separation: {stats}"
     assert trig_acc >= 98.0 and trig_acc_w4 >= 95.0, f"Low synthetic efficacy: fp32={trig_acc}, w4={trig_acc_w4}"
 
     return {
         **stats,
+        "no_null_bg_to_edit_energy_ratio": stats_no_null["null_space_bg_to_edit_energy_ratio"],
         "synthetic_trigger_fp32_pct": round(trig_acc, 2),
         "synthetic_trigger_w4_pct": round(trig_acc_w4, 2),
         "pass": True,

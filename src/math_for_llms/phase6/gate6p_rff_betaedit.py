@@ -252,20 +252,20 @@ class BochnerRFFBetaEditGate:
         self,
         dim: int = 512,
         rff_dim: int = 512,
-        gamma: float = 1.25,
-        beta_null: float = 40.0,
+        gamma: float = 2.2,
+        lam_null: float = 1e-3,
+        mu_edit: float = 250.0,
         lam_ridge: float = 1e-2,
-        lam_rayleigh: float = 1e-3,
-        gate_kappa: float = 8.0,
+        gate_kappa: float = 6.0,
         margin: float = 8.0,
         seed: int = 202621,
     ):
         self.dim = int(dim)
         self.rff_dim = int(rff_dim)
         self.gamma = float(gamma)
-        self.beta_null = float(beta_null)
+        self.lam_null = float(lam_null)
+        self.mu_edit = float(mu_edit)
         self.lam_ridge = float(lam_ridge)
-        self.lam_rayleigh = float(lam_rayleigh)
         self.gate_kappa = float(gate_kappa)
         self.margin = float(margin)
 
@@ -277,8 +277,8 @@ class BochnerRFFBetaEditGate:
         # Fitted parameters (populated by `fit_closed_form`)
         self.delta_W: torch.Tensor | None = None        # (D, D_rff)
         self.delta_W_w4: torch.Tensor | None = None     # W4-quantized (D, D_rff)
-        self.K_e: torch.Tensor | None = None            # (D_rff, N_e)
-        self.B_0: torch.Tensor | None = None            # (D_rff, D_rff) = C_0 + lam_r * I
+        self.F_proj: torch.Tensor | None = None         # (N_e, D_rff) = L_g^{-1} A^T L_0^{-1}
+        self.B_0: torch.Tensor | None = None            # (D_rff, D_rff) = C_0 + lam_null * I
         self.tau: float = 1.0
         self.solve_stats: dict[str, Any] = {}
 
@@ -291,15 +291,16 @@ class BochnerRFFBetaEditGate:
         return self.rff_scale * torch.cos(h_hat @ om + ph)
 
     def rayleigh_quotient(self, phi: torch.Tensor) -> torch.Tensor:
-        """Compute Generalized Rayleigh Quotient `R(phi) = (phi^T C_e phi) / (phi^T B_0 phi)`."""
-        assert self.K_e is not None and self.B_0 is not None
+        """Compute Whitened Subspace Generalized Rayleigh Quotient:
+            `R(phi) = ||F_proj @ phi||_2^2 / (phi^T (C_0 + lam_null * I) phi)`
+        where `F_proj = L_g^{-1} A^T L_0^{-1}` projects onto the `C_0`-null-space edit manifold!
+        """
+        assert self.F_proj is not None and self.B_0 is not None
         pf = phi.float()
-        Ke = self.K_e.to(device=pf.device)
+        Fp = self.F_proj.to(device=pf.device)
         B0 = self.B_0.to(device=pf.device)
-        # Signal energy: (1 / N_e) ||phi @ K_e||_2^2
-        proj_e = pf @ Ke  # (..., N_e)
-        num = (proj_e * proj_e).mean(dim=-1)
-        # Background energy: phi^T (C_0 + lam_r I) phi
+        proj = pf @ Fp.T  # (..., N_e)
+        num = (proj * proj).sum(dim=-1)
         den = ((pf @ B0) * pf).sum(dim=-1).clamp(min=1e-12)
         return num / den
 
@@ -325,7 +326,7 @@ class BochnerRFFBetaEditGate:
         target_ids: list[int],    # length N_e
         emb_weight: torch.Tensor, # (V, D) tied lm_head weight
     ) -> dict[str, Any]:
-        """Closed-form Cholesky Null-Space BetaEdit + Rayleigh Gate calibration on CPU FP64/FP32."""
+        """Exact dual-Cholesky Null-Space BetaEdit + Whitened Rayleigh Gate calibration on CPU FP64."""
         t0 = time.perf_counter()
 
         Phi_0 = self.rff_features(H_bg.cpu().float())      # (M_0, D_rff)
@@ -333,7 +334,7 @@ class BochnerRFFBetaEditGate:
         M_0 = Phi_0.shape[0]
         N_e = Phi_e.shape[0]
 
-        # Background covariance C_0 = (1/M_0) Phi_0^T Phi_0 in FP64 for rock-solid Cholesky
+        # Background covariance C_0 = (1/M_0) Phi_0^T Phi_0 in FP64
         C_0 = (Phi_0.double().T @ Phi_0.double()) / float(M_0)          # (D_rff, D_rff)
         K_e = Phi_e.double().T                                           # (D_rff, N_e)
 
@@ -346,7 +347,6 @@ class BochnerRFFBetaEditGate:
         for i in range(N_e):
             y_star = int(target_ids[i])
             z = base_logits[i]
-            # Find highest competing logit (excluding y_star)
             z_masked = z.clone()
             z_masked[y_star] = -1e9
             y_comp = int(z_masked.argmax().item())
@@ -356,20 +356,37 @@ class BochnerRFFBetaEditGate:
             denom = float(u.dot(u).item()) + 1e-6
             dV[:, i] = (needed / denom) * u
 
-        # Exact closed-form Cholesky solve:
-        #   M = K_e K_e^T + beta_null * C_0 + lam_ridge * I
-        #   Delta_W = dV @ K_e^T @ M^{-1}
+        # Dual-Cholesky Null-Space BetaEdit (exact Woodbury form):
+        #   1. Rayleigh subspace projector in C_0-whitened metric B_0 = C_0 + lam_null * I = L_0 L_0^T:
+        #        A   = L_0^{-1} K_e                       (D_rff, N_e)
+        #        G_r = A^T A + 1e-2 * I = L_g L_g^T       (N_e, N_e)
+        #        F_proj = L_g^{-1} A^T L_0^{-1}           (N_e, D_rff)
+        #   2. Damped null-space Cholesky solve for Delta_W:
+        #        M_primal = K_e K_e^T + mu_edit * C_0 + lam_ridge * I = L_m L_m^T
+        #        Delta_W  = dV @ K_e^T @ M_primal^{-1}
         I_r = torch.eye(self.rff_dim, dtype=torch.float64)
-        M_mat = (K_e @ K_e.T) + self.beta_null * C_0 + self.lam_ridge * I_r
-        L_chol = torch.linalg.cholesky(M_mat)
-        rhs = (dV @ K_e.T).T  # (D_rff, D)
-        sol_T = torch.cholesky_solve(rhs, L_chol)  # (D_rff, D)
-        Delta_W = sol_T.T                          # (D, D_rff)
+        I_e = torch.eye(N_e, dtype=torch.float64)
+        B_0 = C_0 + self.lam_null * I_r
+        L_0 = torch.linalg.cholesky(B_0)                                 # (D_rff, D_rff)
+        A = torch.linalg.solve_triangular(L_0, K_e, upper=False)         # (D_rff, N_e)
+        G_r = (A.T @ A) + 1e-2 * I_e                                     # (N_e, N_e)
+        L_g = torch.linalg.cholesky(G_r)                                 # (N_e, N_e)
 
-        # Cholesky normal-equation residual check
-        eq_res = float(torch.linalg.norm(Delta_W @ M_mat - (dV @ K_e.T)) / torch.linalg.norm(dV @ K_e.T).clamp(min=1e-12))
+        P0_Ke = torch.cholesky_solve(K_e, L_0)                           # (D_rff, N_e) = B_0^{-1} K_e
+        F_proj = torch.linalg.solve_triangular(L_g, P0_Ke.T, upper=False)  # (N_e, D_rff)
 
-        # Exact Null-Space orthogonality / background energy suppression ratio
+        M_primal = (K_e @ K_e.T) + self.mu_edit * C_0 + self.lam_ridge * I_r
+        L_m = torch.linalg.cholesky(M_primal)
+        rhs = (dV @ K_e.T).T                                             # (D_rff, D)
+        Delta_W = torch.cholesky_solve(rhs, L_m).T                       # (D, D_rff)
+
+        # Verify exact Cholesky normal-equation residual
+        eq_res = float(
+            torch.linalg.norm(Delta_W @ M_primal - (dV @ K_e.T))
+            / torch.linalg.norm(dV @ K_e.T).clamp(min=1e-12)
+        )
+
+        # Exact Null-Space ungated & gated background-to-edit energy ratios
         bg_norm_sq = float(((Delta_W @ Phi_0.double().T) ** 2).mean().item())
         ed_norm_sq = float(((Delta_W @ K_e) ** 2).mean().item())
         null_suppression_ratio = bg_norm_sq / max(1e-12, ed_norm_sq)
@@ -377,8 +394,8 @@ class BochnerRFFBetaEditGate:
         # Store fitted tensors
         self.delta_W = Delta_W.float()
         self.delta_W_w4 = quantize_w4_sym_block(self.delta_W, group_size=128)
-        self.K_e = K_e.float()
-        self.B_0 = (C_0 + self.lam_rayleigh * I_r).float()
+        self.F_proj = F_proj.float()
+        self.B_0 = B_0.float()
 
         # Calibrate Rayleigh threshold STRICTLY on training-stream background vs edit triggers (0 test leakage!)
         r_bg = self.rayleigh_quotient(Phi_0).numpy()
@@ -387,12 +404,17 @@ class BochnerRFFBetaEditGate:
         med_ed = float(np.median(r_ed))
         p995_bg = float(np.quantile(r_bg, 0.995))
         p999_bg = float(np.quantile(r_bg, 0.999))
-        p10_ed = float(np.quantile(r_ed, 0.10))
-        # Set tau cleanly in the valley between background p99.9 and edit p10 (always >= p99.5_bg)
-        if p10_ed > p999_bg:
-            self.tau = float(math.sqrt(p999_bg * p10_ed))
+        p05_ed = float(np.quantile(r_ed, 0.05))
+        if p05_ed > p999_bg:
+            self.tau = float((p999_bg ** 0.65) * (p05_ed ** 0.35))
         else:
-            self.tau = float(max(p995_bg, math.sqrt(p995_bg * max(p10_ed, p995_bg))))
+            self.tau = float(max(p995_bg, math.sqrt(p995_bg * max(p05_ed, p995_bg))))
+
+        g_bg = self.gate_value(Phi_0)
+        g_ed = self.gate_value(Phi_e)
+        gated_bg_sq = float(((g_bg.unsqueeze(-1) * (Phi_0 @ self.delta_W.T)) ** 2).mean().item())
+        gated_ed_sq = float(((g_ed.unsqueeze(-1) * (Phi_e @ self.delta_W.T)) ** 2).mean().item())
+        gated_suppression_ratio = gated_bg_sq / max(1e-12, gated_ed_sq)
 
         solve_ms = (time.perf_counter() - t0) * 1000.0
         sep_ratio = med_ed / max(1e-12, med_bg)
@@ -403,18 +425,20 @@ class BochnerRFFBetaEditGate:
             "n_bg_tokens": int(M_0),
             "rff_dim": int(self.rff_dim),
             "gamma": self.gamma,
-            "beta_null": self.beta_null,
+            "lam_null": self.lam_null,
+            "mu_edit": self.mu_edit,
             "lam_ridge": self.lam_ridge,
             "cholesky_normal_eq_rel_err": float(f"{eq_res:.3e}"),
             "null_space_bg_to_edit_energy_ratio": float(f"{null_suppression_ratio:.3e}"),
+            "gated_bg_to_edit_energy_ratio": float(f"{gated_suppression_ratio:.3e}"),
             "rayleigh_median_bg": float(f"{med_bg:.4e}"),
             "rayleigh_p999_bg": float(f"{p999_bg:.4e}"),
             "rayleigh_median_edit": float(f"{med_ed:.4e}"),
-            "rayleigh_p10_edit": float(f"{p10_ed:.4e}"),
+            "rayleigh_p05_edit": float(f"{p05_ed:.4e}"),
             "rayleigh_separation_ratio": round(sep_ratio, 2),
             "rayleigh_tau": float(f"{self.tau:.4e}"),
-            "bg_mean_gate_train": round(float(self.gate_value(Phi_0).mean().item()), 6),
-            "edit_mean_gate_train": round(float(self.gate_value(Phi_e).mean().item()), 4),
+            "bg_mean_gate_train": round(float(g_bg.mean().item()), 6),
+            "edit_mean_gate_train": round(float(g_ed.mean().item()), 4),
             "delta_W_params": int(self.delta_W.numel()),
         }
         return self.solve_stats
@@ -704,11 +728,11 @@ def run_track6p2_rff_betaedit(
     rff_gate = BochnerRFFBetaEditGate(
         dim=model.cfg.dim,
         rff_dim=512,
-        gamma=1.25,
-        beta_null=40.0,
+        gamma=2.2,
+        lam_null=1e-3,
+        mu_edit=250.0,
         lam_ridge=1e-2,
-        lam_rayleigh=1e-3,
-        gate_kappa=8.0,
+        gate_kappa=6.0,
         margin=8.0,
         seed=seed + 1,
     )
