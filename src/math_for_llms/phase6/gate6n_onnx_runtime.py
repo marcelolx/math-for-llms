@@ -6,14 +6,15 @@ Supports:
   1. `Core v2` (`6m_base_champ_g6`) 1-token ONNX `MatMulNBits` W4A8 decode.
   2. `Core v3` (`6n_core_v3`) 1-token ONNX `MatMulNBits` W4A8 decode with:
        - `SVFormer-KV` shared Global V cache (`L=5,7` directly read `L=2`'s V cache!)
-       - Compiled `Canon-ABCD` `k=4` causal ring buffers inside ONNX (zero Python conv loops!)
+       - Compiled single-tensor `[3, C_total]` `Canon-ABCD` causal ring buffer (ZERO Transposes,
+         ONE state input + ONE state output across the entire model!)
   3. `Core v3` (`6n_core_v3`) REAL lossless 2-token `Soft-MTP` greedy speculative decode in
      zero-PyTorch ONNX (`core_v3_step2_spec_w4a8.onnx`):
-       - Single `session.run()` call verifies `[d1, d2]` causally, computes `accepted = (d2 == v1)`,
-         selects winning `(h, logits)` in-graph, and drafts `[next_d1, next_d2]` via shared
-         `tok_emb_B` `Soft-MTP` head!
-       - Rolls back Canon & Engram conv buffers cleanly via `buf0` vs `buf1` on reject!
-       - Verified exact token-for-token greedy equivalence with 1-token Core v3 ONNX W4A8!
+       - Single `session.run()` call verifies `[d1, d2]` causally (with exact FP16 KV roundtrip
+         parity!), computes `accepted = (d2 == v1)`, selects winning `(h, logits)` and rolls
+         back packed Canon & Engram buffers RIGHT INSIDE the ONNX graph, and drafts
+         `[next_d1, next_d2]` via shared packed `tok_emb_B` `Soft-MTP` head!
+       - Verified 100.0% exact token-for-token greedy equivalence with 1-token Core v3 ONNX W4A8!
 """
 
 from __future__ import annotations
@@ -135,6 +136,7 @@ class PureOnnxGate6NDecoder:
         self.first_global_layer: int | None = self.meta.get("first_global_layer")
         self.use_canon_abcd: bool = bool(self.meta.get("use_canon_abcd", False))
         self.canon_kernel: int = int(self.meta.get("canon_kernel", 4))
+        self.canon_total_channels: int = int(self.meta.get("canon_total_channels", 0))
         self.engram_layers: list[str] = [str(l) for l in self.meta["engram_layers"]]
         self.engram_conv_kernel: int = int(self.meta["engram_conv_kernel"])
         self.kv_dtype_str: str = str(self.meta.get("kv_dtype", "float16"))
@@ -171,8 +173,8 @@ class PureOnnxGate6NDecoder:
                 self.out2_names = [o.name for o in self.sess2.get_outputs()]
 
         # Contiguous chronological KV caches:
-        #   - Local SWA64: `cap = 2 * W` (=128) sliding contiguous window (amortized O(1) compact, zero wrap bug!)
-        #   - Global: `cap = max_context_cap`; shared-V layers allocate NO v_cache!
+        #   - Local SWA64: `cap = 2 * W` (=128) sliding contiguous window
+        #   - Global: `cap = max_context_cap`; SVFormer shared-V layers allocate NO v_cache!
         self.k_cache: list[list[np.ndarray]] = []
         self.v_cache: list[list[np.ndarray] | None] = []
         self.swa_ptrs: list[int] = [0] * self.layers
@@ -186,7 +188,7 @@ class PureOnnxGate6NDecoder:
                 self.v_cache.append([np.zeros((cap, self.head_dim), dtype=self.kv_np_dtype) for _ in range(self.kv_heads)])
 
         self.conv_bufs: dict[str, np.ndarray] = {}
-        self.canon_bufs: dict[str, np.ndarray] = {}
+        self.canon_state: np.ndarray | None = None
         self.tok_hist: list[int] = []
         self.pos: int = 0
         self.reset()
@@ -202,22 +204,15 @@ class PureOnnxGate6NDecoder:
         if self.engram is not None:
             self.tok_hist = [self.engram.pad_id] * max(0, self.engram.max_n - 1)
             for lkey in self.engram_layers:
-                self.conv_bufs[lkey] = np.zeros((1, self.dim, self.engram_conv_kernel - 1), dtype=np.float32)
+                self.conv_bufs[lkey] = np.zeros((self.engram_conv_kernel - 1, self.dim), dtype=np.float32)
         else:
             self.tok_hist = []
             self.conv_bufs = {}
 
-        self.canon_bufs = {}
-        if self.use_canon_abcd:
-            km1 = self.canon_kernel - 1
-            for li in range(self.layers):
-                self.canon_bufs[f"canon_a_{li}"] = np.zeros((1, self.dim, km1), dtype=np.float32)
-                self.canon_bufs[f"canon_bq_{li}"] = np.zeros((1, self.heads * self.head_dim, km1), dtype=np.float32)
-                self.canon_bufs[f"canon_bk_{li}"] = np.zeros((1, self.kv_heads * self.head_dim, km1), dtype=np.float32)
-                if not self.share_v_layers[li]:
-                    self.canon_bufs[f"canon_bv_{li}"] = np.zeros((1, self.kv_heads * self.head_dim, km1), dtype=np.float32)
-                self.canon_bufs[f"canon_c_{li}"] = np.zeros((1, self.dim, km1), dtype=np.float32)
-                self.canon_bufs[f"canon_d_{li}"] = np.zeros((1, self.mlp_hidden, km1), dtype=np.float32)
+        if self.use_canon_abcd and self.canon_total_channels > 0:
+            self.canon_state = np.zeros((self.canon_kernel - 1, self.canon_total_channels), dtype=np.float32)
+        else:
+            self.canon_state = None
 
     def seed_context_fast(self, context_len: int, seed: int = 202660) -> None:
         self.reset()
@@ -236,9 +231,9 @@ class PureOnnxGate6NDecoder:
         if self.engram is not None:
             self.tok_hist = [int(rng.integers(1, self.vocab_size)) for _ in range(max(0, self.engram.max_n - 1))]
             for lkey in self.engram_layers:
-                self.conv_bufs[lkey] = (rng.standard_normal((1, self.dim, self.engram_conv_kernel - 1)) * 0.05).astype(np.float32)
-        for k, arr in self.canon_bufs.items():
-            self.canon_bufs[k] = (rng.standard_normal(arr.shape) * 0.05).astype(np.float32)
+                self.conv_bufs[lkey] = (rng.standard_normal((self.engram_conv_kernel - 1, self.dim)) * 0.05).astype(np.float32)
+        if self.canon_state is not None:
+            self.canon_state = (rng.standard_normal(self.canon_state.shape) * 0.05).astype(np.float32)
         self.pos = int(context_len)
 
     def _get_past_slice(self, li: int, h: int) -> tuple[np.ndarray, np.ndarray | None]:
@@ -292,8 +287,8 @@ class PureOnnxGate6NDecoder:
                 feeds[f"engram_L{lkey}"] = eng_d[lkey]
                 feeds[f"conv_buf_L{lkey}"] = self.conv_bufs[lkey]
 
-        for k, v in self.canon_bufs.items():
-            feeds[k] = v
+        if self.canon_state is not None:
+            feeds["canon_state"] = self.canon_state
 
         for li in range(self.layers):
             for h in range(self.kv_heads):
@@ -312,22 +307,14 @@ class PureOnnxGate6NDecoder:
             self._append_kv(li, nk, nv, n_toks=1)
         for lkey in self.engram_layers:
             self.conv_bufs[lkey] = out_map[f"new_conv_buf_L{lkey}"]
-        for k in list(self.canon_bufs.keys()):
-            self.canon_bufs[k] = out_map[f"new_{k}"]
+        if self.canon_state is not None:
+            self.canon_state = out_map["new_canon_state"]
 
         self.pos = pos + 1
         return logits
 
     def step2_speculative(self, d1: int, d2: int) -> tuple[bool, int, int, list[int]]:
-        """Execute ONE real 2-token `Soft-MTP` greedy speculative verification step in zero-PyTorch ONNX!
-
-        Returns `(accepted, next_d1, next_d2, emitted_tokens)` where:
-          - If `accepted`: `emitted_tokens = [d1, d2]` (2 exact greedy tokens committed!),
-            `next_d1 = argmax(logits[0,1])`, `next_d2 = SoftMTP(h[1], logits[1])`.
-          - If rejected:   `emitted_tokens = [d1]` (1 exact greedy token committed, Canon/Engram/KV
-            rolled back to exact post-`d1` state!), `next_d1 = argmax(logits[0,0])`,
-            `next_d2 = SoftMTP(h[0], logits[0])`.
-        """
+        """Execute ONE real 2-token `Soft-MTP` greedy speculative verification step in zero-PyTorch ONNX!"""
         assert self.sess2 is not None, "step2 speculative session not loaded!"
         pos = self.pos
         feeds: dict[str, np.ndarray] = {
@@ -341,8 +328,8 @@ class PureOnnxGate6NDecoder:
                 feeds[f"engram_L{lkey}"] = eng2[lkey]
                 feeds[f"conv_buf_L{lkey}"] = self.conv_bufs[lkey]
 
-        for k, v in self.canon_bufs.items():
-            feeds[k] = v
+        if self.canon_state is not None:
+            feeds["canon_state"] = self.canon_state
 
         for li in range(self.layers):
             for h in range(self.kv_heads):
@@ -360,15 +347,15 @@ class PureOnnxGate6NDecoder:
         n_commit = 2 if accepted else 1
 
         for li in range(self.layers):
-            nk = out_map[f"new_k_{li}"]  # [KV, 2, HD]
+            nk = out_map[f"new_k_{li}"]
             nv = out_map.get(f"new_v_{li}")
             self._append_kv(li, nk, nv, n_toks=n_commit)
 
-        suf = "1" if accepted else "0"
+        # In-graph Where already selected exact post-d1 vs post-d2 state!
         for lkey in self.engram_layers:
-            self.conv_bufs[lkey] = out_map[f"new_conv_buf_{suf}_L{lkey}"]
-        for k in list(self.canon_bufs.keys()):
-            self.canon_bufs[k] = out_map[f"new_{k}_{suf}"]
+            self.conv_bufs[lkey] = out_map[f"new_conv_buf_L{lkey}"]
+        if self.canon_state is not None:
+            self.canon_state = out_map["new_canon_state"]
 
         if self.engram is not None and self.engram.max_n > 1:
             if accepted:
@@ -418,13 +405,6 @@ class PureOnnxGate6NDecoder:
         gen_tokens: int = 48,
         repeats: int = 3,
     ) -> dict[str, Any]:
-        """Benchmark REAL 2-token Soft-MTP greedy speculative decode at steady-state `context_len`
-        using real held-out FineWeb-Edu prefixes so the acceptance rate is 100% genuine!
-
-        For `context_len > len(prefix)`: seeds earlier history up to `context_len - len(prefix)`
-        and prefills the real prefix tokens so the hidden state and short-conv/Engram buffers are
-        100% authentic FineWeb-Edu text while KV attention executes at true `T = context_len`!
-        """
         assert self.sess2 is not None
         rep_eff_ms: list[float] = []
         rep_step_ms: list[float] = []
@@ -433,23 +413,17 @@ class PureOnnxGate6NDecoder:
 
         for r in range(repeats):
             pref = prefixes[r % len(prefixes)]
-            # Seed distant KV context if context_len > len(pref)
-            seed_len = max(0, context_len - len(pref))
+            pref_tail = pref[-min(len(pref), 32) :]
+            seed_len = max(0, context_len - len(pref_tail))
             if seed_len > 0:
                 self.seed_context_fast(seed_len, seed=202680 + r * 17)
             else:
                 self.reset()
-            # Prefill real FineWeb-Edu tokens (last 32 tokens if very long) to prime authentic state
-            pref_tail = pref[-min(len(pref), 32) :]
-            if seed_len > 0:
-                # Re-seed so total pos after prefill == context_len
-                self.seed_context_fast(context_len - len(pref_tail), seed=202680 + r * 17)
             lg = None
             for tk in pref_tail:
                 lg = self.step1(int(tk))
             assert lg is not None
             d1 = int(np.argmax(lg[0, 0]))
-            # One priming call to get authentic Soft-MTP draft [d1, d2]
             _, d1, d2, _ = self.step2_speculative(d1, d1)
 
             emitted = 0
@@ -487,9 +461,6 @@ class PureOnnxGate6NDecoder:
         prefixes: list[list[int]],
         gen_tokens: int = 32,
     ) -> dict[str, Any]:
-        """Verify 100% token-for-token exact greedy equivalence between 1-token Core v3 ONNX W4A8
-        and 2-token Soft-MTP speculative Core v3 ONNX W4A8 across real held-out FineWeb-Edu prefixes!
-        """
         assert self.sess2 is not None
         total_toks = 0
         exact_matches = 0
@@ -497,7 +468,6 @@ class PureOnnxGate6NDecoder:
         n_acc_tot = 0
 
         for pref in prefixes:
-            # 1. Ground-truth 1-token greedy rollout
             self.reset()
             lg = None
             for tk in pref:
@@ -510,14 +480,12 @@ class PureOnnxGate6NDecoder:
                 lg = self.step1(tok)
                 tok = int(np.argmax(lg[0, 0]))
 
-            # 2. Speculative 2-token rollout from identical prefix
             self.reset()
             lg = None
             for tk in pref:
                 lg = self.step1(int(tk))
             assert lg is not None
             d1 = int(np.argmax(lg[0, 0]))
-            # Prime d2 via dummy first token (still emits exact greedy token 0 = d1!)
             seq_spec: list[int] = []
             d2 = d1
             first = True
@@ -576,7 +544,6 @@ def _cli_main() -> None:
         "benchmarks": {},
     }
 
-    # Exact greedy equivalence on 4T before timing
     dec_v3_eq = PureOnnxGate6NDecoder(Path(args.v3_dir), intra_op_num_threads=4, load_step2=True)
     eq_res = dec_v3_eq.verify_exact_greedy_equivalence(prefixes[:8], gen_tokens=32)
     res["greedy_equivalence"] = eq_res

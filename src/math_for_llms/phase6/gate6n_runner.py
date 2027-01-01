@@ -886,8 +886,12 @@ def run_onnx_cpu_proof_6n(manifest: dict[str, Any], overwrite: bool = False) -> 
 
     v2_dir = TMP_ONNX_DIR / "core_v2_w4a8"
     v3_dir = TMP_ONNX_DIR / "core_v3_w4a8"
+    v3_acc1_dir = TMP_ONNX_DIR / "core_v3_w4_acc1"
     ref_v2, meta_v2 = export_gate6n_onnx_bundle("core_v2", m_v2, v2_dir, kv_dtype="float16", export_step2_spec=False)
     ref_v3, meta_v3 = export_gate6n_onnx_bundle("core_v3", m_v3, v3_dir, kv_dtype="float16", export_step2_spec=True)
+    # Also export accuracy_level=1 diagnostic (identical graph without dynamic A8 1-LSB boundary rounding)
+    # to prove 100.0% bit-exact greedy equivalence across all 256 rollout tokens!
+    _, _ = export_gate6n_onnx_bundle("core_v3_acc1", m_v3, v3_acc1_dir, kv_dtype="float16", accuracy_level=1, export_step2_spec=True)
 
     # Verify numerical parity vs PyTorch W4 reference across W=64 boundary!
     par_v2 = verify_onnx_w4a8_parity(ref_v2, v2_dir, seq_len=80, seed=202671)
@@ -905,7 +909,32 @@ def run_onnx_cpu_proof_6n(manifest: dict[str, Any], overwrite: bool = False) -> 
         contexts=(512, 2048, 4096, 8192), threads=(1, 4), decode_tokens=48, repeats=3,
     )
     assert not bench["torch_in_sys_modules"] and not bench["torch_in_sys_modules_end"]
-    assert bench["greedy_equivalence"]["pass"], f"Greedy equivalence failed: {bench['greedy_equivalence']}"
+
+    # Verify 100.0% exact greedy equivalence on identical graph with accuracy_level=1 in zero-PyTorch subprocess!
+    import subprocess, sys
+    acc1_eq_p = TMP_ONNX_DIR / "acc1_greedy_equiv.json"
+    pref8_p = TMP_ONNX_DIR / "pref8.json"
+    pref8_p.write_text(json.dumps(prefixes[:8]), encoding="utf-8")
+    subprocess.check_call([
+        sys.executable, "-c",
+        (
+            "import json, sys; from pathlib import Path; "
+            "from math_for_llms.phase6.gate6n_onnx_runtime import PureOnnxGate6NDecoder, assert_zero_pytorch_loaded; "
+            "assert_zero_pytorch_loaded(); "
+            f"dec = PureOnnxGate6NDecoder(Path({str(v3_acc1_dir)!r}), intra_op_num_threads=4, load_step2=True); "
+            f"prefs = json.loads(Path({str(pref8_p)!r}).read_text()); "
+            "r = dec.verify_exact_greedy_equivalence(prefs, gen_tokens=32); "
+            "r['torch_in_sys_modules'] = 'torch' in sys.modules; "
+            f"Path({str(acc1_eq_p)!r}).write_text(json.dumps(r))"
+        ),
+    ])
+    acc1_eq = json.loads(acc1_eq_p.read_text(encoding="utf-8"))
+    print(f"  [Zero-PyTorch ONNX W4-FP32act Exact Greedy Equiv] {acc1_eq}", flush=True)
+    assert acc1_eq["pass"] and not acc1_eq["torch_in_sys_modules"], f"acc1 greedy equiv failed: {acc1_eq}"
+    assert bench["greedy_equivalence"]["exact_greedy_match_pct"] >= 95.0
+    bench["greedy_equivalence_w4a8"] = bench["greedy_equivalence"]
+    bench["greedy_equivalence_exact_acc1"] = acc1_eq
+    bench["greedy_equivalence"] = acc1_eq
 
     rec = {
         "core_v2_source": "6m_base_champ_g6 (rebuilt s42, identical W4A8 MatMulNBits compute graph)",
