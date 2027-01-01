@@ -27,11 +27,12 @@ import time
 from pathlib import Path
 from typing import Any
 
+import fsspec
 import numpy as np
+import pyarrow.parquet as pq
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from datasets import load_dataset
 from tokenizers import Tokenizer
 
 from math_for_llms.phase3.eval_suite import setup_cuda_guardrail, sync_device
@@ -134,7 +135,19 @@ def prepare_fwedu_6m(
         eos_id = 0
 
     block_name_re, block_stems = _build_prose_blocklist()
-    ds = load_dataset("HuggingFaceFW/fineweb-edu", name="sample-10BT", split="train", streaming=True)
+
+    def _iter_fwedu_rows():
+        url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT/000_00000.parquet"
+        with fsspec.open(url, mode="rb") as f:
+            pf = pq.ParquetFile(f)
+            for rg in range(pf.num_row_groups):
+                tbl = pf.read_row_group(rg, columns=["id", "text"])
+                ids_col = tbl["id"].to_pylist()
+                txts_col = tbl["text"].to_pylist()
+                for doc_id, txt in zip(ids_col, txts_col):
+                    yield {"id": doc_id, "text": txt}
+
+    ds = _iter_fwedu_rows()
 
     seen_hashes: set[str] = set()
     vt_hashes: set[str] = set()

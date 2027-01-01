@@ -1,0 +1,24 @@
+{
+  "arm": "6m_base_champ_g6",
+  "seed": 43,
+  "steps": 2000,
+  "train_sec": 334.7,
+  "ID_T256": {
+    "acc_pct": 100.0,
+    "key_deranged_old_pct": 0.0,
+    "key_deranged_new_pct": 100.0,
+    "binding_gap_pp": 100.0
+  },
+  "OOD2x_T512": {
+    "acc_pct": 100.0,
+    "key_deranged_old_pct": 0.0,
+    "key_deranged_new_pct": 100.0,
+    "binding_gap_pp": 100.0
+  },
+  "OOD4x_T1024": {
+    "acc_pct": 99.51,
+    "key_deranged_old_pct": 0.0,
+    "key_deranged_new_pct": 99.37,
+    "binding_gap_pp": 99.51
+  }
+}
