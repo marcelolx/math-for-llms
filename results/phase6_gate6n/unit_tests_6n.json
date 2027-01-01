@@ -1,0 +1,90 @@
+{
+  "device": "cpu",
+  "tests": {
+    "core_v3": {
+      "active_params": 30197826,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 8716800,
+      "kv8k_reduction_pct": 31.65,
+      "seq_len_tested": 128,
+      "cut_pos": 64,
+      "causal_leak_max_diff": 0.0,
+      "recurrent_vs_parallel_max_diff": 4.05e-06,
+      "recurrent_vs_parallel_mean_diff": 6.2e-07,
+      "pass": true
+    },
+    "gdn2_hybrid": {
+      "active_params": 29366964,
+      "active_param_delta_pct": 2.506,
+      "kv8k_fp16_bytes": 8675072,
+      "chunkwise_grad_finite_nonzero": true,
+      "seq_len_tested": 128,
+      "cut_pos": 64,
+      "causal_leak_max_diff": 0.0,
+      "recurrent_vs_parallel_max_diff": 1.433e-05,
+      "recurrent_vs_parallel_mean_diff": 1.37e-06,
+      "pass": true
+    },
+    "paretoq_ste_and_bytes": {
+      "levels_2bit": [
+        -1.5,
+        -0.5,
+        0.5,
+        1.5
+      ],
+      "levels_158bit": [
+        -1.0,
+        0.0,
+        1.0
+      ],
+      "ste_grads_finite_nonzero": true,
+      "core_v3_w4_lin_mib": 12.7134,
+      "wide_2bit_lin_mib": 12.5178,
+      "wide_2bit_ratio_vs_v3_w4": 0.9846,
+      "wide_158bit_lin_mib": 10.2088,
+      "wide_158bit_ratio_vs_v3_w4": 0.803,
+      "pass": true
+    },
+    "spinquant_cayley": {
+      "R1_orth_frob_err": 7.889e-06,
+      "R2_max_orth_frob_err": 1.311e-06,
+      "fp32_max_logit_diff": 8.047e-06,
+      "fp32_mean_logit_diff": 1.123e-06,
+      "pass": true,
+      "w4a4_cayley_grad_finite_nonzero": true,
+      "n_r2_slots": 6
+    },
+    "onnx_w4a8_parity_and_spec": {
+      "core_v2_parity": {
+        "seq_len_tested": 72,
+        "max_abs_logit_diff": 0.07641,
+        "mean_abs_logit_diff": 0.012603,
+        "top1_agree_pct": 98.61,
+        "pass": true
+      },
+      "core_v3_parity": {
+        "seq_len_tested": 72,
+        "max_abs_logit_diff": 0.08637,
+        "mean_abs_logit_diff": 0.014034,
+        "top1_agree_pct": 100.0,
+        "pass": true
+      },
+      "core_v3_step2_greedy_equiv": {
+        "n_prefixes": 2,
+        "gen_tokens_per_prefix": 16,
+        "total_tokens_compared": 32,
+        "exact_greedy_matches": 32,
+        "exact_greedy_match_pct": 100.0,
+        "spec_accept_rate_pct": 93.33,
+        "mean_tokens_per_call": 1.9333,
+        "pass": true,
+        "torch_loaded": false
+      },
+      "v2_step1_mib": 16.4837,
+      "v3_step1_mib": 16.6366,
+      "v3_step2_mib": 17.5167,
+      "pass": true
+    }
+  },
+  "all_pass": true
+}

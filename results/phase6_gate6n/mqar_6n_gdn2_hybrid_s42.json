@@ -1,0 +1,24 @@
+{
+  "arm": "6n_gdn2_hybrid",
+  "seed": 42,
+  "steps": 2000,
+  "train_sec": 618.1,
+  "ID_T256": {
+    "acc_pct": 100.0,
+    "key_deranged_old_pct": 0.0,
+    "key_deranged_new_pct": 100.0,
+    "binding_gap_pp": 100.0
+  },
+  "OOD2x_T512": {
+    "acc_pct": 100.0,
+    "key_deranged_old_pct": 0.0,
+    "key_deranged_new_pct": 100.0,
+    "binding_gap_pp": 100.0
+  },
+  "OOD4x_T1024": {
+    "acc_pct": 100.0,
+    "key_deranged_old_pct": 0.0,
+    "key_deranged_new_pct": 100.0,
+    "binding_gap_pp": 100.0
+  }
+}
