@@ -1069,15 +1069,12 @@ class Gate6NLM(nn.Module):
             self.engram_modules = nn.ModuleDict({
                 str(l): EngramModule3F(bcfg, layer_idx=l) for l in bcfg.engram_layers
             })
-            # If ParetoQ mode is active, wrap Engram w_k and w_v with ParetoQ scales too?
-            # Note: Engram w_k, w_v are tiny (2*128*768 = 196k params per layer, 0.7% of model)
-            # We also support ParetoQ quantization on Engram w_k/w_v directly via Gate6NQuantLinear!
-            if cfg.paretoq_mode in ("paretoq_2bit", "paretoq_158bit", "w4_qat"):
-                for em in self.engram_modules.values():
-                    d_e = em.w_k.in_features
-                    d_m = em.w_k.out_features
-                    em.w_k = Gate6NQuantLinear(d_e, d_m, bias=False, tag="engram", paretoq_mode=cfg.paretoq_mode, paretoq_group_size=cfg.paretoq_group_size)
-                    em.w_v = Gate6NQuantLinear(d_e, d_m, bias=False, tag="engram", paretoq_mode=cfg.paretoq_mode, paretoq_group_size=cfg.paretoq_group_size)
+            # Wrap Engram w_k and w_v with Gate6NQuantLinear so w4_only / w4a8 / w4a4 / ParetoQ all work cleanly!
+            for em in self.engram_modules.values():
+                d_e = em.w_k.in_features
+                d_m = em.w_k.out_features
+                em.w_k = Gate6NQuantLinear(d_e, d_m, bias=False, tag="engram", paretoq_mode=cfg.paretoq_mode, paretoq_group_size=cfg.paretoq_group_size)
+                em.w_v = Gate6NQuantLinear(d_e, d_m, bias=False, tag="engram", paretoq_mode=cfg.paretoq_mode, paretoq_group_size=cfg.paretoq_group_size)
         else:
             self.engram_modules = nn.ModuleDict()
 

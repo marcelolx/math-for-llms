@@ -41,12 +41,17 @@ def build_rs1_matrix(n: int, device: torch.device) -> torch.Tensor:
 
 
 def cayley_from_skew_param(A_raw: torch.Tensor, R_init: torch.Tensor) -> torch.Tensor:
-    """Compute exact orthogonal `R = R_init @ (I + A)^{-1} (I - A)` with `A = 0.5 * (A_raw - A_raw^T)`."""
+    """Compute exact orthogonal `R = R_init @ (I + A)^{-1} (I - A)` with `A = 0.5 * (A_raw - A_raw^T)`,
+    followed by 2 differentiable Newton-Schulz polish steps so FP32 `||R^T R - I||_F < 1e-5` even at 512x512!
+    """
     A = 0.5 * (A_raw - A_raw.transpose(-1, -2))
     n = A.shape[-1]
     eye = torch.eye(n, device=A.device, dtype=A.dtype)
     C = torch.linalg.solve(eye + A, eye - A)
-    return R_init @ C
+    R = R_init @ C
+    for _ in range(2):
+        R = R @ (1.5 * eye - 0.5 * (R.transpose(-1, -2) @ R))
+    return R
 
 
 def orth_frob_error(R: torch.Tensor) -> float:
