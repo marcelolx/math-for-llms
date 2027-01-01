@@ -1188,10 +1188,10 @@ def main() -> None:
     ap.add_argument("--overwrite", action="store_true")
     args = ap.parse_args()
 
-    device = setup_cuda_guardrail(require_cuda=False)
+    device = setup_cuda_guardrail(0.78)
     print(f"[Gate 6P Runner] stage={args.stage} | device={device}", flush=True)
 
-    if args.stage in ("unit", "all"):
+    if args.stage == "unit" or (args.stage == "all" and (not (OUT_DIR / "unit_tests_6p.json").exists() or args.overwrite)):
         run_all_unit_tests_6p(save_json=True)
 
     manifest = None
