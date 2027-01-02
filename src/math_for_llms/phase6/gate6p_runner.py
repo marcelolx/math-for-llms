@@ -1006,7 +1006,7 @@ def build_summary_6p() -> dict[str, Any]:
     v3_fp_mean = round(_mean2(v3_rs, lambda r: r["eval"]["test_fp32"]["ppl"]), 3)
     v3_w4_mean = round(_mean2(v3_rs, lambda r: r["eval"]["test_w4_all"]["ppl"]), 3)
     v3_t2048_mean = round(_mean2(v3_rs, lambda r: r["eval"]["extrapolation"]["T2048"]["ppl"]), 3)
-    v3_pt_4t_8k = float(v3_rs[0]["cpu_decode_bench"]["threads_4"]["T8192"]["median_ms_per_tok"])
+    v3_pt_4t_8k = float(v3_rs[0]["cpu_decode_bench"]["cpu_b1_4t"]["T8192"]["median_ms_per_tok"])
 
     # Arm 1: Core v4 GDN-2
     v4_fp = round(_mean2(v4_rs, lambda r: r["eval"]["test_fp32"]["ppl"]), 3)
@@ -1196,7 +1196,7 @@ def main() -> None:
 
     manifest = None
     if args.stage in ("data", "track1", "onnx", "track2", "all"):
-        manifest = prepare_fwedu_6p(overwrite=args.overwrite)
+        manifest = prepare_fwedu_6p(overwrite=(args.overwrite and args.stage == "data"))
 
     if args.stage in ("mqar", "track1", "all"):
         for arm in MQAR_ARMS_6P:

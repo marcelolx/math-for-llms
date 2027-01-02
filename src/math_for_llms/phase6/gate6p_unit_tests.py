@@ -87,11 +87,11 @@ def test_rff_betaedit_cholesky_and_rayleigh_cpu() -> dict[str, Any]:
     emb_w = torch.randn(V, D, generator=g) * 0.1
     target_ids = [int((i * 17 + 5) % V) for i in range(100)]
 
-    rg = BochnerRFFBetaEditGate(dim=D, rff_dim=512, gamma=2.2, lam_null=1e-3, mu_edit=250.0, lam_ridge=1e-2, seed=202642)
+    rg = BochnerRFFBetaEditGate(dim=D, rff_dim=512, gamma=3.0, lam_null=1e-3, mu_edit=0.05, gate_kappa=25.0, margin=6.0, seed=202642)
     stats = rg.fit_closed_form(H_bg=H_bg, H_edit=H_ed, target_ids=target_ids, emb_weight=emb_w)
 
-    # Compare against unregularized (mu_edit=0) control to prove exact null-space damping!
-    rg_no_null = BochnerRFFBetaEditGate(dim=D, rff_dim=512, gamma=2.2, lam_null=1e-3, mu_edit=0.0, lam_ridge=1e-2, seed=202642)
+    # Compare against large-lam (no null-space weighting) control to prove exact null-space damping!
+    rg_no_null = BochnerRFFBetaEditGate(dim=D, rff_dim=512, gamma=3.0, lam_null=1.0, mu_edit=0.05, gate_kappa=25.0, margin=6.0, seed=202642)
     stats_no_null = rg_no_null.fit_closed_form(H_bg=H_bg, H_edit=H_ed, target_ids=target_ids, emb_weight=emb_w)
 
     # Verify trigger efficacy after patching

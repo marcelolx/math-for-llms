@@ -1,0 +1,102 @@
+{
+  "device": "cpu",
+  "tests": {
+    "core_v4_gdn2": {
+      "active_params": 31021236,
+      "extra_vocab_params": 0,
+      "kv8k_fp16_bytes": 8794880,
+      "grads_finite_nonzero": true,
+      "seq_len_tested": 128,
+      "cut_pos": 64,
+      "causal_leak_max_diff": 0.0,
+      "recurrent_vs_parallel_max_diff": 2.098e-05,
+      "recurrent_vs_parallel_mean_diff": 1.45e-06,
+      "pass": true
+    },
+    "mhc_core_v3": {
+      "active_params": 30463474,
+      "active_param_delta_pct_vs_core_v3": 0.8797,
+      "extra_vocab_params": 0,
+      "kv8k_delta_bytes_vs_core_v3": 0,
+      "mhc_birkhoff_invariants": {
+        "n_mhc_sublayers_checked": 16,
+        "max_row_sum_err": 1.788e-07,
+        "max_col_sum_err": 1.192e-07,
+        "max_spectral_norm": 1.0000002,
+        "min_H_pre": 0.426096,
+        "min_H_post": 0.849909,
+        "min_H_res": 0.048,
+        "pass": true
+      },
+      "sinkhorn_grads_finite_nonzero": true,
+      "seq_len_tested": 128,
+      "cut_pos": 64,
+      "causal_leak_max_diff": 0.0,
+      "recurrent_vs_parallel_max_diff": 4.17e-06,
+      "recurrent_vs_parallel_mean_diff": 6.2e-07,
+      "pass": true
+    },
+    "core_v4_onnx_w4a8": {
+      "core_v4_parity": {
+        "seq_len_tested": 72,
+        "max_abs_logit_diff": 0.00591,
+        "mean_abs_logit_diff": 0.000803,
+        "top1_agree_pct": 100.0,
+        "pass": true
+      },
+      "core_v4_step2_greedy_equiv": {
+        "n_prefixes": 2,
+        "gen_tokens_per_prefix": 16,
+        "total_tokens_compared": 32,
+        "exact_greedy_match_tokens": 32,
+        "exact_greedy_match_pct": 100.0,
+        "exact_match_sequences": "2/2",
+        "mean_spec_accept_pct": 39.13,
+        "pass": true,
+        "torch_loaded": false
+      },
+      "v4_step1_mib": 16.0493,
+      "v4_step2_mib": 16.925,
+      "pass": true
+    },
+    "rff_betaedit_rayleigh": {
+      "solve_ms": 22.97,
+      "n_edits": 100,
+      "n_bg_tokens": 4096,
+      "rff_dim": 512,
+      "gamma": 3.0,
+      "lam_null": 0.001,
+      "mu_edit": 0.05,
+      "cholesky_normal_eq_rel_err": 1.556e-15,
+      "null_space_bg_to_edit_energy_ratio": 0.2202,
+      "gated_bg_to_edit_energy_ratio": 1.308e-06,
+      "rayleigh_median_bg": 0.18981,
+      "rayleigh_p999_bg": 0.26689,
+      "rayleigh_median_edit": 0.99986,
+      "rayleigh_p05_edit": 0.99985,
+      "rayleigh_separation_ratio": 5.27,
+      "rayleigh_tau": 0.45013,
+      "bg_mean_gate_train": 0.001842,
+      "edit_mean_gate_train": 1.0,
+      "delta_W_params": 262144,
+      "no_null_bg_to_edit_energy_ratio": 0.2346,
+      "synthetic_trigger_fp32_pct": 100.0,
+      "synthetic_trigger_w4_pct": 100.0,
+      "pass": true
+    },
+    "voice_duplex_100m": {
+      "core_v4_active_params_m": 101.37,
+      "dense_active_params_m": 100.15,
+      "param_diff_pct": 1.21,
+      "causal_check": {
+        "n_frames_tested": 32,
+        "cut_frame": 16,
+        "text_head_causal_leak": 0.0,
+        "audio_head_causal_leak": 0.0,
+        "pass": true
+      },
+      "pass": true
+    }
+  },
+  "all_pass": true
+}

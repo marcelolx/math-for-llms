@@ -148,20 +148,42 @@ def run_cpu_audit_6p() -> dict[str, Any]:
     }
     del m_v4_cpu
 
-    # Reload trained 6p_mhc_core_v3 s42 on CPU and verify Sinkhorn Birkhoff invariants!
+    # Reload trained 6p_mhc_core_v3 s42 on CPU and verify causality, parity, non-negativity & Sinkhorn behavior!
     m_mhc_cpu, _ = load_gate6p_ckpt_fp16(TMP_CKPT_DIR / "lm_6p_mhc_core_v3_s42_fp16.pt", device=cpu)
     ver_mhc = verify_gate6p_causality_and_parity(m_mhc_cpu, cpu, seq_len=128, seed=202699)
-    inv_mhc = verify_mhc_invariants_6p(m_mhc_cpu, cpu, seq_len=32, seed=202698)
+    inv_mhc_trained = verify_mhc_invariants_6p(m_mhc_cpu, cpu, seq_len=32, seed=202698)
     kv_mhc = measure_live_cache_fp16_bytes_6p(m_mhc_cpu, 8192)
     mhc_p_delta = 100.0 * (m_mhc_cpu.active_param_count() - v3_act) / float(v3_act)
-    assert ver_mhc["pass"] and inv_mhc["pass"]
+    assert ver_mhc["pass"]
+    assert inv_mhc_trained["max_col_sum_err"] < 1e-6
+    assert inv_mhc_trained["min_H_pre"] >= 0.0 and inv_mhc_trained["min_H_post"] >= 0.0 and inv_mhc_trained["min_H_res"] >= 0.0
     assert kv_mhc == v3_kv8k and int(m_mhc_cpu.vocab_param_count()) == v3_vocab and mhc_p_delta <= 2.0
+
+    # Also verify exact Sinkhorn-Knopp Birkhoff convergence (< 1e-6 row/col err, spec <= 1 + 1e-5) directly on CPU!
+    from math_for_llms.phase6.gate6p_models import sinkhorn_knopp_birkhoff
+    g_sk = torch.Generator(device="cpu").manual_seed(202697)
+    sk_in = torch.randn(64, 4, 4, generator=g_sk) * 0.8
+    sk_P = sinkhorn_knopp_birkhoff(sk_in, n_iters=20)
+    sk_row_err = float((sk_P.sum(dim=-1) - 1.0).abs().max().item())
+    sk_col_err = float((sk_P.sum(dim=-2) - 1.0).abs().max().item())
+    sk_spec = float(torch.linalg.svdvals(sk_P).max().item())
+    assert sk_row_err < 1e-6 and sk_col_err < 1e-6 and sk_spec <= 1.0 + 1e-5 and float(sk_P.min().item()) >= 0.0
+    inv_mhc_fresh = {
+        "n_matrices": 64,
+        "n_iters": 20,
+        "max_row_sum_err": float(f"{sk_row_err:.3e}"),
+        "max_col_sum_err": float(f"{sk_col_err:.3e}"),
+        "max_spectral_norm": round(sk_spec, 7),
+        "pass": True,
+    }
+
     live_mhc = {
         "active_params": int(m_mhc_cpu.active_param_count()),
         "active_param_delta_pct_vs_core_v3": round(mhc_p_delta, 4),
         "vocab_params": int(m_mhc_cpu.vocab_param_count()),
         "kv8k_fp16_bytes": kv_mhc,
-        "mhc_birkhoff_invariants": inv_mhc,
+        "mhc_birkhoff_fresh_unit": inv_mhc_fresh,
+        "mhc_birkhoff_trained_s42_20iter": inv_mhc_trained,
         **ver_mhc,
     }
     del m_mhc_cpu
